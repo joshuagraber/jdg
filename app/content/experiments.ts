@@ -18,8 +18,8 @@ export const WHEEL_POEM_LINK_PREVIEW = {
 		'Generate aleatory poetry by distributing any text across spinning concentric wheels.',
 	imageAlt: 'Wheel Poem experiment interface preview',
 	images: {
-		light: '/img/wheel-poem-preview_light.webp',
-		dark: '/img/wheel-poem-preview_dark.webp',
+		light: '/img/wheel-poem-preview_light.gif',
+		dark: '/img/wheel-poem-preview_dark.gif',
 	},
 } satisfies ExperimentPreviewConfig
 

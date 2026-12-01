@@ -1,8 +1,11 @@
-import { Link, type MetaFunction } from 'react-router'
+import { InternalLinkPreview } from '#app/components/link-preview-internal'
 import { HOME_EXPERIMENT_PREVIEWS } from '#app/content/experiments'
 import { siteCopy } from '#app/content/site-copy'
+import { type MetaFunction } from 'react-router'
 
-export const meta: MetaFunction = () => [{ title: 'Experiments | Joshua D. Graber' }]
+export const meta: MetaFunction = () => [
+	{ title: 'Experiments | Joshua D. Graber' },
+]
 
 export default function ExperimentsIndexRoute() {
 	return (
@@ -15,35 +18,31 @@ export default function ExperimentsIndexRoute() {
 					{siteCopy.experiments.intro}
 				</p>
 			</header>
-			<div className="divide-y divide-border">
+			<ul className="grid gap-4">
 				{HOME_EXPERIMENT_PREVIEWS.map((experiment) => (
-					<article
-						key={experiment.to}
-						className="py-10 first:pt-0 last:pb-0"
-					>
-						<p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
-							{siteCopy.experiments.category}
-						</p>
-						<h2 className="mt-3 font-serif text-2xl font-normal tracking-tight md:text-3xl">
-							<Link
-								to={experiment.to}
-								className="no-underline underline-offset-4 hover:underline focus-visible:underline"
-							>
-								{experiment.title.replace(' Experiment', '')}
-							</Link>
-						</h2>
-						<p className="mt-3 max-w-prose font-serif text-lg text-muted-foreground">
-							{experiment.description}
-						</p>
-						<Link
+					<li key={experiment.to}>
+						<InternalLinkPreview
 							to={experiment.to}
-							className="mt-5 inline-block text-base no-underline underline-offset-4 hover:underline focus-visible:underline"
-						>
-							{siteCopy.experiments.enter} →
-						</Link>
-					</article>
+							data={{
+								url: experiment.url,
+								title: experiment.title,
+								description: experiment.description,
+								imageLight: experiment.images?.light ?? null,
+								imageDark: experiment.images?.dark ?? null,
+								imageAlt: experiment.imageAlt,
+							}}
+							className="h-full w-full"
+							meta={
+								<span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+									<span>{siteCopy.experiments.category}</span>
+									<span aria-hidden="true">·</span>
+									<span>{siteCopy.experiments.enter} →</span>
+								</span>
+							}
+						/>
+					</li>
 				))}
-			</div>
+			</ul>
 		</main>
 	)
 }

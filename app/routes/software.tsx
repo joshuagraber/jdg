@@ -8,6 +8,7 @@ export const meta: MetaFunction = () => [
 type Project = {
 	name: string
 	url: string
+	previewUrl?: string
 	label: string
 	preview?: 'iframe' | 'link'
 	secondaryUrl?: string
@@ -24,6 +25,8 @@ const projects: Project[] = [
 	{
 		name: 'Grant Investment Explorer',
 		url: 'https://www.swpahub.org/about/grantinvestmentexplorer',
+		previewUrl:
+			'https://www.swpahub.org/about/grantinvestmentexplorer/#hub_map',
 		label: 'swpahub.org',
 		preview: 'iframe',
 	},
@@ -50,7 +53,7 @@ function ProjectPreview({ project }: { project: Project }) {
 		<div className="hidden aspect-[16/9] overflow-hidden bg-secondary/40 dark:bg-secondary/20 sm:block">
 			<iframe
 				title={`${project.name} ${siteCopy.software.previewLabel}`}
-				src={project.url}
+				src={project.previewUrl ?? project.url}
 				loading="lazy"
 				className="block h-full w-full border-0"
 				referrerPolicy="no-referrer"
