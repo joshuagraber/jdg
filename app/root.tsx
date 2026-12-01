@@ -417,6 +417,18 @@ function App() {
 												isActive && 'text-secondary-foreground',
 											)
 										}
+										to="/fragments"
+									>
+										{siteCopy.nav.fragments}
+									</NavLink>{' '}
+									/{' '}
+									<NavLink
+										className={({ isActive }) =>
+											cn(
+												'no-underline hover:underline focus:underline md:text-body-md',
+												isActive && 'text-secondary-foreground',
+											)
+										}
 										to="/experiments"
 									>
 										{siteCopy.nav.experiments}
@@ -444,18 +456,6 @@ function App() {
 										to="/editing"
 									>
 										{siteCopy.nav.editing}
-									</NavLink>{' '}
-									/{' '}
-									<NavLink
-										className={({ isActive }) =>
-											cn(
-												'no-underline hover:underline focus:underline md:text-body-md',
-												isActive && 'text-secondary-foreground',
-											)
-										}
-										to="fragments"
-									>
-										{siteCopy.nav.fragments}
 									</NavLink>{' '}
 									/{' '}
 									<NavLink
