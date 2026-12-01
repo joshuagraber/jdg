@@ -1,40 +1,49 @@
 import { Link, type MetaFunction } from 'react-router'
 import { HOME_EXPERIMENT_PREVIEWS } from '#app/content/experiments'
+import { siteCopy } from '#app/content/site-copy'
 
-export const meta: MetaFunction = () => [{ title: 'Experiments | JDG' }]
+export const meta: MetaFunction = () => [{ title: 'Experiments | Joshua D. Graber' }]
 
 export default function ExperimentsIndexRoute() {
 	return (
-		<div className="container pb-24 pt-12">
-			<h1 className="text-4xl font-semibold tracking-tight">Experiments</h1>
-			<p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-				Playground space for in-progress digital poetics pieces and other
-				interactive projects.
-			</p>
-			<div className="mt-12 grid gap-6 sm:grid-cols-2">
+		<main className="container max-w-3xl pb-24 pt-10 md:pt-16">
+			<header className="mb-12 border-b border-border pb-10">
+				<h1 className="font-serif text-4xl font-normal tracking-tight md:text-5xl">
+					{siteCopy.experiments.title}
+				</h1>
+				<p className="mt-4 max-w-prose font-serif text-lg text-muted-foreground md:text-xl">
+					{siteCopy.experiments.intro}
+				</p>
+			</header>
+			<div className="divide-y divide-border">
 				{HOME_EXPERIMENT_PREVIEWS.map((experiment) => (
-					<Link
+					<article
 						key={experiment.to}
-						to={experiment.to}
-						className="group flex flex-col justify-between rounded-3xl border border-border bg-card p-6 transition hover:border-foreground/70 hover:shadow-lg"
+						className="py-10 first:pt-0 last:pb-0"
 					>
-						<div>
-							<p className="text-sm uppercase tracking-[0.2em] text-muted-foreground">
-								Experiment
-							</p>
-							<h2 className="mt-3 text-2xl font-semibold tracking-tight">
+						<p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
+							{siteCopy.experiments.category}
+						</p>
+						<h2 className="mt-3 font-serif text-2xl font-normal tracking-tight md:text-3xl">
+							<Link
+								to={experiment.to}
+								className="no-underline underline-offset-4 hover:underline focus-visible:underline"
+							>
 								{experiment.title.replace(' Experiment', '')}
-							</h2>
-							<p className="mt-3 text-base text-muted-foreground">
-								{experiment.description}
-							</p>
-						</div>
-						<span className="mt-6 inline-flex items-center text-sm font-medium text-primary">
-							Enter experiment →
-						</span>
-					</Link>
+							</Link>
+						</h2>
+						<p className="mt-3 max-w-prose font-serif text-lg text-muted-foreground">
+							{experiment.description}
+						</p>
+						<Link
+							to={experiment.to}
+							className="mt-5 inline-block text-base no-underline underline-offset-4 hover:underline focus-visible:underline"
+						>
+							{siteCopy.experiments.enter} →
+						</Link>
+					</article>
 				))}
 			</div>
-		</div>
+		</main>
 	)
 }

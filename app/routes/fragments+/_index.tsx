@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import {
 	data,
 	Link,
+	redirect,
 	useLoaderData,
 	useLocation,
 	type HeadersFunction,
@@ -9,7 +10,7 @@ import {
 import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
 import { mdxComponents } from '#app/components/mdx/index.tsx'
 import { useMDXComponent } from '#app/components/mdx/runtime.ts'
-import { Spacer } from '#app/components/spacer.tsx'
+import { siteCopy } from '#app/content/site-copy.ts'
 import { getCachedFragmentsIndex } from '#app/utils/fragments.server.ts'
 import { FRAGMENTS_POSTS_PER_PAGE } from '#app/utils/fragments.ts'
 import { type LinkPreviewHandle } from '#app/utils/link-preview'
@@ -20,7 +21,21 @@ import { PaginationBar } from './__pagination-bar'
 import { Time } from './__time'
 
 export const POSTS_PER_PAGE = FRAGMENTS_POSTS_PER_PAGE
-const FRAGMENTS_DESCRIPTION = 'Collection of fragments and short posts'
+const FRAGMENTS_DESCRIPTION = 'Fragments and short posts by Joshua D. Graber'
+const MAX_POSTS_PER_PAGE = 50
+const MAX_PAGINATION_SKIP = 1_000_000
+
+function parsePaginationParam(
+	value: string | null,
+	fallback: number,
+	minimum: number,
+	maximum: number,
+) {
+	if (!value) return fallback
+	const parsed = Number(value)
+	if (!Number.isFinite(parsed)) return fallback
+	return Math.min(maximum, Math.max(minimum, Math.trunc(parsed)))
+}
 
 export const handle: LinkPreviewHandle = {
 	async linkPreview({ request }) {
@@ -37,8 +52,29 @@ export const handle: LinkPreviewHandle = {
 export async function loader({ request }: Route.LoaderArgs) {
 	const timings = makeTimings('fragments index loader')
 	const url = new URL(request.url ?? 'https://www.joshuadgraber.com')
-	const top = Number(url.searchParams.get('top')) || POSTS_PER_PAGE
-	const skip = Number(url.searchParams.get('skip')) || 0
+	const top = parsePaginationParam(
+		url.searchParams.get('top'),
+		POSTS_PER_PAGE,
+		1,
+		MAX_POSTS_PER_PAGE,
+	)
+	const skip = parsePaginationParam(
+		url.searchParams.get('skip'),
+		0,
+		0,
+		MAX_PAGINATION_SKIP,
+	)
+	const rawTop = url.searchParams.get('top')
+	const rawSkip = url.searchParams.get('skip')
+	if (
+		(rawTop !== null && rawTop !== String(top)) ||
+		(rawSkip !== null && rawSkip !== String(skip))
+	) {
+		const normalizedUrl = new URL(url)
+		normalizedUrl.searchParams.set('top', String(top))
+		normalizedUrl.searchParams.set('skip', String(skip))
+		return redirect(normalizedUrl.toString())
+	}
 	const cached = await time(() => getCachedFragmentsIndex({ top, skip }), {
 		timings,
 		type: 'cache:fragments-index',
@@ -48,6 +84,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 		{
 			posts: cached.posts,
 			total: cached.total,
+			top,
+			skip,
 			ogURL: url,
 		},
 		{ headers: { 'Server-Timing': timings.toString() } },
@@ -90,7 +128,7 @@ function PostContent({ code }: { code: string }) {
 }
 
 export default function Fragments() {
-	const { posts, total } = useLoaderData<typeof loader>()
+	const { posts, total, top, skip } = useLoaderData<typeof loader>()
 	const location = useLocation()
 	const isFirstRender = useRef(true)
 
@@ -104,30 +142,48 @@ export default function Fragments() {
 	}, [location.search])
 
 	return (
-		<div className="jdg_typography mx-auto w-full max-w-screen-md p-8">
-			<h1 className="mb-4 font-bold">Fragments</h1>
-			<p>The closest I'll ever come to blogging.</p>
-			<hr />
-			<Spacer size="xs" />
-			<div className="flex flex-col gap-6">
+		<main className="container max-w-3xl pb-24 pt-10 md:pt-16">
+			<header className="mb-12 border-b border-border pb-10">
+				<h1 className="font-serif text-4xl font-normal tracking-tight md:text-5xl">
+					{siteCopy.fragments.title}
+				</h1>
+				<p className="mt-4 max-w-prose font-serif text-lg text-muted-foreground md:text-xl">
+					{siteCopy.fragments.intro}
+				</p>
+			</header>
+
+			<div className="divide-y divide-border">
 				{posts.map((post) => (
-					<article key={post.id} className="max-w-none">
-						<Link to={post.slug} className="text-primary no-underline">
-							<h2 className="text-primary">{post.title}</h2>
-							<p className="mb-2 text-muted-foreground">{post.description}</p>
+					<article key={post.id} className="py-10 first:pt-0 last:pb-0">
+						<Link
+							to={post.slug}
+							className="group block no-underline focus:outline-none"
+						>
+							<h2 className="font-serif text-2xl font-normal tracking-tight text-foreground underline decoration-transparent underline-offset-4 transition group-hover:decoration-current group-focus-visible:decoration-current md:text-3xl">
+								{post.title}
+							</h2>
+							{post.description ? (
+								<p className="mt-2 font-serif text-base text-muted-foreground md:text-lg">
+									{post.description}
+								</p>
+							) : null}
+							{post.publishAt ? (
+								<p className="mt-3 text-sm text-muted-foreground">
+									<Time time={post.publishAt} />
+								</p>
+							) : null}
 						</Link>
-							<p className="text-sm text-neutral-500">
-								{post.publishAt ? <Time time={post.publishAt} /> : null}
-							</p>
-						<div className="mb-4">
+						<div className="jdg_typography mt-7 max-w-none font-serif text-base leading-relaxed md:text-lg">
 							<PostContent code={post.code} />
 						</div>
 					</article>
 				))}
-
-				<PaginationBar total={total} />
 			</div>
-		</div>
+
+			<div className="mt-12 border-t border-border pt-8">
+				<PaginationBar total={total} top={top} skip={skip} />
+			</div>
+		</main>
 	)
 }
 

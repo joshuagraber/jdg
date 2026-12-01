@@ -54,6 +54,7 @@
 
 @layer base {
 	:root {
+		color-scheme: light;
 		/* Color defs - not integrated into TW system, and probably shouldn't be. Use the system defined, or extend it if need be. */
 		--theme-0: 281 50% 2%;
 		--theme-1: 281 45% 5%;
@@ -73,76 +74,81 @@
 		--neutral-4: 270 1% 95%;
 
 		/* Fonts */
-		--font-serif: 'Antic Didone', ui-serif, system-ui, -apple-system;
+		/* The public site reads like a page: a sturdy text serif with a little
+		 * display character, paired with the existing compact sans for navigation. */
+		--font-serif: Georgia, 'Times New Roman', ui-serif, serif;
+		--font-display: 'Antic Didone', Georgia, ui-serif, serif;
 		--font-sans: 'Yantramanav', ui-sans-serif, system-ui, -apple-system;
 		--font-mono: 'Space Mono', monospace;
 
 		/* prefixed with foreground because it should look good on the background */
 		--foreground-destructive: 345 82.7% 40.8%;
 
-		--background: var(--neutral-4);
-		--foreground: var(--neutral-0);
+		/* Public reading palette: warm paper, ink, and a restrained umber link. */
+		--background: 55 33% 97%;
+		--foreground: 84 6% 16%;
 
-		--muted: var(--neutral-3);
-		--muted-foreground: var(--neutral-1);
+		--muted: 60 14% 93%;
+		--muted-foreground: 75 4% 37%;
 
-		--popover: var(--neutral-4);
-		--popover-foreground: var(--neutral-0);
+		--popover: 55 33% 97%;
+		--popover-foreground: 84 6% 16%;
 
-		--card: var(--neutral-4);
-		--card-foreground: var(--neutral-0);
+		--card: 55 33% 97%;
+		--card-foreground: 84 6% 16%;
 
-		--border: var(--theme-3);
-		--input: var(--theme-2);
+		--border: 60 10% 75%;
+		--input: 60 10% 65%;
 		--input-invalid: 0 84.2% 60.2%;
 
-		--primary: var(--theme-1);
-		--primary-foreground: var(--theme-9);
+		--primary: 84 6% 16%;
+		--primary-foreground: 55 33% 97%;
 
-		--secondary: var(--theme-8);
-		--secondary-foreground: var(--theme-4);
+		--secondary: 60 14% 93%;
+		--secondary-foreground: 36 20% 29%;
 
-		--accent: var(--theme-7);
-		--accent-foreground: var(--theme-2);
+		--accent: 60 14% 93%;
+		--accent-foreground: 36 20% 29%;
 
 		--destructive: 0 70% 50%;
 		--destructive-foreground: 210 40% 98%;
 
-		--ring: var(--theme-2);
+		--ring: 36 20% 29%;
 
 		--radius: 0.25rem;
 	}
 
 	.dark {
-		--background: var(--neutral-0);
-		--foreground: var(--neutral-4);
+		color-scheme: dark;
+		--background: 150 5% 12%;
+		--foreground: 60 20% 94%;
 
-		--muted: var(--neutral-1);
-		--muted-foreground: var(--neutral-3);
+		--muted: 140 7% 17%;
+		--muted-foreground: 75 7% 71%;
 
-		--popover: var(--neutral-0);
-		--popover-foreground: var(--neutral-4);
+		--popover: 150 5% 12%;
+		--popover-foreground: 60 20% 94%;
 
-		--card: var(--neutral-0);
-		--card-foreground: var(--neutral-4);
+		--card: 140 7% 17%;
+		--card-foreground: 60 20% 94%;
 
-		--border: var(--theme-7);
-		--input: var(--theme-8);
+		--border: 105 5% 34%;
+		--input: 105 5% 45%;
 		--input-invalid: 0 62.8% 30.6%;
 
-		--primary: var(--theme-8);
-		--primary-foreground: var(--theme-1);
+		--primary: 60 20% 94%;
+		--primary-foreground: 150 5% 12%;
 
-		--secondary: var(--theme-2);
-		--secondary-foreground: var(--theme-9);
+		--secondary: 140 7% 17%;
+		--secondary-foreground: 39 36% 74%;
 
-		--accent: var(--theme-1);
-		--accent-foreground: var(--theme-7);
+		--accent: 140 7% 17%;
+		--accent-foreground: 39 36% 74%;
 
 		--destructive: 0 60% 40%;
 		--destructive-foreground: 0 85.7% 97.3%;
 
-		--ring: var(--theme-7);
+		--ring: 39 36% 74%;
 	}
 }
 
@@ -150,7 +156,9 @@
 @layer components {
 	/* Body font defaults */
 	body {
-		@apply font-serif text-body-sm tracking-wider md:text-body-md;
+		@apply font-serif text-body-sm md:text-body-md;
+		line-height: 1.55;
+		font-variant-ligatures: common-ligatures;
 	}
 	/* Font defaults */
 	h1,
@@ -164,12 +172,25 @@
 	button {
 		@apply font-sans tracking-normal;
 	}
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-family: var(--font-display);
+		font-weight: 400;
+		text-wrap: balance;
+	}
 	h1 {
-		@apply text-h2 md:text-h1 xl:text-mega;
+		@apply text-h2 md:text-h1;
+		line-height: 1.05;
+		letter-spacing: -0.02em;
 	}
 
 	h2 {
-		@apply text-h3 md:text-h2 xl:text-h1;
+		@apply text-h3 md:text-h2;
+		line-height: 1.15;
 	}
 
 	h3 {
@@ -197,6 +218,35 @@
 	/* Links */
 	a {
 		@apply cursor-pointer text-accent-foreground underline underline-offset-4 visited:opacity-80 hover:text-secondary-foreground focus:text-secondary-foreground focus:outline-none;
+		text-decoration-thickness: 0.06em;
+		text-underline-offset: 0.18em;
+	}
+
+	/* The global shell owns navigation rhythm; route content can remain semantic. */
+	header nav a {
+		font-family: var(--font-sans);
+		font-size: 0.8125rem;
+		line-height: 1.4;
+	}
+
+	header nav a:focus-visible {
+		outline: 2px solid hsl(var(--ring));
+		outline-offset: 0.2em;
+	}
+
+	header nav > div:last-child > div {
+		line-height: 2;
+	}
+
+	@media (max-width: 767px) {
+		header nav > div:last-child {
+			align-items: flex-start;
+			flex-wrap: wrap;
+		}
+
+		header nav > div:last-child > div {
+			max-width: 20rem;
+		}
 	}
 }
 

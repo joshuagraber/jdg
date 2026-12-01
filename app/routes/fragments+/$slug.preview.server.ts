@@ -22,7 +22,7 @@ export async function resolveFragmentLinkPreview({
 			const post = await prisma.post.findFirst({
 				where: {
 					slug,
-					publishAt: { not: null },
+					publishAt: { not: null, lte: new Date() },
 				},
 				select: {
 					title: true,

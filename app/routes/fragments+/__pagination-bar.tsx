@@ -1,17 +1,61 @@
 import { Link, useSearchParams } from 'react-router'
+import type { ReactNode } from 'react'
 import { Icon } from '#app/components/ui/icon.tsx'
+import { siteCopy } from '#app/content/site-copy.ts'
 import { cn } from '#app/utils/misc.tsx'
 import { setSearchParamsString } from './__util'
-import { POSTS_PER_PAGE } from './_index'
 
-const paginationButtonClasses =
-	'text-primary border border-input bg-background hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground h-8 w-8 rounded-md flex items-center justify-center no-underline cursor-pointer'
-const paginationButtonDisabledClasses = 'pointer-events-none opacity-50'
+const paginationLinkClasses =
+	'inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-sm text-foreground underline decoration-transparent underline-offset-4 transition hover:decoration-current focus-visible:decoration-current focus-visible:outline-none'
+const paginationDisabledClasses = 'pointer-events-none opacity-40'
 
-export function PaginationBar({ total }: { total: number }) {
+function BoundaryControl({
+	search,
+	disabled,
+	label,
+	children,
+}: {
+	search: string
+	disabled: boolean
+	label: string
+	children: ReactNode
+}) {
+	const content = (
+		<>
+			<span className="sr-only">{label}</span>
+			{children}
+		</>
+	)
+	const className = cn(
+		paginationLinkClasses,
+		disabled && paginationDisabledClasses,
+	)
+
+	if (disabled) {
+		return (
+			<span aria-disabled="true" className={className}>
+				{content}
+			</span>
+		)
+	}
+
+	return (
+		<Link to={{ search }} prefetch="intent" className={className}>
+			{content}
+		</Link>
+	)
+}
+
+export function PaginationBar({
+	total,
+	top,
+	skip,
+}: {
+	total: number
+	top: number
+	skip: number
+}) {
 	const [searchParams] = useSearchParams()
-	const skip = Number(searchParams.get('skip')) || 0
-	const top = Number(searchParams.get('top')) || POSTS_PER_PAGE
 
 	const totalPages = Math.max(1, Math.ceil(total / top))
 	const currentPage = Math.max(
@@ -47,53 +91,43 @@ export function PaginationBar({ total }: { total: number }) {
 	if (total <= top) return null
 
 	return (
-		<div className="mx-auto flex items-center gap-1">
-			<Link
-				to={{
-					search: setSearchParamsString(searchParams, {
-						skip: 0,
-					}),
-				}}
-				prefetch="intent"
-				className={cn(
-					paginationButtonClasses,
-					isFirstPage && paginationButtonDisabledClasses,
-				)}
+		<nav
+			aria-label={siteCopy.pagination.navigation}
+			className="flex flex-wrap items-center gap-1"
+		>
+			<BoundaryControl
+				search={setSearchParamsString(searchParams, { skip: 0 })}
+				disabled={isFirstPage}
+				label={siteCopy.pagination.first}
 			>
-				<span className="sr-only"> First page</span>
 				<Icon name="double-arrow-left" />
-			</Link>
+			</BoundaryControl>
 
-			<Link
-				to={{
-					search: setSearchParamsString(searchParams, {
-						skip: Math.max(skip - top, 0),
-					}),
-				}}
-				prefetch="intent"
-				className={cn(
-					paginationButtonClasses,
-					isFirstPage && paginationButtonDisabledClasses,
-				)}
+			<BoundaryControl
+				search={setSearchParamsString(searchParams, {
+					skip: Math.max(skip - top, 0),
+				})}
+				disabled={isFirstPage}
+				label={siteCopy.pagination.previous}
 			>
-				<span className="sr-only"> Previous page</span>
 				<Icon name="arrow-left" />
-			</Link>
+			</BoundaryControl>
 
 			{pageNumbers.map((pageNumber) => {
 				const pageSkip = (pageNumber - 1) * top
 				const isCurrentPage = pageNumber === currentPage
 				if (isCurrentPage) {
 					return (
-						<div
+						<span
 							key={`${pageNumber}-active`}
-							className="flex h-8 w-8 items-center justify-center rounded-md border border-input bg-primary text-primary-foreground"
+							aria-current="page"
+							className="inline-flex min-h-11 min-w-11 items-center justify-center border-b border-foreground px-2 text-sm text-foreground"
 						>
-							<div>
-								<span className="sr-only">Page {pageNumber}</span>
-								<span>{pageNumber}</span>
-							</div>
-						</div>
+							<span className="sr-only">
+								Page {pageNumber}, {siteCopy.pagination.current}
+							</span>
+							<span aria-hidden="true">{pageNumber}</span>
+						</span>
 					)
 				} else {
 					return (
@@ -105,43 +139,29 @@ export function PaginationBar({ total }: { total: number }) {
 								}),
 							}}
 							prefetch="intent"
-							className={paginationButtonClasses}
+							className={paginationLinkClasses}
 						>
 							{pageNumber}
 						</Link>
 					)
 				}
 			})}
-			<Link
-				to={{
-					search: setSearchParamsString(searchParams, {
-						skip: skip + top,
-					}),
-				}}
-				prefetch="intent"
-				className={cn(
-					paginationButtonClasses,
-					isLastPage && paginationButtonDisabledClasses,
-				)}
+			<BoundaryControl
+				search={setSearchParamsString(searchParams, { skip: skip + top })}
+				disabled={isLastPage}
+				label={siteCopy.pagination.next}
 			>
-				<span className="sr-only"> Next page</span>
 				<Icon name="arrow-right" />
-			</Link>
-			<Link
-				to={{
-					search: setSearchParamsString(searchParams, {
-						skip: (totalPages - 1) * top,
-					}),
-				}}
-				prefetch="intent"
-				className={cn(
-					paginationButtonClasses,
-					isLastPage && paginationButtonDisabledClasses,
-				)}
+			</BoundaryControl>
+			<BoundaryControl
+				search={setSearchParamsString(searchParams, {
+					skip: (totalPages - 1) * top,
+				})}
+				disabled={isLastPage}
+				label={siteCopy.pagination.last}
 			>
-				<span className="sr-only"> Last page</span>
 				<Icon name="double-arrow-right" />
-			</Link>
-		</div>
+			</BoundaryControl>
+		</nav>
 	)
 }

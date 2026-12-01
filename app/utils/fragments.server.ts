@@ -8,19 +8,26 @@ const FRAGMENT_SLUG_CACHE_SWR_MS = 1000 * 60 * 60 * 24 * 30
 const FRAGMENTS_INDEX_CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 365
 const FRAGMENTS_INDEX_CACHE_SWR_MS = 1000 * 60 * 60 * 24 * 30
 const DEFAULT_INDEX_WARM_PAGE_COUNT = 3
-const FRAGMENT_SLUG_CACHE_PREFIX = 'fragments:slug:v2'
-const FRAGMENTS_INDEX_CACHE_PREFIX = 'fragments:index:v2'
+const FRAGMENT_SLUG_CACHE_PREFIX = 'fragments:slug:v3'
+const FRAGMENTS_INDEX_CACHE_PREFIX = 'fragments:index:v3'
 
-async function getPublishedVersion() {
-	const publishedVersion = await prisma.post.aggregate({
-		where: { publishAt: { not: null } },
-		_count: { _all: true },
-		_max: { updatedAt: true },
-	})
+async function getPublishedVersion(now: Date) {
+	const [publishedVersion, scheduledVersion] = await Promise.all([
+		prisma.post.aggregate({
+			where: { publishAt: { not: null, lte: now } },
+			_count: { _all: true },
+			_max: { updatedAt: true },
+		}),
+		prisma.post.aggregate({
+			where: { publishAt: { gt: now } },
+			_min: { publishAt: true },
+		}),
+	])
 
 	return {
 		versionCount: publishedVersion._count._all,
 		versionUpdatedAt: publishedVersion._max.updatedAt?.getTime() ?? 0,
+		nextPublishAt: scheduledVersion._min.publishAt?.getTime() ?? 0,
 	}
 }
 
@@ -29,13 +36,15 @@ export function getFragmentsIndexCacheKey({
 	skip,
 	versionCount,
 	versionUpdatedAt,
+	nextPublishAt = 0,
 }: {
 	top: number
 	skip: number
 	versionCount: number
 	versionUpdatedAt: number
+	nextPublishAt?: number
 }) {
-	return `${FRAGMENTS_INDEX_CACHE_PREFIX}:top:${top}:skip:${skip}:count:${versionCount}:updatedAt:${versionUpdatedAt}`
+	return `${FRAGMENTS_INDEX_CACHE_PREFIX}:top:${top}:skip:${skip}:count:${versionCount}:updatedAt:${versionUpdatedAt}:nextPublishAt:${nextPublishAt}`
 }
 
 export function getFragmentSlugCacheKey(
@@ -63,7 +72,7 @@ export async function getCachedFragmentBySlug({
 			const post = await prisma.post.findUnique({
 				where: {
 					slug,
-					publishAt: { not: null },
+					publishAt: { not: null, lte: new Date() },
 				},
 				select: {
 					content: true,
@@ -110,7 +119,7 @@ export async function warmPublishedFragment(slug: string) {
 		},
 	})
 
-	if (!version?.publishAt) return null
+	if (!version?.publishAt || version.publishAt > new Date()) return null
 
 	return getCachedFragmentBySlug({
 		slug,
@@ -125,7 +134,9 @@ export async function getCachedFragmentsIndex({
 	top: number
 	skip: number
 }) {
-	const { versionCount, versionUpdatedAt } = await getPublishedVersion()
+	const now = new Date()
+	const { versionCount, versionUpdatedAt, nextPublishAt } =
+		await getPublishedVersion(now)
 
 	return cachified({
 		key: getFragmentsIndexCacheKey({
@@ -133,6 +144,7 @@ export async function getCachedFragmentsIndex({
 			skip,
 			versionCount,
 			versionUpdatedAt,
+			nextPublishAt,
 		}),
 		cache,
 		ttl: FRAGMENTS_INDEX_CACHE_TTL_MS,
@@ -140,7 +152,7 @@ export async function getCachedFragmentsIndex({
 		async getFreshValue() {
 			const [posts, totalPosts] = await Promise.all([
 				prisma.post.findMany({
-					where: { publishAt: { not: null } },
+					where: { publishAt: { not: null, lte: now } },
 					select: {
 						id: true,
 						title: true,
@@ -154,7 +166,7 @@ export async function getCachedFragmentsIndex({
 					skip,
 				}),
 				prisma.post.count({
-					where: { publishAt: { not: null } },
+					where: { publishAt: { not: null, lte: now } },
 				}),
 			])
 

@@ -61,9 +61,9 @@ export function LinkPreviewStatic({
 							<div className="text-sm text-muted-foreground">{domain}</div>
 						)}
 						{title && (
-							<h4 className="mt-2 text-xl font-semibold text-foreground">
+							<p className="mt-2 text-xl font-semibold text-foreground">
 								{title}
-							</h4>
+							</p>
 						)}
 						{description && (
 							<p className="mt-2 line-clamp-2 text-body-sm text-muted-foreground">

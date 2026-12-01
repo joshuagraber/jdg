@@ -16,7 +16,10 @@ import { Time } from './__time'
 
 export const handle: SEOHandle & LinkPreviewHandle = {
 	getSitemapEntries: serverOnly$(async (_request) => {
-		const fragments = await prisma.post.findMany()
+		const fragments = await prisma.post.findMany({
+			where: { publishAt: { not: null, lte: new Date() } },
+			select: { slug: true },
+		})
 		return fragments.map((post) => {
 			return { route: `/fragments/${post.slug}`, priority: 0.7 }
 		})
@@ -37,6 +40,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 			prisma.post.findUnique({
 				where: {
 					slug: params.slug,
+					publishAt: { not: null, lte: new Date() },
 				},
 				select: {
 					id: true,
@@ -131,9 +135,9 @@ export default function Fragment() {
 		<div className="jdg_typography mx-auto w-full max-w-screen-md p-8">
 			<h1 className="mb-4">{post.title}</h1>
 			<p>{post.description}</p>
-				<p className="text-sm text-neutral-500">
-					{post.publishAt ? <Time time={post.publishAt} /> : null}
-				</p>
+			<p className="text-sm text-neutral-500">
+				{post.publishAt ? <Time time={post.publishAt} /> : null}
+			</p>
 			<div>
 				<Component components={mdxComponents} />
 			</div>

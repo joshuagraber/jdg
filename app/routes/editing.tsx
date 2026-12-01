@@ -1,61 +1,63 @@
 import { Link, type MetaFunction } from 'react-router'
-import { Spacer } from '#app/components/spacer'
+import { siteCopy } from '#app/content/site-copy'
 
 export const meta: MetaFunction = () => [
-	{ title: 'Editing | Joshua D. Graber' },
+	{ title: `${siteCopy.editing.title} | ${siteCopy.site.name}` },
 ]
 
 export default function EditingRoute() {
 	return (
-		<main className="container">
-			<Spacer size="4xs" />
-			<h1>Editing</h1>
-			<Spacer size="4xs" />
-			<p>
-				For nearly 15 years, I&apos;ve worked as a literary editor of prose and
-				poetry. As an undergraduate, I became the founding executive editor of{' '}
-				<em>The Quaker</em>.
-				<Spacer size="4xs" />
-				In graduate school, I served as fiction editor for{' '}
-				<a
-					href="https://en.wikipedia.org/wiki/Hot_Metal_Bridge_(journal)/"
-					rel="noreferrer noopener"
-					target="blank"
-				>
-					<em>Hot Metal Bridge</em>
-				</a>{' '}
-				and as managing editor for{' '}
-				<a
-					href="https://asterixjournal.com/"
-					rel="noreferrer noopener"
-					target="blank"
-				>
-					<em>Aster(ix)</em>
-				</a>
-				.
-				<Spacer size="4xs" />
-				After earning my degree, I became the founding fiction editor of{' '}
-				<a
-					href="https://www.wordwest.co"
-					rel="noreferrer noopener"
-					target="blank"
-				>
-					Word West Press
-				</a>
-				, working on an array of remarkable books across styles and genres.
-				<Spacer size="4xs" />
-				I&apos;m available for freelance editorial work&mdash;
-				<Link to="/contact">say hello</Link> or check out{' '}
-				<a
-					href="https://reedsy.com/joshua-graber"
-					rel="noreferrer noopener"
-					target="blank"
-				>
-					my profile on Reedsy
-				</a>
-				.
-			</p>
-			<Spacer size="lg" />
+		<main className="container max-w-3xl pb-24 pt-8 md:pt-16">
+			<header className="border-b border-border pb-12">
+				<h1>{siteCopy.editing.title}</h1>
+				<p className="mt-6 max-w-[65ch] text-body-md md:text-body-lg">
+					{siteCopy.editing.intro}
+				</p>
+			</header>
+			<section className="max-w-[65ch] space-y-6 py-12">
+				<p>
+					{siteCopy.editing.experienceBeforeHotMetal}
+					<a
+						href="https://en.wikipedia.org/wiki/Hot_Metal_Bridge_(journal)/"
+						rel="noreferrer noopener"
+						target="_blank"
+					>
+						<em>Hot Metal Bridge</em>
+					</a>{' '}
+					{siteCopy.editing.experienceBetweenHotMetalAsterix}
+					<a
+						href="https://asterixjournal.com/"
+						rel="noreferrer noopener"
+						target="_blank"
+					>
+						<em>Aster(ix)</em>
+					</a>
+					{siteCopy.editing.experienceBetweenAsterixWordWest}
+					<a
+						href="https://www.wordwest.co"
+						rel="noreferrer noopener"
+						target="_blank"
+					>
+						Word West Press
+					</a>
+					{siteCopy.editing.experienceAfterWordWest}
+				</p>
+				<p>
+					{siteCopy.editing.availability}{' '}
+					<Link className="underline underline-offset-4" to="/contact">
+						{siteCopy.editing.sayHello}
+					</Link>{' '}
+					{siteCopy.editing.pressBeforeReedsy}
+					<a
+						href="https://reedsy.com/joshua-graber"
+						rel="noreferrer noopener"
+						target="_blank"
+					>
+						{siteCopy.editing.reedsyLink}
+					</a>
+					.
+				</p>
+			</section>
 		</main>
 	)
 }
