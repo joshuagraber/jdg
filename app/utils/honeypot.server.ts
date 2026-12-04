@@ -5,11 +5,15 @@ export const honeypot = new Honeypot({
 	encryptionSeed: process.env.HONEYPOT_SECRET,
 })
 
-export function checkHoneypot(formData: FormData) {
+export async function checkHoneypot(formData: FormData) {
 	try {
-		honeypot.check(formData)
+		await honeypot.check(formData)
 	} catch (error) {
-		if (error instanceof SpamError) {
+		if (
+			error instanceof SpamError ||
+			(error instanceof DOMException &&
+				['InvalidCharacterError', 'OperationError'].includes(error.name))
+		) {
 			throw new Response('Form not submitted properly', { status: 400 })
 		}
 		throw error

@@ -46,25 +46,24 @@ async function seed() {
 	console.timeEnd('👑 Creating roles...')
 
 	// Create post images
-	// Create post images
 	console.time('🖼️ Creating post images...')
-	const postImagesHash = await promiseHash({
-		birthdayCat: img({
-			filepath: './tests/fixtures/images/post/cat_birthday.png',
+	const postImagesHash = {
+		birthdayCat: {
 			altText: 'Grey cat with birthday hat licking its lips',
 			title: 'Birthday cat',
-		}),
-		hammockCat: img({
-			filepath: './tests/fixtures/images/post/cat_hammock.png',
+			contentType: 'image/png',
+		},
+		hammockCat: {
 			altText: 'A cat in a hammock',
 			title: 'Hammock cat',
-		}),
-		hipsterCat: img({
-			filepath: './tests/fixtures/images/post/cat_hipster.png',
+			contentType: 'image/png',
+		},
+		hipsterCat: {
 			altText: 'Hipster cat looking pensively into the distance',
 			title: 'Hipster cat',
-		}),
-	})
+			contentType: 'image/png',
+		},
+	}
 
 	// Upload images to S3 and create DB records
 	const [birthdayCatImage, hammockCatImage, hipsterCatImage] =
@@ -199,24 +198,6 @@ Hipster cat has a cool exterior, but he just wants to be loved.
 	})
 
 	console.timeEnd('📝 Creating posts...')
-
-	console.time('🔗 Creating home links...')
-	const writingHomeLinks = [
-		'https://www.post-gazette.com/ae/books/2025/08/24/matthew-frank-submersed-wonder-obsession-review-joshua-graber/stories/202508240053',
-		'https://www.post-gazette.com/ae/books/2025/05/31/laurence-leamer-muses-andy-warhol/stories/202506010061',
-		'https://www.theadroitjournal.org/2025/03/24/a-review-of-alex-higleys-true-failure/',
-		'https://www.post-gazette.com/ae/books/2024/04/27/review-mara-van-der-lugt-begetting-what-does-it-mean-to-create-a-child/stories/202404280037',
-		'https://www.artreview.com/genre-and-the-newer-newness-danielle-dutton-prairie-dresses-art-other-review/',
-		'https://www.mrbullbull.com/newbull/fiction/metaphors-toward-__________________',
-	]
-	await prisma.homeLink.createMany({
-		data: writingHomeLinks.map((url, position) => ({
-			section: 'writing',
-			url,
-			position,
-		})),
-	})
-	console.timeEnd('🔗 Creating home links...')
 
 	console.timeEnd(`🌱 Database has been seeded`)
 }

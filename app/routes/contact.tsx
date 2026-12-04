@@ -4,7 +4,7 @@ import {
 	getTextareaProps,
 	useForm,
 } from '@conform-to/react'
-import { getZodConstraint, parseWithZod } from '@conform-to/zod'
+import { getZodConstraint, parseWithZod } from '@conform-to/zod/v4'
 import * as E from '@react-email/components'
 import { useActionData, Form, data, type MetaFunction } from 'react-router'
 import { HoneypotInputs } from 'remix-utils/honeypot/react'
@@ -32,7 +32,7 @@ const ContactFormSchema = z.object({
 
 export async function action({ request }: Route.ActionArgs) {
 	const formData = await request.formData()
-	checkHoneypot(formData)
+	await checkHoneypot(formData)
 
 	const clientIp = getClientIPAddress(request) ?? 'unknown'
 	const maxAttempts = Number(process.env.CONTACT_RATE_LIMIT_MAX ?? '0')
