@@ -147,7 +147,7 @@
     "@types/set-cookie-parser": "^2.4.10",
     "@types/source-map-support": "^0.5.10",
     "@typescript-eslint/parser": "^5.62.0",
-    "@vitest/coverage-v8": "^4.1.8",
+    "@vitest/coverage-v8": "^5.1.2",
     "autoprefixer": "^10.4.20",
     "conventional-changelog-angular": "^7.0.0",
     "dotenv": "^17.2.2",
