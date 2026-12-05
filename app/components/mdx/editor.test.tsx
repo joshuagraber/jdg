@@ -92,6 +92,51 @@ function openEditor(
 	return { content, onUploadingChange }
 }
 
+test.each(['drop', 'paste'] as const)(
+	'queues multiple images from %s and inserts them at the selected text in order',
+	async (method) => {
+		const first = new File(['first'], 'first.png', { type: 'image/png' })
+		const second = new File(['second'], 'second.png', { type: 'image/png' })
+		const text = new File(['text'], 'notes.txt', { type: 'text/plain' })
+		const imageUploadHandler = vi.fn(async (file: File) => `/${file.name}`)
+		const { content } = openEditor(imageUploadHandler)
+		const transfer = { files: [first, text, second], types: ['Files'] }
+		if (method === 'drop') {
+			expect(fireEvent.dragOver(content, { dataTransfer: transfer })).toBe(
+				false,
+			)
+			expect(fireEvent.drop(content, { dataTransfer: transfer })).toBe(false)
+		} else {
+			expect(fireEvent.paste(content, { clipboardData: transfer })).toBe(false)
+		}
+
+		expect(content).toHaveValue(originalContent)
+		expect(imageUploadHandler).not.toHaveBeenCalled()
+		await userEvent.click(
+			screen.getByRole('button', { name: 'Upload selected images' }),
+		)
+		expect(imageUploadHandler.mock.calls).toEqual([
+			[first, 'first'],
+			[second, 'second'],
+		])
+		expect(content).toHaveValue(
+			'Before\n\n![first](/first.png)\n\n![second](/second.png)\n\nAfter',
+		)
+	},
+)
+
+test('pastes plain text normally without opening the image queue', async () => {
+	const { content } = openEditor(vi.fn())
+	const user = userEvent.setup()
+	content.focus()
+	await user.paste('Pasted text')
+
+	expect(content).toHaveValue('Before\n\nPasted text\n\nAfter')
+	expect(
+		screen.queryByRole('heading', { name: 'Image uploads' }),
+	).not.toBeInTheDocument()
+})
+
 test('uploads later files after a failure and retries at the original position', async () => {
 	const first = new File(['first'], 'first-image.png', { type: 'image/png' })
 	const second = new File(['second'], 'second.png', { type: 'image/png' })

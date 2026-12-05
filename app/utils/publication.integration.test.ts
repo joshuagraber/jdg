@@ -485,6 +485,9 @@ test('a disabled locale remains public when its scheduled snapshot takes effect'
 		effectiveAt,
 		locales: ['fr'],
 	})
+	expect(await getAvailablePublicLanguages(before)).not.toContainEqual(
+		expect.objectContaining({ locale: 'fr' }),
+	)
 	await prisma.language.update({
 		where: { locale: 'fr' },
 		data: { enabled: false },

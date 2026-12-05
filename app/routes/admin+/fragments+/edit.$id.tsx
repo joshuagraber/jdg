@@ -18,6 +18,7 @@ import {
 import { Field, ErrorList, TextareaField } from '#app/components/forms'
 import { MDXEditorComponent } from '#app/components/mdx/editor.tsx'
 import { Button } from '#app/components/ui/button'
+import { Label } from '#app/components/ui/label'
 import { StatusButton } from '#app/components/ui/status-button'
 import { getHints, useHints } from '#app/utils/client-hints.tsx'
 import { prisma } from '#app/utils/db.server'
@@ -33,7 +34,6 @@ import {
 	assertLegacyPublicationWritesAllowed,
 	assertPublicationV2CutoverReady,
 } from '#app/utils/publication-cutover.server.ts'
-import { formatScheduleTime } from '#app/utils/publication-time.ts'
 import {
 	cancelScheduledPublication,
 	normalizeLocale,
@@ -41,6 +41,7 @@ import {
 	PublicationConflictError,
 	PublicationValidationError,
 	publishPost,
+	requiredLocalesFromPolicy,
 	saveWorkingTranslation,
 	unpublishPost,
 } from '#app/utils/publication.server.ts'
@@ -65,9 +66,20 @@ type PostPreviewFields = {
 	previewImageId: string | null
 }
 
+function publicationDateFormat(timeZone: string) {
+	const options = { dateStyle: 'medium', timeStyle: 'long' } as const
+	try {
+		return new Intl.DateTimeFormat('en', { ...options, timeZone })
+	} catch (error) {
+		if (!(error instanceof RangeError)) throw error
+		return new Intl.DateTimeFormat('en', { ...options, timeZone: 'UTC' })
+	}
+}
+
 export async function loader({ params, request }: Route.LoaderArgs) {
 	const userId = await requireUserWithRole(request, 'admin')
-	if (process.env.FRAGMENTS_PUBLICATION_V2 === 'true') {
+	const publicationMode = process.env.FRAGMENTS_PUBLICATION_V2 === 'true'
+	if (publicationMode) {
 		await assertPublicationV2CutoverReady()
 	}
 
@@ -75,17 +87,19 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 		prisma.post.findUnique({
 			where: { id: params.id },
 		}),
-		prisma.postImage.findMany({
-			where: { deletedAt: null },
-			select: {
-				id: true,
-				altText: true,
-				title: true,
-				s3Key: true,
-			},
-			orderBy: { createdAt: 'desc' },
-			take: IMAGES_PAGE_SIZE,
-		}),
+		publicationMode
+			? []
+			: prisma.postImage.findMany({
+					where: { deletedAt: null },
+					select: {
+						id: true,
+						altText: true,
+						title: true,
+						s3Key: true,
+					},
+					orderBy: { createdAt: 'desc' },
+					take: IMAGES_PAGE_SIZE,
+				}),
 		prisma.user.findFirst({
 			where: { id: userId, roles: { some: { name: 'admin' } } },
 			select: { id: true },
@@ -103,7 +117,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 		publishAt: Date | null
 	}
 
-	if (process.env.FRAGMENTS_PUBLICATION_V2 === 'true') {
+	if (publicationMode) {
+		const now = new Date()
 		const requestedLocale =
 			normalizeLocale(
 				new URL(request.url).searchParams.get('locale') || 'en',
@@ -120,7 +135,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 					where: {
 						postId: post.id,
 						canceledAt: null,
-						effectiveAt: { gt: new Date() },
+						effectiveAt: { gt: now },
 					},
 					orderBy: { effectiveAt: 'asc' },
 				}),
@@ -128,10 +143,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 					where: {
 						postId: post.id,
 						canceledAt: null,
-						effectiveAt: { lte: new Date() },
+						effectiveAt: { lte: now },
 					},
 					orderBy: [
 						{ effectiveAt: 'desc' },
+						{ releaseId: 'asc' },
 						{ createdAt: 'desc' },
 						{ id: 'desc' },
 					],
@@ -145,16 +161,28 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 		const translation =
 			translations.find((item) => normalizeLocale(item.locale) === locale) ??
 			null
+		const requiredLocales = requiredLocalesFromPolicy(languages, postLocales)
+		const otherRequiredVersions = requiredLocales.includes(locale)
+			? requiredLocales
+					.filter((requiredLocale) => requiredLocale !== locale)
+					.map((requiredLocale) => ({
+						locale: requiredLocale,
+						version:
+							translations.find((item) => item.locale === requiredLocale)
+								?.version ?? 0,
+					}))
+			: []
 		return {
 			post: postWithPreview,
 			userId,
-			images,
 			canUploadVideo: Boolean(admin),
 			publicationMode: true as const,
 			translation,
 			languages,
 			postLocales,
 			locale,
+			requiredLocales,
+			otherRequiredVersions,
 			scheduledEvent,
 			activeEvent,
 		}
@@ -242,6 +270,15 @@ export async function action({ request, params }: Route.ActionArgs) {
 			savedVersion = saved?.version
 
 			if (intent === 'publish' || intent === 'schedule') {
+				const expectedVersions = Object.fromEntries(
+					Array.from(formData.entries())
+						.filter(([field]) => field.startsWith('requiredVersion:'))
+						.map(([field, value]) => [
+							field.slice('requiredVersion:'.length),
+							Number(value),
+						]),
+				)
+				expectedVersions[locale] = saved?.version ?? expectedVersion + 1
 				const effectiveAt =
 					intent === 'schedule'
 						? parseScheduleTime(
@@ -254,7 +291,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 					createdById: userId,
 					effectiveAt,
 					locales: [locale],
-					expectedVersions: { [locale]: saved?.version ?? expectedVersion + 1 },
+					expectedVersions,
 				})
 				return redirectWithToast('/admin/fragments', {
 					title: intent === 'schedule' ? 'Post scheduled' : 'Post published',
@@ -416,6 +453,8 @@ function V2EditPost({
 	languages,
 	postLocales,
 	locale,
+	requiredLocales,
+	otherRequiredVersions,
 	scheduledEvent,
 	activeEvent,
 }: Extract<Awaited<ReturnType<typeof loader>>, { publicationMode: true }>) {
@@ -460,9 +499,7 @@ function V2EditPost({
 			previewTitle: value('previewTitle'),
 			previewDescription: value('previewDescription'),
 			previewImageId: value('previewImageId'),
-			publishAt: scheduledEvent?.effectiveAt
-				? formatScheduleTime(scheduledEvent.effectiveAt, timeZone)
-				: '',
+			publishAt: '',
 		},
 		translation?.version ?? 0,
 		isMediaUploading,
@@ -485,23 +522,45 @@ function V2EditPost({
 
 	const selectedImage =
 		previewImage?.id === draft.values.previewImageId ? previewImage : null
+	const dateFormat = publicationDateFormat(timeZone)
 	return (
 		<div className="min-h-screen bg-background">
 			<div className="container mx-auto max-w-4xl space-y-8 p-6">
 				<div className="space-y-2">
 					<h1 className="text-3xl font-bold">Edit Post</h1>
 					<p className="text-muted-foreground">
-						Save translations independently; publishing creates one immutable
-						snapshot.
+						{requiredLocales.length > 1 && requiredLocales.includes(locale)
+							? 'Publishing or scheduling here releases the saved drafts for all required languages together.'
+							: 'Saving a draft leaves the public version unchanged.'}
 					</p>
+					<p className="text-sm">
+						{activeEvent?.releaseId ? (
+							<>
+								Published{' '}
+								<time dateTime={activeEvent.effectiveAt.toISOString()}>
+									{dateFormat.format(activeEvent.effectiveAt)}
+								</time>
+							</>
+						) : activeEvent ? (
+							'Unpublished'
+						) : (
+							'Draft'
+						)}
+					</p>
+					{scheduledEvent ? (
+						<p className="text-sm">
+							Scheduled for{' '}
+							<time dateTime={scheduledEvent.effectiveAt.toISOString()}>
+								{dateFormat.format(scheduledEvent.effectiveAt)}
+							</time>
+						</p>
+					) : null}
 				</div>
 				<div className="flex flex-wrap items-center gap-3 rounded-md border p-4">
-					<label htmlFor="locale" className="text-sm font-medium">
-						Editing language
-					</label>
+					<Label htmlFor="locale">Editing language</Label>
 					<select
 						id="locale"
-						className="h-10 rounded-md border bg-background px-3"
+						className="min-h-11 rounded-md border bg-background px-3"
 						value={locale}
 						disabled={isPending}
 						onChange={(event) => {
@@ -528,6 +587,14 @@ function V2EditPost({
 					<fieldset disabled={isPending} className="min-w-0 space-y-6">
 						<input type="hidden" name="locale" value={locale} />
 						<input type="hidden" name="version" value={draft.version} />
+						{otherRequiredVersions.map(({ locale, version }) => (
+							<input
+								key={locale}
+								type="hidden"
+								name={`requiredVersion:${locale}`}
+								value={version}
+							/>
+						))}
 						<DraftRecoveryFields draft={draft} />
 						<input
 							type="hidden"
@@ -538,15 +605,17 @@ function V2EditPost({
 							labelProps={{ htmlFor: 'v2-title', children: 'Title' }}
 							inputProps={{
 								id: 'v2-title',
+								className: 'h-11',
 								...draft.field('title'),
 							}}
 						/>
 						<div className="space-y-3">
-							<label className="block text-sm font-medium" htmlFor="v2-content">
+							<Label className="block" htmlFor="v2-content">
 								Content
-							</label>
+							</Label>
 							<div className="rounded-lg border border-input bg-background shadow-sm">
 								<MDXEditorComponent
+									textareaId="v2-content"
 									imageUploadHandler={handleImageUpload}
 									videoUploadHandler={
 										canUploadVideo ? handleVideoUpload : undefined
@@ -564,7 +633,6 @@ function V2EditPost({
 							</div>
 							<input
 								type="hidden"
-								id="v2-content"
 								name="content"
 								value={draft.values.content}
 							/>
@@ -653,6 +721,7 @@ function V2EditPost({
 										<Button
 											type="button"
 											variant="outline"
+											className="h-11"
 											onClick={() => {
 												setPreviewImage(null)
 												draft.setField('previewImageId', '')
@@ -667,20 +736,23 @@ function V2EditPost({
 						<Field
 							labelProps={{
 								htmlFor: 'v2-publish-at',
-								children: 'Schedule date (your local time)',
+								children: scheduledEvent
+									? 'New schedule date (your local time)'
+									: 'Schedule date (your local time)',
 							}}
 							inputProps={{
 								id: 'v2-publish-at',
 								type: 'datetime-local',
+								className: 'h-11 min-w-0',
 								...draft.field('publishAt'),
 							}}
 						/>
 						{actionData?.error ? (
 							<p className="text-sm text-destructive">{actionData.error}</p>
 						) : null}
-						{actionData?.success ? (
-							<p className="text-sm text-green-600" role="status">
-								{actionData.success}
+						{draft.revision || actionData?.success ? (
+							<p className="text-sm text-muted-foreground" role="status">
+								{draft.revision ? 'Unsaved changes' : actionData?.success}
 							</p>
 						) : null}
 						<div className="sticky bottom-0 z-10 -mx-6 flex flex-wrap gap-3 border-t bg-background/95 px-6 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur sm:static sm:m-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
@@ -688,6 +760,7 @@ function V2EditPost({
 								name="intent"
 								value="save-draft"
 								type="submit"
+								className="h-11"
 								status={isPending ? 'pending' : 'idle'}
 								disabled={isPending || draft.isMediaUploading || draft.stale}
 							>
@@ -697,6 +770,7 @@ function V2EditPost({
 								name="intent"
 								value="publish"
 								type="submit"
+								className="h-11"
 								disabled={isPending || draft.isMediaUploading || draft.stale}
 							>
 								Publish now
@@ -705,6 +779,7 @@ function V2EditPost({
 								name="intent"
 								value="schedule"
 								type="submit"
+								className="h-11"
 								disabled={isPending || draft.isMediaUploading || draft.stale}
 							>
 								Schedule
@@ -714,6 +789,7 @@ function V2EditPost({
 									name="intent"
 									value="cancel-schedule"
 									type="submit"
+									className="h-11"
 									variant="outline"
 									disabled={isPending || draft.isMediaUploading}
 								>
@@ -725,6 +801,7 @@ function V2EditPost({
 									name="intent"
 									value="unpublish"
 									type="submit"
+									className="h-11"
 									variant="outline"
 									disabled={isPending || draft.isMediaUploading}
 								>

@@ -22,6 +22,7 @@ import { cn } from '#app/utils/misc.tsx'
 type MDXEditorProps = {
 	markdown: string
 	onChange: (value: string) => void
+	textareaId?: string
 	className?: string
 	diffSource?: string
 	imageUploadHandler: (file: File, altText: string) => Promise<string>
@@ -62,6 +63,12 @@ export type PendingVideo = {
 
 function imageAltFromFilename(file: File) {
 	return file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ')
+}
+
+function transferredImages(transfer: DataTransfer) {
+	return Array.from(transfer.files).filter((file) =>
+		file.type.startsWith('image/'),
+	)
 }
 
 function imageMarkdown({ url, altText }: { url: string; altText: string }) {
@@ -111,6 +118,7 @@ function videoMarkdown(
 export function MDXEditorComponent({
 	markdown,
 	onChange,
+	textareaId,
 	className,
 	imageUploadHandler,
 	videoUploadHandler,
@@ -279,7 +287,7 @@ export function MDXEditorComponent({
 		return { start: range.start, end: range.start + insertion.length }
 	}
 
-	function queueImages(files: FileList | null) {
+	function queueImages(files: ArrayLike<File> | null) {
 		if (editorLocked || !files?.length) return
 		setImageBatch({
 			range: getSelectionRange(),
@@ -619,6 +627,7 @@ export function MDXEditorComponent({
 												</Label>
 												<Input
 													id={id}
+													className="min-h-11"
 													ref={index === 0 ? firstAltRef : undefined}
 													aria-describedby={`${imageQueueId}-help`}
 													value={entry.altText}
@@ -645,6 +654,7 @@ export function MDXEditorComponent({
 													type="button"
 													size="sm"
 													variant="outline"
+													className="min-h-11"
 													aria-label={`Retry ${entry.file.name}`}
 													aria-describedby={id}
 													disabled={isUploading}
@@ -666,6 +676,7 @@ export function MDXEditorComponent({
 									<Button
 										type="button"
 										size="sm"
+										className="min-h-11"
 										onClick={() => void uploadImages()}
 									>
 										Upload selected images
@@ -675,6 +686,7 @@ export function MDXEditorComponent({
 									type="button"
 									size="sm"
 									variant="outline"
+									className="min-h-11"
 									onClick={() => {
 										setMediaStatus(
 											editingImageAltText ? '' : 'Failed uploads discarded.',
@@ -776,6 +788,7 @@ export function MDXEditorComponent({
 							<Input
 								ref={videoTitleRef}
 								id={`${videoEditorId}-title`}
+								className="min-h-11"
 								value={videoDraft.title}
 								onChange={(event) =>
 									setVideoDraft({
@@ -791,6 +804,7 @@ export function MDXEditorComponent({
 							</Label>
 							<Input
 								id={`${videoEditorId}-description`}
+								className="min-h-11"
 								value={videoDraft.description}
 								onChange={(event) =>
 									setVideoDraft({
@@ -858,9 +872,27 @@ export function MDXEditorComponent({
 				{mode === 'edit' ? (
 					<Textarea
 						ref={textareaRef}
-						aria-label="Content"
+						id={textareaId}
+						aria-label={textareaId ? undefined : 'Content'}
 						value={markdown}
 						onChange={(event) => onChange(event.currentTarget.value)}
+						onDragOver={(event) => {
+							if (!event.dataTransfer.types.includes('Files')) return
+							event.preventDefault()
+							event.dataTransfer.dropEffect = editorLocked ? 'none' : 'copy'
+						}}
+						onDrop={(event) => {
+							if (!event.dataTransfer.files.length) return
+							event.preventDefault()
+							queueImages(transferredImages(event.dataTransfer))
+						}}
+						onPaste={(event) => {
+							if (editorLocked) return
+							const images = transferredImages(event.clipboardData)
+							if (!images.length) return
+							event.preventDefault()
+							queueImages(images)
+						}}
 						className={cn(
 							'min-h-[400px] resize-y rounded-none border-0 font-mono text-sm leading-6 focus-visible:ring-0 focus-visible:ring-offset-0',
 							className,
@@ -909,7 +941,7 @@ function ToolbarButton({
 					aria-label={label}
 					variant="outline"
 					size="sm"
-					className="min-h-11 px-3"
+					className="min-h-11 min-w-11 px-3"
 					onClick={onClick}
 				>
 					{children}

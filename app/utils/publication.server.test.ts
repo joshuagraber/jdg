@@ -159,61 +159,81 @@ test('unpublish cancels future events in the same transaction', async () => {
 	})
 })
 
-test('publishing one locale reuses the live revision for an unselected draft', async () => {
-	mocks.db.$transaction.mockImplementation(async (callback) =>
-		callback(mocks.tx),
-	)
-	mocks.tx.post.findUnique.mockResolvedValue({ archivedAt: null })
-	mocks.tx.language.findMany.mockResolvedValue([
-		{ locale: 'en', enabled: true, requiredByDefault: true },
-	])
-	mocks.tx.postLocale.findMany.mockResolvedValue([])
-	mocks.tx.postTranslation.findMany.mockResolvedValue([
-		{
+test.each([
+	{ locales: ['en'], written: ['en', 'fr'], inherited: ['de'] },
+	{ locales: undefined, written: ['en', 'fr'], inherited: ['de'] },
+	{ locales: ['de'], written: ['de'], inherited: ['en', 'fr'] },
+])(
+	'publishes the correct working revisions for $locales',
+	async ({ locales, written, inherited }) => {
+		mocks.db.$transaction.mockImplementation(async (callback) =>
+			callback(mocks.tx),
+		)
+		mocks.tx.post.findUnique.mockResolvedValue({ archivedAt: null })
+		const languages = ['en', 'fr', 'de'].map((locale) => ({
+			locale,
+			enabled: true,
+			requiredByDefault: locale !== 'de',
+		}))
+		mocks.tx.language.findMany.mockResolvedValue(languages)
+		mocks.tx.postLocale.findMany.mockResolvedValue([])
+		mocks.tx.postTranslation.findMany.mockResolvedValue(
+			languages.map(({ locale }) => ({
+				postId: 'post-1',
+				locale,
+				version: 2,
+				title: `New ${locale} title`,
+				slug: locale,
+				content: `New ${locale} body`,
+			})),
+		)
+		const publishedAt = new Date('2020-01-01T00:00:00Z')
+		mocks.tx.postPublicationEvent.findFirst.mockResolvedValue({
 			postId: 'post-1',
-			locale: 'en',
-			version: 2,
-			title: 'unsaved title',
-			slug: 'same',
-			content: 'unsaved body',
-		},
-	])
-	mocks.tx.postPublicationEvent.findFirst.mockResolvedValue({
-		postId: 'post-1',
-		release: {
-			entries: [
-				{
-					locale: 'en',
-					publishedAt: new Date('2020-01-01T00:00:00Z'),
-					revision: { id: 'live-revision', slug: 'same' },
+			release: {
+				entries: languages.map(({ locale }) => ({
+					locale,
+					publishedAt,
+					revision: { id: `live-${locale}`, slug: locale },
+				})),
+			},
+		})
+		mocks.tx.postRevision.findFirst.mockResolvedValue(null)
+		mocks.tx.postRevision.upsert.mockImplementation(async ({ create }) => ({
+			id: `new-${create.locale}`,
+		}))
+		mocks.tx.postRelease.create.mockResolvedValue({ id: 'new-release' })
+		mocks.tx.postPublicationEvent.create.mockResolvedValue({ id: 'event' })
+
+		await publishPost({ postId: 'post-1', createdById: 'user-1', locales })
+
+		expect(mocks.tx.postPublicationEvent.updateMany).toHaveBeenCalledWith({
+			where: {
+				postId: 'post-1',
+				canceledAt: null,
+				effectiveAt: { gt: expect.any(Date) },
+			},
+			data: { canceledAt: expect.any(Date) },
+		})
+		expect(
+			mocks.tx.postRevision.upsert.mock.calls.map(
+				([{ create }]) => create.locale,
+			),
+		).toEqual(written)
+		expect(mocks.tx.postReleaseEntry.create.mock.calls).toHaveLength(3)
+		for (const { locale, requiredByDefault } of languages) {
+			expect(mocks.tx.postReleaseEntry.create).toHaveBeenCalledWith({
+				data: {
+					releaseId: 'new-release',
+					locale,
+					revisionId: `${inherited.includes(locale) ? 'live' : 'new'}-${locale}`,
+					required: requiredByDefault,
+					publishedAt,
 				},
-			],
-		},
-	})
-	mocks.tx.postRelease.create.mockResolvedValue({ id: 'new-release' })
-	mocks.tx.postPublicationEvent.create.mockResolvedValue({ id: 'event' })
-
-	await publishPost({ postId: 'post-1', createdById: 'user-1' })
-
-	expect(mocks.tx.postPublicationEvent.updateMany).toHaveBeenCalledWith({
-		where: {
-			postId: 'post-1',
-			canceledAt: null,
-			effectiveAt: { gt: expect.any(Date) },
-		},
-		data: { canceledAt: expect.any(Date) },
-	})
-	expect(mocks.tx.postRevision.upsert).not.toHaveBeenCalled()
-	expect(mocks.tx.postReleaseEntry.create).toHaveBeenCalledWith({
-		data: {
-			releaseId: 'new-release',
-			locale: 'en',
-			revisionId: 'live-revision',
-			required: true,
-			publishedAt: new Date('2020-01-01T00:00:00Z'),
-		},
-	})
-})
+			})
+		}
+	},
+)
 
 test('publish aborts when the editor version is stale', async () => {
 	mocks.db.$transaction.mockImplementation(async (callback) =>

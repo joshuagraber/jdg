@@ -391,12 +391,13 @@ export async function publishPost({
 			where: { postId },
 		})
 		const required = new Set(policy.requiredLocales)
-		// Optional locales are opt-in for a release. Omitting `locales` therefore
-		// means “required locales plus whatever is already live”, rather than
-		// accidentally publishing every optional draft in the database.
-		const explicitlySelected = new Set(requested ?? [])
-		const selected = new Set(requested ?? policy.requiredLocales)
-		for (const locale of policy.requiredLocales) selected.add(locale)
+		// Publishing a required locale snapshots all required working copies.
+		// During an optional-only update, reuse the live revisions where possible.
+		const snapshotLocales = new Set(requested)
+		if (!requested || requested.some((locale) => required.has(locale))) {
+			for (const locale of required) snapshotLocales.add(locale)
+		}
+		const selected = new Set([...required, ...snapshotLocales])
 		const enabled = new Set(
 			policy.languages
 				.filter((language: LanguagePolicy) => language.enabled)
@@ -418,7 +419,7 @@ export async function publishPost({
 		for (const locale of selected) {
 			if (
 				!enabled.has(locale) &&
-				(!inheritedLive.has(locale) || explicitlySelected.has(locale))
+				(!inheritedLive.has(locale) || snapshotLocales.has(locale))
 			) {
 				throw new PublicationValidationError(`Locale ${locale} is not enabled.`)
 			}
@@ -437,7 +438,7 @@ export async function publishPost({
 		for (const locale of selected) {
 			const translation = byLocale.get(locale)
 			if (!translation) {
-				if (inheritedRevisions.has(locale) && !explicitlySelected.has(locale)) {
+				if (inheritedRevisions.has(locale) && !snapshotLocales.has(locale)) {
 					continue
 				}
 				throw new PublicationValidationError(
@@ -453,10 +454,8 @@ export async function publishPost({
 					`The ${locale} translation changed before it could be published.`,
 				)
 			}
-			if (inheritedRevisions.has(locale) && !explicitlySelected.has(locale)) {
-				// Do not snapshot a changed working copy simply because another
-				// locale is being published. The immutable live revision is reused
-				// below unless this locale was explicitly selected.
+			if (inheritedRevisions.has(locale) && !snapshotLocales.has(locale)) {
+				// Keep the existing public revision for locales outside this update.
 				continue
 			}
 			const references = await assertCompleteTranslation(translation, locale)
@@ -533,7 +532,7 @@ export async function publishPost({
 		for (const locale of [...selected].sort()) {
 			const translation = byLocale.get(locale)
 			const inheritedRevision = inheritedRevisions.get(locale)
-			if (inheritedRevision && !explicitlySelected.has(locale)) {
+			if (inheritedRevision && !snapshotLocales.has(locale)) {
 				await tx.postReleaseEntry.create({
 					data: {
 						releaseId: release.id,

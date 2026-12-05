@@ -104,6 +104,7 @@ function MediaPicker({
 				ref={triggerRef}
 				type="button"
 				variant="outline"
+				className="min-h-11"
 				disabled={disabled}
 				onClick={() => setOpen(true)}
 			>
@@ -132,6 +133,7 @@ function MediaPicker({
 							<Button
 								type="button"
 								variant="ghost"
+								className="min-h-11"
 								onClick={close}
 								aria-label={`Close ${media} picker`}
 							>
@@ -144,6 +146,7 @@ function MediaPicker({
 						<Input
 							ref={searchRef}
 							id={`${id}-search`}
+							className="min-h-11"
 							value={query}
 							onChange={(event) => {
 								setQuery(event.currentTarget.value)
@@ -169,6 +172,7 @@ function MediaPicker({
 								<Button
 									type="button"
 									variant="outline"
+									className="min-h-11"
 									disabled={disabled}
 									onClick={load}
 								>
@@ -222,6 +226,7 @@ function MediaPicker({
 								<Button
 									type="button"
 									variant="outline"
+									className="min-h-11"
 									disabled={disabled || page <= 1}
 									onClick={() => {
 										setPage(page - 1)
@@ -237,6 +242,7 @@ function MediaPicker({
 								<Button
 									type="button"
 									variant="outline"
+									className="min-h-11"
 									disabled={disabled || page >= totalPages}
 									onClick={() => {
 										setPage(page + 1)

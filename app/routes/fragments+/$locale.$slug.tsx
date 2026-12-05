@@ -26,13 +26,14 @@ import { Time } from './__time'
 export const handle: SEOHandle & LinkPreviewHandle = {
 	getSitemapEntries: serverOnly$(async () => {
 		if (!isPublicationV2Enabled()) return []
+		const now = new Date()
 		const languages = await prisma.language.findMany({
-			where: { locale: { not: 'en' }, releaseEntries: { some: {} } },
+			where: { releaseEntries: { some: {} } },
 			select: { locale: true },
 		})
 		const entries = await Promise.all(
 			languages.map(async ({ locale }) => {
-				const slugs = await getPublicFragmentSlugs({ locale })
+				const slugs = await getPublicFragmentSlugs({ locale, now })
 				return slugs.map((slug) => ({
 					route: getPublicFragmentPath(locale, slug),
 					priority: 0.7 as const,
@@ -79,6 +80,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 			ogURL: new URL(request.url),
 			previewImageUrl: cached.previewImageUrl,
 			locale: language.locale,
+			documentLocale: language.locale,
 			direction: language.direction,
 			alternates,
 		},

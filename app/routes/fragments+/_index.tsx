@@ -65,7 +65,9 @@ export async function loader({ request }: Route.LoaderArgs) {
 	const languages = publicationV2 ? await getAvailablePublicLanguages() : []
 	if (
 		(!publicationV2 && locale !== 'en') ||
-		(publicationV2 && !languages.some((language) => language.locale === locale))
+		(publicationV2 &&
+			locale !== 'en' &&
+			!languages.some((language) => language.locale === locale))
 	) {
 		throw new Response('Not found', { status: 404 })
 	}

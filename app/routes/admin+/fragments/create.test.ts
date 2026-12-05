@@ -4,7 +4,8 @@ import { getSessionExpirationDate, sessionKey } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { saveWorkingTranslation } from '#app/utils/publication.server.ts'
 import { authSessionStorage } from '#app/utils/session.server.ts'
-import { action } from '../fragments+/create'
+import { action, loader as loadCreate } from '../fragments+/create'
+import { action as edit, loader as loadEdit } from '../fragments+/edit.$id'
 
 beforeEach(async () => {
 	vi.stubEnv('FRAGMENTS_PUBLICATION_V2', 'true')
@@ -45,9 +46,20 @@ async function creator() {
 
 	return {
 		authorId: author.id,
-		submit(intent: string, content = 'Original body', schedule = publishAt) {
+		request(path: string, options?: { method: string; body: FormData }) {
+			return new Request(`https://example.com/admin/fragments/${path}`, {
+				headers: { cookie },
+				...options,
+			})
+		},
+		submit(
+			intent: string,
+			content = 'Original body',
+			schedule = publishAt,
+			key = creationKey,
+		) {
 			const form = new FormData()
-			form.set('_creationKey', creationKey)
+			form.set('_creationKey', key)
 			form.set('intent', intent)
 			form.set('title', 'Retry test')
 			form.set('slug', 'retry-test')
@@ -63,6 +75,115 @@ async function creator() {
 		},
 	}
 }
+
+test('create and edit load library images only in legacy mode', async () => {
+	const { request, submit, authorId } = await creator()
+	await submit('save-draft')
+	const post = await prisma.post.findFirstOrThrow({ where: { authorId } })
+	const image = await prisma.postImage.create({
+		data: { contentType: 'image/webp', s3Key: 'images/preview-test.webp' },
+	})
+	const findImages = vi.spyOn(prisma.postImage, 'findMany')
+	try {
+		const create = () => loadCreate({ request: request('create') } as never)
+		const edit = () =>
+			loadEdit({
+				request: request(`edit/${post.id}`),
+				params: { id: post.id },
+			} as never)
+		expect(await create()).not.toHaveProperty('images')
+		expect(await edit()).not.toHaveProperty('images')
+		expect(findImages).not.toHaveBeenCalled()
+
+		vi.stubEnv('FRAGMENTS_PUBLICATION_V2', 'false')
+		expect(await create()).toMatchObject({ images: [{ id: image.id }] })
+		expect(await edit()).toMatchObject({ images: [{ id: image.id }] })
+		expect(findImages).toHaveBeenCalledTimes(2)
+	} finally {
+		findImages.mockRestore()
+	}
+})
+
+test('creating a post with a duplicate slug reports an actionable conflict', async () => {
+	const { authorId, submit } = await creator()
+	await submit('publish')
+	const response = await submit(
+		'publish',
+		'Second draft body',
+		undefined,
+		randomUUID(),
+	)
+	expect(response).toMatchObject({
+		data: { error: expect.stringContaining('Choose a different slug') },
+		init: { status: 409 },
+	})
+	const posts = await prisma.post.findMany({
+		where: { authorId },
+		include: { translations: true, publicationEvents: true },
+	})
+	expect(posts).toHaveLength(1)
+	expect(posts[0]?.translations).toMatchObject([{ content: 'Original body' }])
+	expect(posts[0]?.publicationEvents).toHaveLength(1)
+})
+
+test('publishing required translations rejects another language changed after loading the editor', async () => {
+	const { authorId, request, submit } = await creator()
+	await prisma.language.upsert({
+		where: { locale: 'fr' },
+		create: { locale: 'fr', label: 'French', requiredByDefault: true },
+		update: { enabled: true, requiredByDefault: true },
+	})
+	await submit('save-draft')
+	const post = await prisma.post.findFirstOrThrow({ where: { authorId } })
+	const path = `edit/${post.id}`
+	const params = { id: post.id }
+	const french = {
+		postId: post.id,
+		locale: 'fr',
+		data: { title: 'French', slug: 'french', content: 'French draft' },
+	}
+	await saveWorkingTranslation({ ...french, expectedVersion: 0 })
+	expect(
+		await loadEdit({ request: request(path), params } as never),
+	).toMatchObject({ otherRequiredVersions: [{ locale: 'fr', version: 1 }] })
+	await saveWorkingTranslation({
+		...french,
+		expectedVersion: 1,
+		data: { ...french.data, content: 'New French draft' },
+	})
+
+	const publish = (enVersion: string, frVersion: string) => {
+		const body = new FormData()
+		body.set('intent', 'publish')
+		body.set('locale', 'en')
+		body.set('version', enVersion)
+		body.set('requiredVersion:fr', frVersion)
+		body.set('title', 'English')
+		body.set('slug', 'retry-test')
+		body.set('content', 'New English draft')
+		return edit({
+			request: request(path, { method: 'POST', body }),
+			params,
+		} as never)
+	}
+	expect(await publish('1', '1')).toMatchObject({
+		init: { status: 409 },
+	})
+	expect(
+		await prisma.postPublicationEvent.count({ where: { postId: post.id } }),
+	).toBe(0)
+	expect(await publish('2', '2')).toMatchObject({ status: 302 })
+	const release = await prisma.postRelease.findFirstOrThrow({
+		where: { postId: post.id },
+		include: {
+			entries: { include: { revision: true }, orderBy: { locale: 'asc' } },
+		},
+	})
+	expect(release.entries).toMatchObject([
+		{ locale: 'en', revision: { content: 'New English draft' } },
+		{ locale: 'fr', revision: { content: 'New French draft' } },
+	])
+})
 
 test.each(['save-draft', 'publish', 'schedule'])(
 	'replaying %s returns the original draft or publication',

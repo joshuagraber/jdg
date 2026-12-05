@@ -9,13 +9,11 @@ import { getCachedFragmentBySlug } from '#app/utils/fragments.server.ts'
 import { type LinkPreviewHandle } from '#app/utils/link-preview'
 import { mergeMeta } from '#app/utils/merge-meta.ts'
 import { toAbsoluteUrl } from '#app/utils/misc.tsx'
+import { getPublicFragmentPath, getPublicFragmentSeoLinks } from '#app/utils/public-fragment-seo.ts'
 import {
 	getPublicFragmentAlternates,
-	getPublicFragmentSlugs,
 	isPublicationV2Enabled,
 } from '#app/utils/publication-reader.server.ts'
-import { getPublicFragmentSeoLinks } from '#app/utils/public-fragment-seo.ts'
-import { getPublicFragmentPath } from '#app/utils/public-fragment-seo.ts'
 import { type SEOHandle } from '#app/utils/seo.ts'
 import { makeTimings, time } from '#app/utils/timing.server.ts'
 import { type Route } from './+types/$slug'
@@ -23,13 +21,7 @@ import { Time } from './__time'
 
 export const handle: SEOHandle & LinkPreviewHandle = {
 	getSitemapEntries: serverOnly$(async (_request) => {
-		if (isPublicationV2Enabled()) {
-			const slugs = await getPublicFragmentSlugs()
-			return slugs.map((slug) => ({
-				route: `/fragments/${slug}`,
-				priority: 0.7,
-			}))
-		}
+		if (isPublicationV2Enabled()) return []
 
 		const fragments = await prisma.post.findMany({
 			where: { publishAt: { not: null, lte: new Date() } },

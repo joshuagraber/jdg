@@ -50,13 +50,12 @@ export async function getAvailablePublicLanguages(
 	now = new Date(),
 ): Promise<PublicLanguage[]> {
 	const languages = await prisma.language.findMany({
-		where: { OR: [{ enabled: true }, { releaseEntries: { some: {} } }] },
+		where: { releaseEntries: { some: {} } },
 		orderBy: { locale: 'asc' },
-		select: { locale: true, label: true, direction: true, enabled: true },
+		select: { locale: true, label: true, direction: true },
 	})
 	const available = await Promise.all(
-		languages.map(async ({ enabled, ...language }) =>
-			enabled ||
+		languages.map(async (language) =>
 			(await getPublicFragmentSlugs({ locale: language.locale, now })).length
 				? language
 				: null,

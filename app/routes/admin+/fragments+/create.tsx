@@ -6,6 +6,7 @@ import {
 	getTextareaProps,
 } from '@conform-to/react'
 import { getZodConstraint, parseWithZod } from '@conform-to/zod/v4'
+import { Prisma } from '@prisma/client'
 import { fromZonedTime } from 'date-fns-tz'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -19,6 +20,7 @@ import {
 import { Field, ErrorList, TextareaField } from '#app/components/forms'
 import { MDXEditorComponent } from '#app/components/mdx/editor.tsx'
 import { Button } from '#app/components/ui/button'
+import { Label } from '#app/components/ui/label'
 import { StatusButton } from '#app/components/ui/status-button'
 import { getHints } from '#app/utils/client-hints.tsx'
 import { prisma } from '#app/utils/db.server'
@@ -66,6 +68,12 @@ export async function loader({ request }: Route.LoaderArgs) {
 	const publicationMode = process.env.FRAGMENTS_PUBLICATION_V2 === 'true'
 	if (publicationMode) {
 		await assertPublicationV2CutoverReady()
+		return {
+			userId,
+			canUploadVideo: true,
+			publicationMode: true as const,
+			creationKey: crypto.randomUUID(),
+		}
 	}
 	const [images, admin] = await Promise.all([
 		prisma.postImage.findMany({
@@ -89,8 +97,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 		images,
 		userId,
 		canUploadVideo: Boolean(admin),
-		publicationMode,
-		creationKey: publicationMode ? crypto.randomUUID() : undefined,
+		publicationMode: false as const,
 	}
 }
 
@@ -140,6 +147,8 @@ async function createPublicationDraft({
 				data: {
 					id: postId,
 					...working,
+					// V2 reserves public URLs on publication, independently of the legacy slug.
+					slug: `draft-${postId.slice(-32)}`,
 					title: values.title.trim() || 'Untitled draft',
 					authorId,
 					locales: { create: { locale: values.locale } },
@@ -150,7 +159,19 @@ async function createPublicationDraft({
 		} catch (error) {
 			// A concurrent request may have committed the same draft.
 			post = await findPost()
-			if (!post) throw error
+			if (!post) {
+				if (
+					error instanceof Prisma.PrismaClientKnownRequestError &&
+					error.code === 'P2002' &&
+					Array.isArray(error.meta?.target) &&
+					error.meta.target.includes('slug')
+				) {
+					throw new PublicationValidationError(
+						'Another post already uses this slug. Choose a different slug in Details and sharing.',
+					)
+				}
+				throw error
+			}
 		}
 	}
 	const translation = post.translations[0]
@@ -262,6 +283,9 @@ export async function action({ request }: Route.ActionArgs) {
 							: 'The draft was saved, but publishing failed. Please try again.',
 				})
 			}
+			if (error instanceof PublicationValidationError) {
+				return data({ error: error.message }, { status: 409 })
+			}
 			return data({ error: 'Failed to create post' }, { status: 500 })
 		}
 	}
@@ -372,7 +396,7 @@ function V2NewPost({
 	canUploadVideo,
 	userId,
 	creationKey,
-}: Awaited<ReturnType<typeof loader>>) {
+}: Extract<Awaited<ReturnType<typeof loader>>, { publicationMode: true }>) {
 	const navigation = useNavigation()
 	const isPending =
 		navigation.state !== 'idle' && navigation.formMethod === 'POST'
@@ -431,15 +455,17 @@ function V2NewPost({
 							inputProps={{
 								id: 'v2-title',
 								type: 'text',
+								className: 'h-11',
 								...draft.field('title'),
 							}}
 						/>
 						<div className="space-y-3">
-							<label className="block text-sm font-medium" htmlFor="v2-content">
+							<Label className="block" htmlFor="v2-content">
 								Content
-							</label>
+							</Label>
 							<div className="rounded-lg border border-input bg-background shadow-sm">
 								<MDXEditorComponent
+									textareaId="v2-content"
 									imageUploadHandler={handleImageUpload}
 									videoUploadHandler={
 										canUploadVideo ? handleVideoUpload : undefined
@@ -457,7 +483,6 @@ function V2NewPost({
 							</div>
 							<input
 								type="hidden"
-								id="v2-content"
 								name="content"
 								value={draft.values.content}
 							/>
@@ -552,6 +577,7 @@ function V2NewPost({
 										<Button
 											type="button"
 											variant="outline"
+											className="h-11"
 											onClick={() => {
 												setPreviewImage(null)
 												draft.setField('previewImageId', '')
@@ -572,6 +598,7 @@ function V2NewPost({
 								id: 'v2-publish-at',
 								...draft.field('publishAt'),
 								type: 'datetime-local',
+								className: 'h-11 min-w-0',
 							}}
 						/>
 						{actionData?.error ? (
@@ -582,11 +609,17 @@ function V2NewPost({
 								<Link to={actionData.editUrl}>Open saved draft</Link>
 							</Button>
 						) : null}
+						{draft.revision ? (
+							<p className="text-sm text-muted-foreground" role="status">
+								Unsaved changes
+							</p>
+						) : null}
 						<div className="sticky bottom-0 z-10 -mx-6 flex flex-wrap gap-3 border-t bg-background/95 px-6 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur sm:static sm:m-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
 							<StatusButton
 								name="intent"
 								value="save-draft"
 								type="submit"
+								className="h-11"
 								status={isPending ? 'pending' : 'idle'}
 								disabled={isPending || draft.isMediaUploading}
 							>
@@ -596,6 +629,7 @@ function V2NewPost({
 								name="intent"
 								value="publish"
 								type="submit"
+								className="h-11"
 								disabled={isPending || draft.isMediaUploading}
 							>
 								Publish now
@@ -604,6 +638,7 @@ function V2NewPost({
 								name="intent"
 								value="schedule"
 								type="submit"
+								className="h-11"
 								disabled={isPending || draft.isMediaUploading}
 							>
 								Schedule after saving
@@ -619,7 +654,7 @@ function V2NewPost({
 function LegacyNewPost({
 	images,
 	canUploadVideo,
-}: Awaited<ReturnType<typeof loader>>) {
+}: Extract<Awaited<ReturnType<typeof loader>>, { publicationMode: false }>) {
 	const actionData = useActionData<typeof action>()
 	const navigation = useNavigation()
 	const isPending = navigation.state === 'submitting'
