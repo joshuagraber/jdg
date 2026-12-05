@@ -225,6 +225,10 @@ sync_content_into_local() {
 		log "Running prisma migrate deploy before local content sync"
 		npx prisma migrate deploy >/dev/null
 	fi
+	if table_exists "$source_db" "PostTranslation" || table_exists "$target_db" "PostTranslation"; then
+		echo "Content sync does not yet support fragment translations and publication history; refusing to overwrite either database." >&2
+		return 1
+	fi
 
 	local author_id
 	author_id=$(resolve_target_author_id_local "$target_db")
@@ -308,6 +312,12 @@ sync_content_into_staging() {
 	fi
 
 	log "Using staging machine: $staging_machine"
+	local staging_has_translations
+	staging_has_translations=$(fly ssh console -a "$STAGING_APP" --machine "$staging_machine" -C "sqlite3 '$DB_PATH' \"SELECT count(*) FROM sqlite_master WHERE type='table' AND name='PostTranslation';\"" | tr -d '\r')
+	if table_exists "$source_db" "PostTranslation" || [[ "$staging_has_translations" != "0" ]]; then
+		echo "Content sync does not yet support fragment translations and publication history; refusing to overwrite either database." >&2
+		return 1
+	fi
 
 	local author_id
 	author_id=$(resolve_target_author_id_remote "$STAGING_APP" "$staging_machine" "$DB_PATH")

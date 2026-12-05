@@ -2,14 +2,22 @@ import { cachified, cache } from '#app/utils/cache.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { compileMDX } from '#app/utils/mdx.server.ts'
 import { getPostImageSource } from '#app/utils/misc.tsx'
+import {
+	DEFAULT_PUBLICATION_LOCALE,
+	getPublicPublicationVersion,
+	getPublicPublicationVersionForSlug,
+	isPublicationV2Enabled,
+} from '#app/utils/publication-reader.server.ts'
 
 const FRAGMENT_SLUG_CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 365
 const FRAGMENT_SLUG_CACHE_SWR_MS = 1000 * 60 * 60 * 24 * 30
 const FRAGMENTS_INDEX_CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 365
 const FRAGMENTS_INDEX_CACHE_SWR_MS = 1000 * 60 * 60 * 24 * 30
 const DEFAULT_INDEX_WARM_PAGE_COUNT = 3
-const FRAGMENT_SLUG_CACHE_PREFIX = 'fragments:slug:v3'
-const FRAGMENTS_INDEX_CACHE_PREFIX = 'fragments:index:v3'
+const FRAGMENT_SLUG_CACHE_PREFIX = 'fragments:slug:v5'
+const FRAGMENTS_INDEX_CACHE_PREFIX = 'fragments:index:v4'
+const PUBLIC_FRAGMENT_SLUG_CACHE_PREFIX = 'fragments:slug:v5'
+const PUBLIC_FRAGMENTS_INDEX_CACHE_PREFIX = 'fragments:index:v5'
 
 async function getPublishedVersion(now: Date) {
 	const [publishedVersion, scheduledVersion] = await Promise.all([
@@ -56,15 +64,108 @@ export function getFragmentSlugCacheKey(
 	return `${FRAGMENT_SLUG_CACHE_PREFIX}:${slug}:updatedAt:${updatedAtMs}`
 }
 
+function getPublicFragmentSlugCacheKey({
+	slug,
+	locale,
+	eventId,
+	effectiveAt,
+	nextEventId,
+	nextEffectiveAt,
+}: {
+	slug: string
+	locale: string
+	eventId: string
+	effectiveAt: Date | number
+	nextEventId: string | null
+	nextEffectiveAt: Date | number | null
+}) {
+	const effectiveAtMs =
+		effectiveAt instanceof Date ? effectiveAt.getTime() : effectiveAt
+	const nextEffectiveAtMs =
+		nextEffectiveAt instanceof Date
+			? nextEffectiveAt.getTime()
+			: (nextEffectiveAt ?? 0)
+	return `${PUBLIC_FRAGMENT_SLUG_CACHE_PREFIX}:${locale}:${slug}:event:${eventId}:effectiveAt:${effectiveAtMs}:nextEvent:${nextEventId ?? 'none'}:nextEffectiveAt:${nextEffectiveAtMs}`
+}
+
+function getPublicFragmentsIndexCacheKey({
+	top,
+	skip,
+	locale,
+	versionCount,
+	versionUpdatedAt,
+	versionFingerprint,
+	nextPublishAt,
+}: {
+	top: number
+	skip: number
+	locale: string
+	versionCount: number
+	versionUpdatedAt: number
+	versionFingerprint: string
+	nextPublishAt: number
+}) {
+	return `${PUBLIC_FRAGMENTS_INDEX_CACHE_PREFIX}:${locale}:top:${top}:skip:${skip}:count:${versionCount}:fingerprint:${versionFingerprint}:updatedAt:${versionUpdatedAt}:nextPublishAt:${nextPublishAt}`
+}
+
+async function getCachedPublicFragmentBySlug({
+	slug,
+	locale = DEFAULT_PUBLICATION_LOCALE,
+}: {
+	slug: string
+	locale?: string
+}) {
+	const version = await getPublicPublicationVersionForSlug({ slug, locale })
+	const post = version.current
+	if (!post) throw new Response('Not found', { status: 404 })
+
+	return cachified({
+		key: getPublicFragmentSlugCacheKey({
+			slug,
+			locale,
+			eventId: post.eventId,
+			effectiveAt: post.eventEffectiveAt,
+			nextEventId: version.nextEventId,
+			nextEffectiveAt: version.nextEffectiveAt,
+		}),
+		cache,
+		ttl: FRAGMENT_SLUG_CACHE_TTL_MS,
+		swr: FRAGMENT_SLUG_CACHE_SWR_MS,
+		async getFreshValue() {
+			const { code } = await compileMDX(post.content, { title: post.title })
+			const previewImageUrl = post.previewImageId
+				? getPostImageSource(post.previewImageId, {
+						s3Key: post.previewImage?.s3Key ?? null,
+					})
+				: null
+
+			return {
+				post: {
+					...post,
+					publishAt: post.publishAt.toISOString(),
+				},
+				code,
+				previewImageUrl,
+			}
+		},
+	})
+}
+
 export async function getCachedFragmentBySlug({
 	slug,
 	updatedAt,
+	locale = DEFAULT_PUBLICATION_LOCALE,
 }: {
 	slug: string
-	updatedAt: Date | number
+	updatedAt?: Date | number
+	locale?: string
 }) {
+	if (isPublicationV2Enabled()) {
+		return getCachedPublicFragmentBySlug({ slug, locale })
+	}
+
 	return cachified({
-		key: getFragmentSlugCacheKey(slug, updatedAt),
+		key: getFragmentSlugCacheKey(slug, updatedAt ?? 0),
 		cache,
 		ttl: FRAGMENT_SLUG_CACHE_TTL_MS,
 		swr: FRAGMENT_SLUG_CACHE_SWR_MS,
@@ -79,6 +180,8 @@ export async function getCachedFragmentBySlug({
 					publishAt: true,
 					title: true,
 					description: true,
+					previewTitle: true,
+					previewDescription: true,
 					slug: true,
 					previewImageId: true,
 					previewImage: {
@@ -111,6 +214,10 @@ export async function getCachedFragmentBySlug({
 }
 
 export async function warmPublishedFragment(slug: string) {
+	if (isPublicationV2Enabled()) {
+		return getCachedPublicFragmentBySlug({ slug })
+	}
+
 	const version = await prisma.post.findUnique({
 		where: { slug },
 		select: {
@@ -130,10 +237,56 @@ export async function warmPublishedFragment(slug: string) {
 export async function getCachedFragmentsIndex({
 	top,
 	skip,
+	locale = DEFAULT_PUBLICATION_LOCALE,
 }: {
 	top: number
 	skip: number
+	locale?: string
 }) {
+	if (isPublicationV2Enabled()) {
+		const {
+			fragments,
+			count,
+			fingerprint,
+			latestEffectiveAt,
+			nextEffectiveAt,
+		} = await getPublicPublicationVersion({ locale })
+		return cachified({
+			key: getPublicFragmentsIndexCacheKey({
+				top,
+				skip,
+				locale,
+				versionCount: count,
+				versionFingerprint: fingerprint,
+				versionUpdatedAt: latestEffectiveAt?.getTime() ?? 0,
+				nextPublishAt: nextEffectiveAt?.getTime() ?? 0,
+			}),
+			cache,
+			ttl: FRAGMENTS_INDEX_CACHE_TTL_MS,
+			swr: FRAGMENTS_INDEX_CACHE_SWR_MS,
+			async getFreshValue() {
+				const posts = fragments.slice(skip, skip + top)
+				const postsWithMDX = await Promise.all(
+					posts.map(async (post) => {
+						const { code, frontmatter } = await compileMDX(post.content, {
+							title: post.title,
+						})
+						return {
+							id: post.id,
+							title: post.title,
+							slug: post.slug,
+							description: post.description,
+							publishAt: post.publishAt.toISOString(),
+							code,
+							frontmatter,
+						}
+					}),
+				)
+				return { posts: postsWithMDX, total: count }
+			},
+		})
+	}
+
 	const now = new Date()
 	const { versionCount, versionUpdatedAt, nextPublishAt } =
 		await getPublishedVersion(now)
@@ -198,9 +351,11 @@ export async function getCachedFragmentsIndex({
 export async function warmFragmentsIndexPages({
 	top,
 	pageCount = DEFAULT_INDEX_WARM_PAGE_COUNT,
+	locale = DEFAULT_PUBLICATION_LOCALE,
 }: {
 	top: number
 	pageCount?: number
+	locale?: string
 }) {
 	const limit = Math.max(1, pageCount)
 	return Promise.all(
@@ -208,6 +363,7 @@ export async function warmFragmentsIndexPages({
 			getCachedFragmentsIndex({
 				top,
 				skip: pageIndex * top,
+				locale,
 			}).catch((error) => {
 				console.warn('fragments index prewarm error', {
 					top,

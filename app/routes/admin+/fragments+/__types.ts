@@ -32,3 +32,20 @@ export const PostSchemaUpdate = z.object({
 	previewDescription: optionalText,
 	previewImageId: optionalId,
 })
+
+/**
+ * V2 keeps publication actions explicit. These values are intentionally
+ * parsed at the route boundary instead of being inferred from a date field.
+ */
+export const PublicationIntentSchema = z.enum([
+	'save-draft',
+	'publish',
+	'schedule',
+	'unpublish',
+	'cancel-schedule',
+])
+
+export const LocaleSchema = z
+	.string()
+	.trim()
+	.regex(/^[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})*$/)

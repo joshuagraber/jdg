@@ -13,8 +13,9 @@ export async function action({ request }: Route.ActionArgs) {
 	}
 
 	try {
-		await prisma.postVideo.delete({
+		await prisma.postVideo.update({
 			where: { id: videoId },
+			data: { deletedAt: new Date() },
 		})
 		return data({ status: 'success' })
 	} catch (error) {

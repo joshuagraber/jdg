@@ -6,31 +6,29 @@ import {
 	useLoaderData,
 } from 'react-router'
 import { Button } from '#app/components/ui/button.tsx'
-import { requireUserId } from '#app/utils/auth.server'
 import { prisma } from '#app/utils/db.server'
+import { requireUserWithRole } from '#app/utils/permissions.server.ts'
+import { assertPublicationV2CutoverReady } from '#app/utils/publication-cutover.server.ts'
 import { type SEOHandle } from '#app/utils/seo.ts'
 import { DeletePost } from './__deleters'
-import { PostImageManager } from './__image-manager'
-import {
-	getPageParam,
-	PaginationControls,
-} from './__pagination-controls.tsx'
-import { PostVideoManager } from './__video-manager'
+import { getPageParam, PaginationControls } from './__pagination-controls.tsx'
 
 const POSTS_PAGE_SIZE = 20
-const IMAGES_PAGE_SIZE = 12
 
 export const handle: SEOHandle = {
 	getSitemapEntries: () => null,
 }
 
 export async function loader({ request }: LoaderFunctionArgs) {
-	await requireUserId(request)
+	await requireUserWithRole(request, 'admin')
 	const postsPage = getPageParam(request, 'postsPage')
-	const imagesPage = getPageParam(request, 'imagesPage')
+	const publicationMode = process.env.FRAGMENTS_PUBLICATION_V2 === 'true'
+	if (publicationMode) await assertPublicationV2CutoverReady()
+	const where = publicationMode ? { archivedAt: null } : undefined
 
-	const [posts, postsTotal, images, imagesTotal, videos] = await Promise.all([
+	const [posts, postsTotal] = await Promise.all([
 		prisma.post.findMany({
+			where,
 			select: {
 				id: true,
 				title: true,
@@ -39,77 +37,73 @@ export async function loader({ request }: LoaderFunctionArgs) {
 				createdAt: true,
 				updatedAt: true,
 			},
-			orderBy: [
+			orderBy: publicationMode ? [{ updatedAt: 'desc' }] : [
 				{ publishAt: { sort: 'desc', nulls: 'first' } },
 				{ createdAt: 'desc' },
 			],
 			take: POSTS_PAGE_SIZE,
 			skip: (postsPage - 1) * POSTS_PAGE_SIZE,
 		}),
-		prisma.post.count(),
-		prisma.postImage.findMany({
-			select: {
-				id: true,
-				altText: true,
-				title: true,
-				s3Key: true,
-			},
-			orderBy: { createdAt: 'desc' },
-			take: IMAGES_PAGE_SIZE,
-			skip: (imagesPage - 1) * IMAGES_PAGE_SIZE,
-		}),
-		prisma.postImage.count(),
-		await prisma.postVideo.findMany({
-			select: {
-				id: true,
-				altText: true,
-				title: true,
-			},
-			orderBy: { createdAt: 'desc' },
-		}),
+		prisma.post.count({ where }),
 	])
 
+	const now = new Date()
+	const postIds = posts.map((post) => post.id)
+	const [translations, events] = publicationMode && postIds.length
+		? await Promise.all([
+				prisma.postTranslation.findMany({ where: { postId: { in: postIds }, locale: 'en' } }),
+				prisma.postPublicationEvent.findMany({
+					where: { postId: { in: postIds }, canceledAt: null },
+					orderBy: [{ effectiveAt: 'desc' }, { releaseId: 'asc' }, { createdAt: 'desc' }, { id: 'desc' }],
+					include: { release: { include: { entries: { where: { locale: 'en' }, include: { revision: true } } } } },
+				}),
+			])
+		: [[], []]
+	const displayPosts = posts.map((post) => {
+		if (!publicationMode) return { ...post, status: post.publishAt ? `Published ${format(post.publishAt, 'dd MMM yyyy, hh:mm aaaa')}` : 'Draft', publicSlug: post.publishAt && post.publishAt <= now ? post.slug : null }
+		const draft = translations.find((item) => item.postId === post.id)
+		const postEvents = events.filter((event) => event.postId === post.id)
+		const active = postEvents.find((event) => event.effectiveAt <= now)
+		const scheduled = postEvents.filter((event) => event.effectiveAt > now).at(-1)
+		const published = active?.release?.entries[0]?.revision
+		const status = scheduled ? `Scheduled ${format(scheduled.effectiveAt, 'dd MMM yyyy, hh:mm aaaa')}` : published ? `Published ${format(active!.effectiveAt, 'dd MMM yyyy, hh:mm aaaa')}` : 'Draft'
+		return { ...post, title: draft?.title || post.title, status, publicSlug: published?.slug ?? null }
+	})
 	return {
-		posts,
+		posts: displayPosts,
+		publicationMode,
 		postsPagination: {
 			page: postsPage,
 			pageSize: POSTS_PAGE_SIZE,
 			total: postsTotal,
 			paramName: 'postsPage',
 		},
-		images,
-		imagesPagination: {
-			page: imagesPage,
-			pageSize: IMAGES_PAGE_SIZE,
-			total: imagesTotal,
-			paramName: 'imagesPage',
-		},
-		videos,
 	}
 }
 
 export default function AdminPosts() {
-	const { posts, postsPagination, images, imagesPagination, videos } =
-		useLoaderData<typeof loader>()
+	const { posts, postsPagination, publicationMode } = useLoaderData<typeof loader>()
 
 	return (
 		<div className="p-8">
-			<h1 className="font-bold">Manage Posts and Images</h1>
+			<h1 className="font-bold">Manage Posts</h1>
 			<Link to="/fragments" prefetch="none">
 				View fragments
 			</Link>
 			<div
 				id="admin-posts"
-				className="mb-6 scroll-mt-8 flex flex-wrap items-center justify-between"
+				className="mb-6 flex scroll-mt-8 flex-wrap items-center justify-between"
 			>
 				<h2>Manage posts</h2>
-				<Link
-					to="create"
-					prefetch="none"
-					className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground ring-offset-background transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
-				>
-					New Post
-				</Link>
+				<div className="flex gap-2">
+					{publicationMode ? <Button asChild variant="outline"><Link to="languages">Languages</Link></Button> : null}
+					<Button asChild variant="outline">
+						<Link to="media">Media library</Link>
+					</Button>
+					<Button asChild>
+						<Link to="create">New Post</Link>
+					</Button>
+				</div>
 			</div>
 			<div className="space-y-4">
 				<Outlet />
@@ -125,19 +119,17 @@ export default function AdminPosts() {
 									<span>Created {format(post.createdAt, 'dd MMM yyyy')}</span>
 									<span>•</span>
 									<span>
-										{post.publishAt
-											? `Published ${format(post.publishAt, 'dd MMM yyyy, hh:mm aaaa')}`
-											: 'Draft'}
+											{post.status}
 									</span>
-									<span>•</span>
-									<Link to={`/fragments/${post.slug}`} prefetch="none">
+									{post.publicSlug ? <><span>•</span>
+									<Link to={`/fragments/${post.publicSlug}`} prefetch="none">
 										View post
-									</Link>
+									</Link></> : null}
 								</div>
 							</div>
 
 							<div className="flex items-center gap-2">
-								<Button variant="default">
+								<Button asChild variant="default">
 									<Link
 										className="text-primary-foreground no-underline hover:text-primary-foreground"
 										to={`edit/${post.id}`}
@@ -156,17 +148,6 @@ export default function AdminPosts() {
 					pagination={postsPagination}
 					targetId="admin-posts"
 				/>
-			</div>
-			<div>
-				<h2>Manage post images</h2>
-				<PostImageManager
-					images={images}
-					pagination={imagesPagination}
-					paginationTargetId="admin-images"
-				/>
-
-				<h2>Manage post videos</h2>
-				<PostVideoManager videos={videos} />
 			</div>
 		</div>
 	)

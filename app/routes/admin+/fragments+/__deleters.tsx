@@ -7,6 +7,9 @@ import { StatusButton } from '#app/components/ui/status-button.tsx'
 import { type action as deletePostAction } from '#app/routes/admin+/fragments+/delete.tsx'
 import { type action as deletePostImageAction } from '#app/routes/admin+/fragments+/images.delete.tsx'
 
+const hideMediaWarning =
+	'Existing publications keep this asset. Replace it before publishing a new revision that uses it.'
+
 export function DeletePost({ postId }: { postId: string }) {
 	const [showConfirmation, setShowConfirmation] = useState(false)
 	const deleteFetcher = useFetcher<typeof deletePostAction>()
@@ -61,9 +64,7 @@ export function DeleteImage({ imageId }: { imageId: string }) {
 
 	React.useEffect(() => {
 		if (deleteFetcher.data) {
-			toast.success(
-				`Image with alt text "${'altText' in deleteFetcher.data ? deleteFetcher.data.altText : ''}" deleted successfully`,
-			)
+			toast.success('Image hidden from the media library.')
 		}
 	}, [deleteFetcher])
 
@@ -77,11 +78,14 @@ export function DeleteImage({ imageId }: { imageId: string }) {
 					className="w-full"
 				>
 					<Icon name="trash" />
-					Delete
+					Hide from library
 				</Button>
 			)}
 			{showConfirmation && (
-				<div className="flex items-center gap-4 [&>*]:flex-1">
+				<div className="flex flex-wrap items-center gap-4 [&>button]:flex-1">
+					<p className="basis-full text-sm text-muted-foreground">
+						{hideMediaWarning}
+					</p>
 					<StatusButton
 						type="submit"
 						size="icon"
@@ -118,15 +122,18 @@ export function DeleteVideo({ id }: { id: string }) {
 					type="button"
 					className="w-full"
 				>
-					<Icon name="trash" /> Delete
+					<Icon name="trash" /> Hide from library
 				</Button>
 			)}
 			{showConfirmation && (
-				<div className="flex items-center gap-4 [&>*]:flex-1">
+				<div className="flex flex-wrap items-center gap-4 [&>button]:flex-1">
+					<p className="basis-full text-sm text-muted-foreground">
+						{hideMediaWarning}
+					</p>
 					<StatusButton
 						variant="destructive"
 						type="submit"
-						name="postId"
+						name="id"
 						value={id}
 						status={fetcher.state === 'submitting' ? 'pending' : 'idle'}
 					>

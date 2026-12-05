@@ -12,6 +12,10 @@ import { prisma } from '#app/utils/db.server'
 import { getFragmentPreviewData } from '#app/utils/fragments.ts'
 import { getHomeLinkUrls } from '#app/utils/home-links.server.ts'
 import { makeTimings, time } from '#app/utils/timing.server.ts'
+import {
+	getPublicFragments,
+	isPublicationV2Enabled,
+} from '#app/utils/publication-reader.server.ts'
 import { Time } from './fragments+/__time'
 
 export const meta: MetaFunction = () => [
@@ -21,8 +25,22 @@ export const meta: MetaFunction = () => [
 export async function loader() {
 	const timings = makeTimings('writing loader')
 	const recentFragments = await time(
-		() =>
-			prisma.post.findMany({
+		() => {
+			if (isPublicationV2Enabled()) {
+				return getPublicFragments().then((posts) =>
+					posts.slice(0, 4).map((post) => ({
+						title: post.title,
+						slug: post.slug,
+						description: post.description,
+						publishAt: post.publishAt as Date | null,
+						previewTitle: post.previewTitle,
+						previewDescription: post.previewDescription,
+						previewImageId: post.previewImageId,
+						previewImage: post.previewImage,
+					})),
+				)
+			}
+			return prisma.post.findMany({
 				where: {
 					publishAt: {
 						not: null,
@@ -45,7 +63,8 @@ export async function loader() {
 					publishAt: 'desc',
 				},
 				take: 4,
-			}),
+			})
+		},
 		{ timings, type: 'db:recent-fragments' },
 	)
 

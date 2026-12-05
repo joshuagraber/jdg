@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { matchFragmentPreview } from '#app/utils/fragments.ts'
 import { cn } from '#app/utils/misc.tsx'
 import { Icon } from './ui/icon'
 
@@ -10,22 +11,29 @@ export interface LinkPreviewData {
 	url: string
 }
 
-interface LinkPreviewProps {
-	url: string
+interface LinkPreviewProps extends LinkPreviewData {
 	className?: string
 }
 
-export function LinkPreview({ url, className }: LinkPreviewProps) {
+export function LinkPreview({
+	url,
+	className,
+	title,
+	description,
+	image,
+	domain,
+}: LinkPreviewProps) {
 	const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>(
 		'loading',
 	)
 	const [data, setData] = useState<LinkPreviewData | null>(null)
 	const abortRef = useRef<AbortController | null>(null)
 
-	const requestUrl = useMemo(
-		() => `/resources/link-preview?url=${encodeURIComponent(url)}`,
-		[url],
-	)
+	const requestUrl = useMemo(() => {
+		// Skip responses already cached before fragment previews became no-store.
+		const version = matchFragmentPreview(url) ? '&v=2' : ''
+		return `/resources/link-preview?url=${encodeURIComponent(url)}${version}`
+	}, [url])
 
 	useEffect(() => {
 		abortRef.current?.abort()
@@ -66,7 +74,15 @@ export function LinkPreview({ url, className }: LinkPreviewProps) {
 	}, [requestUrl])
 
 	const isLoading = status === 'loading'
-	const previewData = data
+	const previewData =
+		data && (data.title || data.description || data.image)
+			? {
+					title: title ?? data.title,
+					description: description ?? data.description,
+					image: image ?? data.image,
+					domain: domain ?? data.domain,
+				}
+			: data
 
 	return (
 		<a

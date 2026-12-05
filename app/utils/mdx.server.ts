@@ -1,4 +1,3 @@
-import crypto from 'node:crypto'
 import { compile } from '@mdx-js/mdx'
 import matter from 'gray-matter'
 import { type MdxJsxFlowElement } from 'mdast-util-mdx'
@@ -9,10 +8,11 @@ import { type Node } from 'unist'
 import { visit } from 'unist-util-visit'
 import { cachified, cache } from './cache.server.ts'
 import { prisma } from './db.server.ts'
+import { matchFragmentPreview } from './fragments.ts'
 import { getLinkPreviewForRequest } from './link-preview.server.ts'
+import { mdxCacheKeyFor } from './preview-utils.server.ts'
+import { getManagedMediaReference } from './publication-media.server.ts'
 import { buildAssetUrlFromKey } from './url.ts'
-
-const MDX_CACHE_PREFIX = 'mdx:bundle:v4:'
 
 interface DirectiveNode extends Node {
 	type: 'leafDirective'
@@ -30,12 +30,8 @@ interface ImageNode extends Node {
 export async function compileMDX(source: string, opts?: { title?: string }) {
 	if (!source) throw new Error('Source is required')
 
-	const hash = crypto.createHash('sha1').update(source).digest('hex')
-	const titlePart = opts?.title?.trim() ? opts.title.trim() : 'untitled'
-	const key = `${MDX_CACHE_PREFIX}${titlePart}:${hash}`
-
 	return cachified({
-		key,
+		key: mdxCacheKeyFor(source, opts?.title),
 		cache,
 		ttl: 1000 * 60 * 60 * 24 * 365, // 1 year
 		swr: 1000 * 60 * 60 * 24 * 30, // 30 days
@@ -111,6 +107,23 @@ const remarkInlinePreviewData: Plugin = () => {
 
 			tasks.push(async () => {
 				try {
+					if (matchFragmentPreview(url)) {
+						// Fragment metadata can change while this compiled MDX stays cached.
+						const previewNode = node as unknown as MdxJsxFlowElement
+						previewNode.type = 'mdxJsxFlowElement'
+						previewNode.name = 'LinkPreview'
+						previewNode.attributes = [
+							{ type: 'mdxJsxAttribute', name: 'url', value: url },
+							...['title', 'description', 'image', 'domain'].flatMap((name) => {
+								const value = node.attributes?.[name]
+								return value
+									? [{ type: 'mdxJsxAttribute' as const, name, value }]
+									: []
+							}),
+						]
+						return
+					}
+
 					// MDX compilation runs in route loaders and should not block on
 					// outbound metadata fetches. We read cache immediately and trigger
 					// any required refresh in the background.
@@ -215,8 +228,11 @@ const remarkClientOnlyImages: Plugin = () => {
 	return async (tree) => {
 		const tasks: Array<Promise<void>> = []
 		visit(tree, 'image', (node: ImageNode) => {
-			const match = node.url.match(/\/resources\/post-images\/(\w+)/)
-			const id = match?.[1]
+			const reference = getManagedMediaReference(node.url)
+			const id =
+				reference?.type === 'image' && reference.field === 'id'
+					? reference.value
+					: null
 			const mdxNode = node as unknown as MdxJsxFlowElement
 			mdxNode.type = 'mdxJsxFlowElement'
 			mdxNode.name = 'MdxImage'
@@ -254,17 +270,17 @@ const remarkClientOnlyImages: Plugin = () => {
 								})
 							}
 
-								// If we have a public asset base and an s3Key, prefer direct CDN/S3 URL
-								const absolute = buildAssetUrlFromKey(
-									process.env.ASSET_BASE_URL,
-									img?.s3Key,
-								)
-								if (absolute) {
-									const srcAttr = attrs.find(
-										(a) => a.type === 'mdxJsxAttribute' && a.name === 'src',
-									) as any
-									if (srcAttr) srcAttr.value = absolute
-								}
+							// If we have a public asset base and an s3Key, prefer direct CDN/S3 URL
+							const absolute = buildAssetUrlFromKey(
+								process.env.ASSET_BASE_URL,
+								img?.s3Key,
+							)
+							if (absolute) {
+								const srcAttr = attrs.find(
+									(a) => a.type === 'mdxJsxAttribute' && a.name === 'src',
+								) as any
+								if (srcAttr) srcAttr.value = absolute
+							}
 						} catch {
 							// ignore
 						}

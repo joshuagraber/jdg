@@ -10,6 +10,7 @@ import {
 	ScrollRestoration,
 	useLoaderData,
 	useLocation,
+	useMatches,
 	type ShouldRevalidateFunctionArgs,
 } from 'react-router'
 import { HoneypotProvider } from 'remix-utils/honeypot/react'
@@ -296,15 +297,23 @@ function Document({
 	nonce,
 	theme = 'light',
 	env = {},
+	lang = 'en',
+	dir = 'ltr',
 }: {
 	children: React.ReactNode
 	nonce: string
 	theme?: Theme
 	env?: Record<string, string>
+	lang?: string
+	dir?: 'ltr' | 'rtl'
 }) {
 	const allowIndexing = ENV.ALLOW_INDEXING !== 'false'
 	return (
-		<html lang="en" className={`${theme} h-full overflow-x-hidden`}>
+		<html
+			lang={lang}
+			dir={dir}
+			className={`${theme} h-full overflow-x-hidden`}
+		>
 			<head>
 				<ClientHintCheck nonce={nonce} />
 				<meta charSet="utf-8" />
@@ -335,9 +344,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
 	const data = useLoaderData<typeof loader>()
 	const nonce = useNonce()
 	const theme = useOptionalTheme()
+	const matches = useMatches()
+	const localeMatch = matches.find((match) => Boolean(match.params.locale))
+	const indexLocale = matches.find((match) => typeof match.data === 'object' && match.data !== null && 'documentLocale' in match.data)
+	const localizedData =
+		typeof (localeMatch ?? indexLocale)?.data === 'object' && (localeMatch ?? indexLocale)?.data !== null
+			? ((localeMatch ?? indexLocale)?.data as { direction?: unknown; documentLocale?: string })
+			: null
+	const lang = localeMatch?.params.locale ?? localizedData?.documentLocale ?? 'en'
+	const dir = localizedData?.direction === 'rtl' ? 'rtl' : 'ltr'
 
 	return (
-		<Document nonce={nonce} theme={theme} env={data?.ENV}>
+		<Document nonce={nonce} theme={theme} env={data?.ENV} lang={lang} dir={dir}>
 			{children}
 		</Document>
 	)

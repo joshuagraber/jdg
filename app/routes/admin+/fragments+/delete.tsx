@@ -1,16 +1,47 @@
 import { invariantResponse } from '@epic-web/invariant'
 import { type ActionFunctionArgs } from 'react-router'
 import { prisma } from '#app/utils/db.server.ts'
+import { requireUserWithRole } from '#app/utils/permissions.server.ts'
+import { assertLegacyPublicationWritesAllowed, assertPublicationV2CutoverReady } from '#app/utils/publication-cutover.server.ts'
 import { invalidatePostCaches } from '#app/utils/preview-utils.server.ts'
 
 export async function action({ request }: ActionFunctionArgs) {
+	await requireUserWithRole(request, 'admin')
 	const formData = await request.formData()
 	const id = formData.get('postId')
 
 	invariantResponse(typeof id === 'string', 'Invalid request', { status: 400 })
 
 	const existing = await prisma.post.findUnique({ where: { id } })
-	const deleted = await prisma.post.delete({ where: { id } })
+	if (process.env.FRAGMENTS_PUBLICATION_V2 === 'true') {
+		await assertPublicationV2CutoverReady()
+		invariantResponse(existing, 'Not found', { status: 404 })
+		const now = new Date()
+		await prisma.$transaction([
+			prisma.postPublicationEvent.updateMany({
+				where: { postId: id, canceledAt: null, effectiveAt: { gt: now } },
+				data: { canceledAt: now },
+			}),
+			prisma.post.update({ where: { id }, data: { archivedAt: now } }),
+		])
+		return existing
+	}
+	await assertLegacyPublicationWritesAllowed()
+	const deleted = await prisma.$transaction(async (tx) => {
+		// Before cutover these are only the additive backfill snapshots. Remove
+		// them with the legacy post so RESTRICT relations do not block deletion.
+		const revisions = await tx.postRevision.findMany({ where: { postId: id }, select: { id: true } })
+		const releases = await tx.postRelease.findMany({ where: { postId: id }, select: { id: true } })
+		const revisionIds = revisions.map((revision) => revision.id)
+		const releaseIds = releases.map((release) => release.id)
+		await tx.postPublicationEvent.deleteMany({ where: { postId: id } })
+		await tx.postReleaseEntry.deleteMany({ where: { releaseId: { in: releaseIds } } })
+		await tx.postRevisionImage.deleteMany({ where: { revisionId: { in: revisionIds } } })
+		await tx.postRevisionVideo.deleteMany({ where: { revisionId: { in: revisionIds } } })
+		await tx.postRevision.deleteMany({ where: { postId: id } })
+		await tx.postRelease.deleteMany({ where: { postId: id } })
+		return tx.post.delete({ where: { id } })
+	})
 
 	invariantResponse(deleted, 'Not found', { status: 404 })
 

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import {
 	useForm,
 	getFormProps,
@@ -5,20 +6,20 @@ import {
 	getTextareaProps,
 } from '@conform-to/react'
 import { getZodConstraint, parseWithZod } from '@conform-to/zod/v4'
-import { invariantResponse } from '@epic-web/invariant'
 import { fromZonedTime } from 'date-fns-tz'
 import { useEffect, useRef, useState } from 'react'
 import {
 	data,
 	Form,
+	Link,
 	useActionData,
 	useLoaderData,
 	useNavigation,
 } from 'react-router'
 import { Field, ErrorList, TextareaField } from '#app/components/forms'
 import { MDXEditorComponent } from '#app/components/mdx/editor.tsx'
+import { Button } from '#app/components/ui/button'
 import { StatusButton } from '#app/components/ui/status-button'
-import { requireUserId } from '#app/utils/auth.server'
 import { getHints } from '#app/utils/client-hints.tsx'
 import { prisma } from '#app/utils/db.server'
 import {
@@ -27,15 +28,32 @@ import {
 } from '#app/utils/fragments.server.ts'
 import { FRAGMENTS_POSTS_PER_PAGE } from '#app/utils/fragments.ts'
 import { makePostSlug } from '#app/utils/mdx.ts'
-import { getPostImageSource } from '#app/utils/misc.tsx'
+import { requireUserWithRole } from '#app/utils/permissions.server.ts'
+import {
+	assertLegacyPublicationWritesAllowed,
+	assertPublicationV2CutoverReady,
+} from '#app/utils/publication-cutover.server.ts'
+import { getScheduleInstants } from '#app/utils/publication-time.ts'
+import {
+	normalizeLocale,
+	parseScheduleTime,
+	PublicationConflictError,
+	PublicationValidationError,
+	publishPost,
+} from '#app/utils/publication.server.ts'
 import { type SEOHandle } from '#app/utils/seo.ts'
 import { redirectWithToast } from '#app/utils/toast.server.ts'
 import { type Route } from './+types/create'
-import { PostImageManager } from './__image-manager'
-import { getPageParam } from './__pagination-controls.tsx'
+import {
+	clearSubmittedDraft,
+	draftRecoveryKey,
+	DraftRecoveryFields,
+	DraftRecoverySignedOut,
+	useDraftRecovery,
+} from './__draft-recovery'
+import { ImagePicker, type PickedImage } from './__media-picker'
 import { PostSchemaCreate as PostSchema } from './__types'
 import { useFileUploader } from './__useFileUploader'
-import { PostVideoManager } from './__video-manager'
 
 const IMAGES_PAGE_SIZE = 12
 
@@ -44,9 +62,14 @@ export const handle: SEOHandle = {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-	const imagesPage = getPageParam(request, 'imagesPage')
-	const [images, imagesTotal, videos] = await Promise.all([
-		await prisma.postImage.findMany({
+	const userId = await requireUserWithRole(request, 'admin')
+	const publicationMode = process.env.FRAGMENTS_PUBLICATION_V2 === 'true'
+	if (publicationMode) {
+		await assertPublicationV2CutoverReady()
+	}
+	const [images, admin] = await Promise.all([
+		prisma.postImage.findMany({
+			where: { deletedAt: null },
 			select: {
 				id: true,
 				altText: true,
@@ -55,37 +78,194 @@ export async function loader({ request }: Route.LoaderArgs) {
 			},
 			orderBy: { createdAt: 'desc' },
 			take: IMAGES_PAGE_SIZE,
-			skip: (imagesPage - 1) * IMAGES_PAGE_SIZE,
 		}),
-		prisma.postImage.count(),
-		await prisma.postVideo.findMany({
-			select: {
-				id: true,
-				altText: true,
-				title: true,
-			},
-			orderBy: { createdAt: 'desc' },
+		prisma.user.findFirst({
+			where: { id: userId, roles: { some: { name: 'admin' } } },
+			select: { id: true },
 		}),
 	])
 
-	invariantResponse(images, 'Error fetching images', { status: 404 })
-	invariantResponse(videos, 'Error fetching videos', { status: 404 })
-
 	return {
 		images,
-		imagesPagination: {
-			page: imagesPage,
-			pageSize: IMAGES_PAGE_SIZE,
-			total: imagesTotal,
-			paramName: 'imagesPage',
-		},
-		videos,
+		userId,
+		canUploadVideo: Boolean(admin),
+		publicationMode,
+		creationKey: publicationMode ? crypto.randomUUID() : undefined,
 	}
 }
 
+function readEditorValues(formData: FormData) {
+	const value = (name: string) => String(formData.get(name) ?? '')
+	const locale = normalizeLocale(value('locale') || 'en') || 'en'
+	return {
+		locale,
+		title: value('title'),
+		slug: value('slug'),
+		content: value('content'),
+		description: value('description') || null,
+		previewTitle: value('previewTitle') || null,
+		previewDescription: value('previewDescription') || null,
+		previewImageId: value('previewImageId') || null,
+		publishAt: value('publishAt'),
+	}
+}
+
+async function createPublicationDraft({
+	authorId,
+	postId,
+	values,
+}: {
+	authorId: string
+	postId: string
+	values: ReturnType<typeof readEditorValues>
+}) {
+	const working = {
+		title: values.title,
+		slug:
+			makePostSlug(values.title, values.slug.trim()) ||
+			`draft-${postId.slice(-32)}`,
+		content: values.content,
+		description: values.description,
+		previewTitle: values.previewTitle,
+		previewDescription: values.previewDescription,
+		previewImageId: values.previewImageId,
+	}
+	const include = { translations: { where: { locale: values.locale } } }
+	const findPost = () =>
+		prisma.post.findUnique({ where: { id: postId }, include })
+	let post = await findPost()
+	if (!post) {
+		try {
+			post = await prisma.post.create({
+				data: {
+					id: postId,
+					...working,
+					title: values.title.trim() || 'Untitled draft',
+					authorId,
+					locales: { create: { locale: values.locale } },
+					translations: { create: { ...working, locale: values.locale } },
+				},
+				include,
+			})
+		} catch (error) {
+			// A concurrent request may have committed the same draft.
+			post = await findPost()
+			if (!post) throw error
+		}
+	}
+	const translation = post.translations[0]
+	return (
+		post.authorId === authorId &&
+		!post.archivedAt &&
+		translation?.version === 1 &&
+		Object.entries(working).every(
+			([field, value]) => translation[field as keyof typeof working] === value,
+		)
+	)
+}
+
 export async function action({ request }: Route.ActionArgs) {
-	const authorId = await requireUserId(request)
+	const authorId = await requireUserWithRole(request, 'admin')
+	if (process.env.FRAGMENTS_PUBLICATION_V2 === 'true') {
+		await assertPublicationV2CutoverReady()
+	}
 	const formData = await request.formData()
+	if (process.env.FRAGMENTS_PUBLICATION_V2 === 'true') {
+		// Every post starts with the site's canonical English translation. Other
+		// locales are opted in from the editor once the stable post exists.
+		const values = { ...readEditorValues(formData), locale: 'en' }
+		const intent = String(formData.get('intent') || 'save-draft')
+		const creationKey = String(formData.get('_creationKey') ?? '')
+		if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(creationKey)) {
+			return data(
+				{ error: 'Reload the editor before trying to create this post.' },
+				{ status: 400 },
+			)
+		}
+		const receipt = createHash('sha256')
+			.update(JSON.stringify([authorId, creationKey.toLowerCase()]))
+			.digest('hex')
+		const postId = `create-${receipt}`
+		const eventId = `create-publication-${receipt}`
+		const editUrl = `/admin/fragments/edit/${postId}`
+		let draftSaved = false
+		try {
+			const matches = await createPublicationDraft({ authorId, postId, values })
+			if (!matches) {
+				return data(
+					{
+						error:
+							'This creation request already saved a different version. Copy any changes you want to keep before opening the saved draft.',
+						editUrl,
+					},
+					{ status: 409 },
+				)
+			}
+			draftSaved = true
+			const publication = await prisma.postPublicationEvent.findUnique({
+				where: { id: eventId },
+			})
+			const { timeZone } = getHints(request)
+			if (publication) {
+				const scheduled = publication.effectiveAt > publication.createdAt
+				const [instant, duplicate] =
+					intent === 'schedule'
+						? getScheduleInstants(values.publishAt, timeZone)
+						: []
+				const matches = scheduled
+					? !duplicate &&
+						instant?.getTime() === publication.effectiveAt.getTime()
+					: intent === 'publish'
+				if (!matches) {
+					throw new PublicationConflictError(
+						'This creation request already saved a different publication. Open the saved post to change its publication.',
+					)
+				}
+				return redirectWithToast('/admin/fragments', {
+					title: 'Publication already saved',
+					description: 'Open the post to make further publication changes.',
+				})
+			}
+			if (intent === 'publish' || intent === 'schedule') {
+				const requestedAt = new Date()
+				const effectiveAt =
+					intent === 'schedule'
+						? parseScheduleTime(values.publishAt, timeZone, requestedAt)
+						: undefined
+				await publishPost({
+					postId,
+					creationReceipt: { id: eventId, requestedAt },
+					createdById: authorId,
+					effectiveAt,
+					locales: [values.locale],
+					expectedVersions: { [values.locale]: 1 },
+				})
+				return redirectWithToast('/admin/fragments', {
+					title: intent === 'schedule' ? 'Post scheduled' : 'Post published',
+					description: `Post "${values.title || 'Untitled draft'}" is ready.`,
+				})
+			}
+			return redirectWithToast(editUrl, {
+				title: 'Draft saved',
+				description: 'Continue editing the working draft.',
+			})
+		} catch (error) {
+			if (error instanceof PublicationConflictError) {
+				return data({ error: error.message, editUrl }, { status: 409 })
+			}
+			if (draftSaved) {
+				return redirectWithToast(editUrl, {
+					title: 'Draft created',
+					description:
+						error instanceof PublicationValidationError
+							? error.message
+							: 'The draft was saved, but publishing failed. Please try again.',
+				})
+			}
+			return data({ error: 'Failed to create post' }, { status: 500 })
+		}
+	}
+	await assertLegacyPublicationWritesAllowed()
 	const { timeZone } = getHints(request)
 
 	const submission = await parseWithZod(formData, {
@@ -151,18 +331,312 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function NewPost() {
-	const actionData = useActionData<typeof action>()
+	const loaderData = useLoaderData<typeof loader>()
+	if (loaderData.publicationMode)
+		return <V2NewPost key={loaderData.userId} {...loaderData} />
+	return <LegacyNewPost {...loaderData} />
+}
+
+export async function clientAction({
+	request,
+	serverAction,
+}: Route.ClientActionArgs) {
+	const form = await request.clone().formData()
+	try {
+		return await serverAction()
+	} catch (error) {
+		if (
+			form.has('_draftKey') &&
+			error instanceof TypeError &&
+			!request.signal.aborted
+		) {
+			return data(
+				{
+					error:
+						'The connection failed before the save was confirmed. Your changes are still in this editor.',
+				},
+				{ status: 503 },
+			)
+		}
+		const location =
+			error instanceof Response ? error.headers.get('Location') : null
+		// These destinations are returned only after the V2 draft was created.
+		if (location && /^\/admin\/fragments(?:\/edit\/[^/?#]+)?$/.test(location)) {
+			clearSubmittedDraft(form)
+		}
+		throw error
+	}
+}
+
+function V2NewPost({
+	canUploadVideo,
+	userId,
+	creationKey,
+}: Awaited<ReturnType<typeof loader>>) {
 	const navigation = useNavigation()
-	const isPending = navigation.state === 'submitting'
-	const { images, imagesPagination, videos } = useLoaderData<typeof loader>()
+	const isPending =
+		navigation.state !== 'idle' && navigation.formMethod === 'POST'
+	const actionData = useActionData<typeof action>() as
+		| { error?: string; editUrl?: string }
+		| undefined
 	const handleImageUpload = useFileUploader({
 		path: '/admin/fragments/images/create',
 	})
+	const handleVideoUpload = useFileUploader({
+		path: '/admin/fragments/videos/create',
+		mediaType: 'video',
+	})
+	const [isMediaUploading, setIsMediaUploading] = useState(false)
+	const [previewImage, setPreviewImage] = useState<PickedImage | null>(null)
+	const draft = useDraftRecovery(
+		draftRecoveryKey(userId),
+		{
+			title: '',
+			slug: '',
+			content: '',
+			description: '',
+			previewTitle: '',
+			previewDescription: '',
+			previewImageId: '',
+			publishAt: '',
+		},
+		0,
+		isMediaUploading,
+		creationKey,
+	)
+	if (draft.loggedOut) return <DraftRecoverySignedOut />
+
+	const selectedImage =
+		previewImage?.id === draft.values.previewImageId ? previewImage : null
+	return (
+		<div className="min-h-screen bg-background">
+			<div className="container mx-auto max-w-4xl space-y-8 p-6">
+				<div className="space-y-2">
+					<h1 className="text-3xl font-bold">New Post</h1>
+					<p className="text-muted-foreground">
+						Draft the post first, then publish or schedule it when its
+						translations are ready.
+					</p>
+				</div>
+				<Form
+					method="post"
+					className="space-y-6"
+					onSubmit={draft.rememberSubmission}
+				>
+					<fieldset disabled={isPending} className="min-w-0 space-y-6">
+						<input type="hidden" name="locale" value="en" />
+						<DraftRecoveryFields draft={draft} />
+						<Field
+							labelProps={{ htmlFor: 'v2-title', children: 'Title' }}
+							inputProps={{
+								id: 'v2-title',
+								type: 'text',
+								...draft.field('title'),
+							}}
+						/>
+						<div className="space-y-3">
+							<label className="block text-sm font-medium" htmlFor="v2-content">
+								Content
+							</label>
+							<div className="rounded-lg border border-input bg-background shadow-sm">
+								<MDXEditorComponent
+									imageUploadHandler={handleImageUpload}
+									videoUploadHandler={
+										canUploadVideo ? handleVideoUpload : undefined
+									}
+									onUploadingChange={setIsMediaUploading}
+									videoRecovery={{
+										value: draft.pendingVideo,
+										onChange: draft.setPendingVideo,
+										onInsert: draft.insertPendingVideo,
+									}}
+									markdown={draft.values.content}
+									onChange={(content) => draft.setField('content', content)}
+									className="min-h-[500px]"
+								/>
+							</div>
+							<input
+								type="hidden"
+								id="v2-content"
+								name="content"
+								value={draft.values.content}
+							/>
+						</div>
+						<details className="rounded-lg border px-4">
+							<summary className="cursor-pointer py-3 font-medium">
+								Details and sharing
+							</summary>
+							<div className="space-y-5 pb-4 pt-1">
+								<Field
+									labelProps={{
+										htmlFor: 'v2-description',
+										children: 'Description',
+									}}
+									inputProps={{
+										id: 'v2-description',
+										...draft.field('description'),
+										type: 'text',
+									}}
+								/>
+								<Field
+									labelProps={{
+										htmlFor: 'v2-slug',
+										children: 'Slug (optional)',
+									}}
+									inputProps={{
+										id: 'v2-slug',
+										type: 'text',
+										...draft.field('slug'),
+									}}
+								/>
+								<Field
+									labelProps={{
+										htmlFor: 'v2-preview-title',
+										children: 'Link preview title (optional)',
+									}}
+									inputProps={{
+										id: 'v2-preview-title',
+										...draft.field('previewTitle'),
+										type: 'text',
+									}}
+								/>
+								<TextareaField
+									labelProps={{
+										htmlFor: 'v2-preview-description',
+										children: 'Link preview description (optional)',
+									}}
+									textareaProps={{
+										id: 'v2-preview-description',
+										...draft.field('previewDescription'),
+									}}
+								/>
+								<div className="space-y-2">
+									<p className="text-sm font-medium">
+										Preview image (optional)
+									</p>
+									<input
+										type="hidden"
+										name="previewImageId"
+										value={draft.values.previewImageId}
+									/>
+									{selectedImage ? (
+										<div className="flex items-center gap-3">
+											<img
+												src={selectedImage.url}
+												alt={selectedImage.altText ?? ''}
+												className="h-16 w-16 rounded object-cover"
+											/>
+											<span className="min-w-0 truncate text-sm">
+												{selectedImage.title ?? selectedImage.id}
+											</span>
+										</div>
+									) : (
+										<p className="text-sm text-muted-foreground">
+											{draft.values.previewImageId
+												? `Selected image: ${draft.values.previewImageId}`
+												: 'No preview image selected.'}
+										</p>
+									)}
+									<ImagePicker
+										onSelect={(image) => {
+											setPreviewImage(image)
+											draft.setField('previewImageId', image.id)
+										}}
+										triggerLabel={
+											draft.values.previewImageId
+												? 'Change preview image'
+												: 'Choose preview image'
+										}
+									/>
+									{draft.values.previewImageId ? (
+										<Button
+											type="button"
+											variant="outline"
+											onClick={() => {
+												setPreviewImage(null)
+												draft.setField('previewImageId', '')
+											}}
+										>
+											Remove preview image
+										</Button>
+									) : null}
+								</div>
+							</div>
+						</details>
+						<Field
+							labelProps={{
+								htmlFor: 'v2-publish-at',
+								children: 'Schedule (optional)',
+							}}
+							inputProps={{
+								id: 'v2-publish-at',
+								...draft.field('publishAt'),
+								type: 'datetime-local',
+							}}
+						/>
+						{actionData?.error ? (
+							<p className="text-sm text-destructive">{actionData.error}</p>
+						) : null}
+						{actionData?.editUrl ? (
+							<Button asChild variant="outline">
+								<Link to={actionData.editUrl}>Open saved draft</Link>
+							</Button>
+						) : null}
+						<div className="sticky bottom-0 z-10 -mx-6 flex flex-wrap gap-3 border-t bg-background/95 px-6 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur sm:static sm:m-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+							<StatusButton
+								name="intent"
+								value="save-draft"
+								type="submit"
+								status={isPending ? 'pending' : 'idle'}
+								disabled={isPending || draft.isMediaUploading}
+							>
+								Save draft
+							</StatusButton>
+							<Button
+								name="intent"
+								value="publish"
+								type="submit"
+								disabled={isPending || draft.isMediaUploading}
+							>
+								Publish now
+							</Button>
+							<Button
+								name="intent"
+								value="schedule"
+								type="submit"
+								disabled={isPending || draft.isMediaUploading}
+							>
+								Schedule after saving
+							</Button>
+						</div>
+					</fieldset>
+				</Form>
+			</div>
+		</div>
+	)
+}
+
+function LegacyNewPost({
+	images,
+	canUploadVideo,
+}: Awaited<ReturnType<typeof loader>>) {
+	const actionData = useActionData<typeof action>()
+	const navigation = useNavigation()
+	const isPending = navigation.state === 'submitting'
+	const handleImageUpload = useFileUploader({
+		path: '/admin/fragments/images/create',
+	})
+	const handleVideoUpload = useFileUploader({
+		path: '/admin/fragments/videos/create',
+		mediaType: 'video',
+	})
+	const [isMediaUploading, setIsMediaUploading] = useState(false)
 
 	const [form, fields] = useForm({
 		id: 'new-post-form',
 		constraint: getZodConstraint(PostSchema),
-		lastResult: actionData?.result,
+		lastResult:
+			actionData && 'result' in actionData ? actionData.result : undefined,
 		onValidate({ formData }) {
 			return parseWithZod(formData, { schema: PostSchema })
 		},
@@ -261,8 +735,7 @@ export default function NewPost() {
 					<Field
 						labelProps={{
 							htmlFor: fields.publishAt.id,
-							children:
-								'When should this post be published? (optional - defaults to now)',
+							children: 'Publish date (leave blank to save as a draft)',
 						}}
 						inputProps={{
 							...getInputProps(fields.publishAt, { type: 'datetime-local' }),
@@ -274,13 +747,11 @@ export default function NewPost() {
 						<label className="block text-sm font-medium">Content</label>
 						<div className="rounded-lg border border-input bg-background shadow-sm">
 							<MDXEditorComponent
-								images={images.map(
-									(image) =>
-										getPostImageSource(image.id, { s3Key: image.s3Key }) ??
-										getPostImageSource(image.id, { relative: true }) ??
-										`/resources/post-images/${image.id}`,
-								)}
 								imageUploadHandler={handleImageUpload}
+								videoUploadHandler={
+									canUploadVideo ? handleVideoUpload : undefined
+								}
+								onUploadingChange={setIsMediaUploading}
 								markdown={content}
 								onChange={setContent}
 								className="min-h-[500px]"
@@ -303,28 +774,12 @@ export default function NewPost() {
 					<StatusButton
 						type="submit"
 						status={isPending ? 'pending' : (form.status ?? 'idle')}
-						disabled={isPending}
-						className="w-full"
+						disabled={isPending || isMediaUploading}
+						className="min-h-11 flex-1"
 					>
 						Create Post
 					</StatusButton>
 				</Form>
-
-				<div className="space-y-6">
-					<div className="space-y-4">
-						<h2 className="text-xl font-semibold">Manage Images</h2>
-						<PostImageManager
-							images={images}
-							pagination={imagesPagination}
-							paginationTargetId="admin-images"
-						/>
-					</div>
-
-					<div className="space-y-4">
-						<h2 className="text-xl font-semibold">Manage Videos</h2>
-						<PostVideoManager videos={videos} />
-					</div>
-				</div>
 			</div>
 		</div>
 	)
