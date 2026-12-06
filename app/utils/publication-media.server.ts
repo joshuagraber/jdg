@@ -1,12 +1,10 @@
+/* eslint-disable import/consistent-type-specifier-style -- Node's native TypeScript runner must erase type-only imports completely. */
 import { createProcessor } from '@mdx-js/mdx'
 import matter from 'gray-matter'
-import {
-	type MdxJsxAttribute,
-	type MdxJsxExpressionAttribute,
-} from 'mdast-util-mdx'
+import type { MdxJsxAttribute, MdxJsxExpressionAttribute } from 'mdast-util-mdx'
 import remarkDirective from 'remark-directive'
 import remarkGfm from 'remark-gfm'
-import { type Node } from 'unist'
+import type { Node } from 'unist'
 import { visit } from 'unist-util-visit'
 
 type MediaAsset = {

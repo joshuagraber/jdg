@@ -9,7 +9,12 @@ off. Run the reconciliation immediately before enabling V2.
 
 1. Take and verify a SQLite backup. Keep the original file untouched until the
    post-cutover smoke checks pass.
-2. Deploy the additive Prisma migration to every database replica.
+2. Apply any pending Prisma migrations on the LiteFS primary, including
+   `20261201090000_add_publication_translations` and
+   `20261206090000_add_video_captions`, and confirm the schema has replicated to
+   every serving replica. The Fly startup config runs `prisma migrate deploy` on
+   a LiteFS candidate; do not run independent migrations against read-only
+   replicas.
 3. Confirm every serving instance has `FRAGMENTS_PUBLICATION_V2=false` (or is
    stopped). The reconciliation command refuses to run when the flag is true.
 4. Stop admin writes, content syncs, and any old-app process that can modify
@@ -19,10 +24,13 @@ off. Run the reconciliation immediately before enabling V2.
 
 ## Reconcile and verify
 
-Run against the primary database, with the explicit freeze acknowledgement:
+Run from `/myapp` on the verified LiteFS primary, with the deployed
+`DATABASE_URL` and media asset environment, and the explicit freeze
+acknowledgement. The production image uses Node 24, which runs this erasable
+TypeScript directly; it does not need `tsx`:
 
 ```sh
-npx tsx scripts/reconcile-fragments-publication-v2.ts --write-freeze
+node scripts/reconcile-fragments-publication-v2.ts --write-freeze
 ```
 
 The command refuses to overwrite V2-authored data. It accepts stale
@@ -43,7 +51,7 @@ If the database was reconciled with an earlier version of the script, take a
 backup and run the media-only backfill during a write freeze.
 
 ```sh
-npx tsx scripts/reconcile-fragments-publication-v2.ts --write-freeze --backfill-media
+node scripts/reconcile-fragments-publication-v2.ts --write-freeze --backfill-media
 ```
 
 The media-only command scans retained revisions and adds missing manifest

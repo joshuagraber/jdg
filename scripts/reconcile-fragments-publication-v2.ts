@@ -15,7 +15,7 @@ import {
  * Rebuild the deterministic V2 rows from the legacy Post table immediately
  * before enabling the V2 flag. Run this during a write freeze:
  *
- *   npx tsx scripts/reconcile-fragments-publication-v2.ts --write-freeze
+ *   node scripts/reconcile-fragments-publication-v2.ts --write-freeze
  *
  * The command is deliberately conservative. It accepts drift caused by the
  * old app changing Post rows, but refuses to overwrite any V2-authored data.
