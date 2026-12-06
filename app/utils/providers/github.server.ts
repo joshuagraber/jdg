@@ -32,7 +32,7 @@ export class GitHubProvider implements AuthProvider {
 				clientSecret: process.env.GITHUB_CLIENT_SECRET ?? '',
 				redirectURI: new URL(
 					'/auth/github/callback',
-					process.env.SITE_URL ?? 'http://localhost:3000',
+					process.env.SITE_URL ?? `http://localhost:${process.env.PORT || 3000}`,
 				).toString(),
 			},
 			// @ts-expect-error - TODO: figure this out when needed.

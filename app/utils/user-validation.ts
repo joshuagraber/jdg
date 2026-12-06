@@ -4,7 +4,10 @@ export const USERNAME_MIN_LENGTH = 3
 export const USERNAME_MAX_LENGTH = 20
 
 export const UsernameSchema = z
-	.string({ required_error: 'Username is required' })
+	.string({
+		error: (issue) =>
+			issue.input === undefined ? 'Username is required' : undefined,
+	})
 	.min(USERNAME_MIN_LENGTH, { message: 'Username is too short' })
 	.max(USERNAME_MAX_LENGTH, { message: 'Username is too long' })
 	.regex(/^[a-zA-Z0-9_]+$/, {
@@ -14,15 +17,24 @@ export const UsernameSchema = z
 	.transform((value) => value.toLowerCase())
 
 export const PasswordSchema = z
-	.string({ required_error: 'Password is required' })
+	.string({
+		error: (issue) =>
+			issue.input === undefined ? 'Password is required' : undefined,
+	})
 	.min(6, { message: 'Password is too short' })
 	.max(100, { message: 'Password is too long' })
 export const NameSchema = z
-	.string({ required_error: 'Name is required' })
+	.string({
+		error: (issue) =>
+			issue.input === undefined ? 'Name is required' : undefined,
+	})
 	.min(3, { message: 'Name is too short' })
 	.max(40, { message: 'Name is too long' })
 export const EmailSchema = z
-	.string({ required_error: 'Email is required' })
+	.string({
+		error: (issue) =>
+			issue.input === undefined ? 'Email is required' : undefined,
+	})
 	.email({ message: 'Email is invalid' })
 	.min(3, { message: 'Email is too short' })
 	.max(100, { message: 'Email is too long' })

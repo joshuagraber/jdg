@@ -39,7 +39,23 @@ export async function sendEmail({
 		...(react ? await renderReactEmail(react) : null),
 	}
 
-	// feel free to remove this condition once you've set up resend
+	// Keep local development usable without credentials, but never claim a
+	// successful delivery from a production process that is not configured.
+	if (
+		!process.env.RESEND_API_KEY &&
+		process.env.NODE_ENV === 'production' &&
+		!process.env.MOCKS
+	) {
+		return {
+			status: 'error',
+			error: {
+				name: 'ConfigurationError',
+				message: 'Email service is not configured',
+				statusCode: 500,
+			},
+		} as const
+	}
+
 	if (!process.env.RESEND_API_KEY && !process.env.MOCKS) {
 		console.error(`RESEND_API_KEY not set and we're not in mocks mode.`)
 		console.error(

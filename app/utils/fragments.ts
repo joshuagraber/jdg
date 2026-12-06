@@ -1,7 +1,13 @@
+import { matchRoutes } from 'react-router'
 import { type InternalLinkPreviewData } from '#app/utils/link-preview.ts'
 import { getPostImageSource } from '#app/utils/misc.tsx'
+import { getPublicFragmentPath } from '#app/utils/public-fragment-seo.ts'
 
 export const FRAGMENTS_POSTS_PER_PAGE = 5
+const fragmentPreviewRoutes = [
+	{ path: '/fragments/:locale/:slug' },
+	{ path: '/fragments/:slug' },
+]
 
 type FragmentPreviewPost = {
 	slug: string
@@ -17,6 +23,7 @@ type FragmentPreviewPost = {
 
 export function getFragmentPreviewData(
 	post: FragmentPreviewPost,
+	locale = 'en',
 ): InternalLinkPreviewData {
 	const image = post.previewImageId
 		? getPostImageSource(post.previewImageId, {
@@ -25,10 +32,25 @@ export function getFragmentPreviewData(
 		: null
 
 	return {
-		url: `/fragments/${post.slug}`,
-		title: post.previewTitle ?? post.title,
-		description: post.previewDescription ?? post.description,
+		url: getPublicFragmentPath(locale, post.slug),
+		title: post.previewTitle?.trim() || post.title,
+		description: post.previewDescription?.trim() || post.description,
 		image,
 		domain: null,
 	}
+}
+
+export function matchFragmentPreview(value: string, origin?: string) {
+	let url: URL
+	try {
+		url = value.startsWith('/')
+			? new URL(value, origin ?? 'https://www.joshuadgraber.com')
+			: new URL(value)
+	} catch {
+		return null
+	}
+	if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
+
+	const params = matchRoutes(fragmentPreviewRoutes, url.pathname)?.[0]?.params
+	return params ? { url, params } : null
 }

@@ -7,7 +7,10 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
 	return generateSitemap(request, serverBuild.build.routes, {
 		siteUrl: getDomainUrl(request),
 		headers: {
-			'Cache-Control': `public, max-age=${60 * 5}`,
+			'Cache-Control':
+				process.env.FRAGMENTS_PUBLICATION_V2 === 'true'
+					? 'no-store'
+					: `public, max-age=${60 * 5}`,
 		},
 	})
 }

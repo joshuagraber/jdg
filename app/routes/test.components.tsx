@@ -4,7 +4,7 @@ import {
 	getTextareaProps,
 	useForm,
 } from '@conform-to/react'
-import { getZodConstraint, parseWithZod } from '@conform-to/zod'
+import { getZodConstraint, parseWithZod } from '@conform-to/zod/v4'
 import React from 'react'
 import {
 	data,
@@ -45,7 +45,7 @@ export const handle: SEOHandle = {
 export async function action({ request }: ActionFunctionArgs) {
 	const formData = await request.formData()
 
-	checkHoneypot(formData)
+	await checkHoneypot(formData)
 
 	const submission = await parseWithZod(formData, {
 		schema: TestSchema,

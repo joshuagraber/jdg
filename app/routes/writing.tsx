@@ -2,28 +2,45 @@ import {
 	data,
 	type HeadersFunction,
 	Link,
-	type LoaderFunctionArgs,
 	type MetaFunction,
 	useLoaderData,
 } from 'react-router'
 import { LinkPreview } from '#app/components/link-preview'
 import { InternalLinkPreview } from '#app/components/link-preview-internal'
-import { Spacer } from '#app/components/spacer'
+import { siteCopy } from '#app/content/site-copy'
 import { prisma } from '#app/utils/db.server'
 import { getFragmentPreviewData } from '#app/utils/fragments.ts'
 import { getHomeLinkUrls } from '#app/utils/home-links.server.ts'
 import { makeTimings, time } from '#app/utils/timing.server.ts'
+import {
+	getPublicFragments,
+	isPublicationV2Enabled,
+} from '#app/utils/publication-reader.server.ts'
 import { Time } from './fragments+/__time'
 
 export const meta: MetaFunction = () => [
-	{ title: 'Writing | Joshua D. Graber' },
+	{ title: `${siteCopy.writing.title} | ${siteCopy.site.name}` },
 ]
 
-export async function loader({ request }: LoaderFunctionArgs) {
+export async function loader() {
 	const timings = makeTimings('writing loader')
 	const recentFragments = await time(
-		() =>
-			prisma.post.findMany({
+		() => {
+			if (isPublicationV2Enabled()) {
+				return getPublicFragments().then((posts) =>
+					posts.slice(0, 4).map((post) => ({
+						title: post.title,
+						slug: post.slug,
+						description: post.description,
+						publishAt: post.publishAt as Date | null,
+						previewTitle: post.previewTitle,
+						previewDescription: post.previewDescription,
+						previewImageId: post.previewImageId,
+						previewImage: post.previewImage,
+					})),
+				)
+			}
+			return prisma.post.findMany({
 				where: {
 					publishAt: {
 						not: null,
@@ -46,7 +63,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
 					publishAt: 'desc',
 				},
 				take: 4,
-			}),
+			})
+		},
 		{ timings, type: 'db:recent-fragments' },
 	)
 
@@ -54,13 +72,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
 		timings,
 		type: 'db:home-link-urls',
 	})
-	const siteHostname = new URL(request.url).hostname
-
 	return data(
 		{
 			fragments: recentFragments,
 			publicationUrls,
-			siteHostname,
 		},
 		{ headers: { 'Server-Timing': timings.toString() } },
 	)
@@ -76,69 +91,80 @@ export default function WritingRoute() {
 	const data = useLoaderData<typeof loader>()
 
 	return (
-		<main className="container">
-			<Spacer size="4xs" />
-			<h1>Writing</h1>
-			<Spacer size="4xs" />
-			<p>
-				I&apos;m trained as a fiction writer (M.F.A.,{' '}
-				<a
-					href="https://www.writing.pitt.edu/graduate"
-					rel="noreferrer noopener"
-					target="blank"
-				>
-					University of Pittsburgh
-				</a>
-				) and have published fiction, poetry, essays, and genre-bending work in
-				journals and publications including <em>Guernica</em>, <em>diagram</em>,{' '}
-				<em>Glimmer Train</em>, <em>The New Guard Review</em>
-				&apos;s BANG!, the Pittsburgh <em>Post Gazette</em>,{' '}
-				<em>Adroit Journal</em>, and <em>Art Review</em>.
-				<Spacer size="4xs" />I also write and produce audio documentary, and
-				I&apos;m a founder of the storytelling collective{' '}
-				<a
-					href="https://www.coolmolecules.media/"
-					rel="noreferrer noopener"
-					target="blank"
-				>
-					Cool Molecules Media
-				</a>
-				.
-			</p>
-			<Spacer size="3xs" />
-			<h2>Recent publications</h2>
-			<Spacer size="5xs" />
-			<ul className="flex flex-wrap gap-4 [&>*]:min-w-0 [&>*]:grow [&>*]:basis-full sm:[&>*]:shrink-0 sm:[&>*]:basis-[450px]">
-				{data.publicationUrls.map((url) => (
-					<li key={url}>
-						<LinkPreview url={url} className="w-full max-w-3xl" />
-					</li>
-				))}
-			</ul>
-			<Spacer size="3xs" />
-			<h2>Recent fragments</h2>
-			<Spacer size="4xs" />
-			<Link to="/fragments">View all fragments</Link>
-			<ul className="my-4 flex flex-wrap gap-4 [&>*]:min-w-0 [&>*]:grow [&>*]:basis-full sm:[&>*]:shrink-0 sm:[&>*]:basis-[450px]">
-				{data.fragments.map((fragment) => {
-					const path = `/fragments/${fragment.slug}`
-					const preview = getFragmentPreviewData(fragment)
-					const publishMeta = fragment.publishAt ? (
-						<Time time={fragment.publishAt} />
-					) : null
-					return (
-						<li key={fragment.title + fragment.slug}>
-							<InternalLinkPreview
-								to={path}
-								data={preview}
-								className="w-full max-w-3xl"
-								meta={publishMeta}
-							/>
+		<main className="container max-w-4xl pb-24 pt-8 md:pt-16">
+			<header className="max-w-3xl border-b border-border pb-12">
+				<h1>{siteCopy.writing.title}</h1>
+				<div className="mt-6 max-w-[65ch] space-y-5 text-body-md md:text-body-lg">
+					<p>
+						{siteCopy.writing.introBeforeUniversity}
+						<a
+							href="https://www.writing.pitt.edu/graduate"
+							rel="noreferrer noopener"
+							target="_blank"
+						>
+							University of Pittsburgh
+						</a>
+						{siteCopy.writing.introAfterUniversity}
+					</p>
+					<p>
+						{siteCopy.writing.audioBeforeCoolMolecules}
+						<a
+							href="https://coolmolecules.media/"
+							rel="noreferrer noopener"
+							target="_blank"
+						>
+							Cool Molecules Media
+						</a>
+						{siteCopy.writing.audioAfterCoolMolecules}
+					</p>
+				</div>
+			</header>
+			<section
+				aria-labelledby="publications-heading"
+				className="border-b border-border py-12"
+			>
+				<h2 id="publications-heading" className="mb-6 text-2xl">
+					{siteCopy.writing.publications}
+				</h2>
+				<ul className="grid gap-4 md:grid-cols-2">
+					{data.publicationUrls.map((url) => (
+						<li key={url}>
+							<LinkPreview url={url} className="w-full" />
 						</li>
-					)
-				})}
-			</ul>
-			<Spacer size="lg" />
+					))}
+				</ul>
+			</section>
+			<section aria-labelledby="fragments-heading" className="py-12">
+				<div className="flex items-baseline justify-between gap-6">
+					<h2 id="fragments-heading" className="text-2xl">
+						{siteCopy.writing.fragments}
+					</h2>
+					<Link
+						className="shrink-0 underline underline-offset-4"
+						to="/fragments"
+					>
+						{siteCopy.writing.viewFragments}
+					</Link>
+				</div>
+				<ul className="mt-6 grid gap-4 md:grid-cols-2">
+					{data.fragments.map((fragment) => {
+						const preview = getFragmentPreviewData(fragment)
+						const publishMeta = fragment.publishAt ? (
+							<Time time={fragment.publishAt} />
+						) : null
+						return (
+							<li key={fragment.title + fragment.slug}>
+								<InternalLinkPreview
+									to={preview.url}
+									data={preview}
+									className="w-full"
+									meta={publishMeta}
+								/>
+							</li>
+						)
+					})}
+				</ul>
+			</section>
 		</main>
 	)
 }

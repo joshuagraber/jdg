@@ -12,6 +12,7 @@ if (process.env.NODE_ENV === 'production') {
 			FORCE_COLOR: true,
 			MOCKS: true,
 			...process.env,
+			PORT: process.env.PORT || '3100',
 		},
 		// https://github.com/sindresorhus/execa/issues/433
 		windowsHide: false,

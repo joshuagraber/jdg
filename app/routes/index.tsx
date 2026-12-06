@@ -7,7 +7,7 @@ import {
 } from 'react-router'
 import { LinkPreview } from '#app/components/link-preview'
 import { InternalLinkPreview } from '#app/components/link-preview-internal'
-import { Spacer } from '#app/components/spacer'
+import { siteCopy } from '#app/content/site-copy'
 import {
 	HOME_EXPERIMENT_PREVIEWS,
 	type ExperimentPreviewConfig,
@@ -17,6 +17,10 @@ import { prisma } from '#app/utils/db.server'
 import { getFragmentPreviewData } from '#app/utils/fragments.ts'
 import { getHomeLinkUrls } from '#app/utils/home-links.server.ts'
 import { makeTimings, time } from '#app/utils/timing.server.ts'
+import {
+	getPublicFragments,
+	isPublicationV2Enabled,
+} from '#app/utils/publication-reader.server.ts'
 import { Time } from './fragments+/__time'
 
 function resolveExperimentImage(
@@ -29,15 +33,24 @@ function resolveExperimentImage(
 
 export async function loader({ request }: LoaderFunctionArgs) {
 	const timings = makeTimings('index loader')
-	const recentFragments = await time(
-		() =>
-			prisma.post.findMany({
-				where: {
-					publishAt: {
-						not: null,
-						lte: new Date(),
-					},
-				},
+	const fragments = await time(
+		() => {
+			if (isPublicationV2Enabled()) {
+				return getPublicFragments().then((posts) =>
+					posts.slice(0, 4).map((post) => ({
+						title: post.title,
+						slug: post.slug,
+						description: post.description,
+						publishAt: post.publishAt as Date | null,
+						previewTitle: post.previewTitle,
+						previewDescription: post.previewDescription,
+						previewImageId: post.previewImageId,
+						previewImage: post.previewImage,
+					})),
+				)
+			}
+			return prisma.post.findMany({
+				where: { publishAt: { not: null, lte: new Date() } },
 				select: {
 					title: true,
 					slug: true,
@@ -46,130 +59,172 @@ export async function loader({ request }: LoaderFunctionArgs) {
 					previewTitle: true,
 					previewDescription: true,
 					previewImageId: true,
-					previewImage: {
-						select: { s3Key: true },
-					},
+					previewImage: { select: { s3Key: true } },
 				},
-				orderBy: {
-					publishAt: 'desc',
-				},
+				orderBy: { publishAt: 'desc' },
 				take: 4,
-			}),
+			})
+		},
 		{ timings, type: 'db:recent-fragments' },
 	)
-
 	const publicationUrls = await time(() => getHomeLinkUrls('writing'), {
 		timings,
 		type: 'db:home-link-urls',
 	})
-
 	const siteHostname = new URL(request.url).hostname
 	const hints = getHints(request)
-	const experimentPreviews = HOME_EXPERIMENT_PREVIEWS.map((preview) => {
-		const image = resolveExperimentImage(hints.theme, preview)
-		return {
-			to: preview.to,
-			data: {
-				url: preview.url,
-				title: preview.title,
-				description: preview.description,
-				image,
-				imageLight: preview.images?.light ?? null,
-				imageDark: preview.images?.dark ?? null,
-				imageAlt: preview.imageAlt,
-				domain: siteHostname,
-			},
-		}
-	})
-
+	const experimentPreviews = HOME_EXPERIMENT_PREVIEWS.map((preview) => ({
+		to: preview.to,
+		data: {
+			url: preview.url,
+			title: preview.title,
+			description: preview.description,
+			image: resolveExperimentImage(hints.theme, preview),
+			imageLight: preview.images?.light ?? null,
+			imageDark: preview.images?.dark ?? null,
+			imageAlt: preview.imageAlt,
+			domain: siteHostname,
+		},
+	}))
 	return data(
 		{
-			fragments: recentFragments,
+			fragments,
 			publicationUrls: publicationUrls.slice(0, 4),
 			experimentPreviews,
-			siteHostname,
 		},
 		{ headers: { 'Server-Timing': timings.toString() } },
 	)
 }
 
-export const headers: HeadersFunction = ({ loaderHeaders }) => {
-	return {
-		'Server-Timing': loaderHeaders.get('Server-Timing') ?? '',
-	}
-}
+export const headers: HeadersFunction = ({ loaderHeaders }) => ({
+	'Server-Timing': loaderHeaders.get('Server-Timing') ?? '',
+})
 
 export default function Index() {
 	const data = useLoaderData<typeof loader>()
-
 	return (
-		<main className="container">
-			<Spacer size="4xs" />
-			<h1>Joshua D. Graber</h1>
-			<Spacer size="4xs" />
-			<p>
-				Hi I&apos;m Joshua. I currently work as a writer, editor, and software
-				engineer, with a career that has spanned writing, tech, and education.
-				Along the way, I&apos;ve also worked as a professor, activist, tutor,
-				bartender, landscaper, farm worker, and dishwasher.
-			</p>
-			<Spacer size="4xs" />
-			<p>
-				Learn more about my <Link to="/writing">writing</Link>,{' '}
-				<Link to="/editing">editing</Link>, and{' '}
-				<Link to="/software">software work</Link>.
-			</p>
-			<Spacer size="2xs" />
-			<h2>Experiments</h2>
-			<Spacer size="4xs" />
-			<p>Experiments in digital poetics and programming</p>
-			<Spacer size="5xs" />
-			<ul className="flex flex-wrap gap-4 [&>*]:min-w-0 [&>*]:grow [&>*]:basis-full sm:[&>*]:shrink-0 sm:[&>*]:basis-[450px]">
-				{data.experimentPreviews.map((preview) => (
-					<li key={preview.to}>
-						<InternalLinkPreview
-							to={preview.to}
-							data={preview.data}
-							className="w-full max-w-3xl"
-						/>
-					</li>
-				))}
-			</ul>
-			<Spacer size="2xs" />
-			<h2>Recent fragments</h2>
-			<Spacer size="4xs" />
-			<Link to="fragments">View all fragments</Link>
-			<ul className="my-4 flex flex-wrap gap-4 [&>*]:min-w-0 [&>*]:grow [&>*]:basis-full sm:[&>*]:shrink-0 sm:[&>*]:basis-[450px]">
-				{data.fragments.map((fragment) => {
-					const path = `/fragments/${fragment.slug}`
-					const preview = getFragmentPreviewData(fragment)
-					const publishMeta = fragment.publishAt ? (
-						<Time time={fragment.publishAt} />
-					) : null
-					return (
-						<li key={fragment.title + fragment.slug}>
+		<main className="container max-w-3xl pb-24 pt-8 md:pt-16">
+			<header className="mb-16 border-b border-border pb-12">
+				<h1 className="mb-6 text-4xl md:text-6xl">{siteCopy.home.greeting}</h1>
+				<p className="max-w-[65ch] text-body-lg md:text-body-xl">
+					{siteCopy.home.intro}
+				</p>
+				<p className="mt-8 max-w-[65ch] italic text-muted-foreground">
+					{siteCopy.home.aside}
+				</p>
+			</header>
+			<section
+				aria-labelledby="writing-heading"
+				className="border-b border-border pb-12"
+			>
+				<p className="mb-4 font-sans text-xs uppercase tracking-widest text-muted-foreground">
+					{siteCopy.home.writingLabel}
+				</p>
+				<h2 id="writing-heading" className="mb-4">
+					{siteCopy.home.writingHeading}
+				</h2>
+				<p>{siteCopy.home.writingDescription}</p>
+				<div className="mt-8">
+					<p className="mb-3 font-sans text-sm text-muted-foreground">
+						{siteCopy.home.publicationHeading}
+					</p>
+					<ul className="grid gap-4">
+						{data.publicationUrls.map((url) => (
+							<li key={url}>
+								<LinkPreview url={url} className="w-full" />
+							</li>
+						))}
+					</ul>
+				</div>
+				<Link
+					className="mt-8 inline-block underline underline-offset-4"
+					to="/writing"
+				>
+					{siteCopy.home.exploreWriting}
+				</Link>
+			</section>
+			<section
+				aria-labelledby="fragments-heading"
+				className="border-b border-border py-12"
+			>
+				<p className="mb-4 font-sans text-xs uppercase tracking-widest text-muted-foreground">
+					{siteCopy.home.fragmentsLabel}
+				</p>
+				<h2 id="fragments-heading" className="mb-6">
+					{siteCopy.home.fragmentsHeading}
+				</h2>
+				<ul className="mt-8 grid gap-4">
+					{data.fragments.slice(0, 2).map((fragment) => {
+						const preview = getFragmentPreviewData(fragment)
+						const publishMeta = fragment.publishAt ? (
+							<Time time={fragment.publishAt} />
+						) : null
+
+						return (
+							<li key={fragment.title + fragment.slug}>
+								<InternalLinkPreview
+									to={preview.url}
+									data={preview}
+									className="w-full"
+									meta={publishMeta}
+								/>
+							</li>
+						)
+					})}
+				</ul>
+				<Link
+					className="mt-8 inline-block underline underline-offset-4"
+					to="/fragments"
+				>
+					{siteCopy.home.allFragments}
+				</Link>
+			</section>
+			<section
+				aria-labelledby="experiments-heading"
+				className="border-b border-border py-12"
+			>
+				<p className="mb-4 font-sans text-xs uppercase tracking-widest text-muted-foreground">
+					{siteCopy.home.experimentsLabel}
+				</p>
+				<h2 id="experiments-heading" className="mb-4">
+					{siteCopy.home.experimentsHeading}
+				</h2>
+				<p>{siteCopy.home.experimentsDescription}</p>
+				<ul className="mt-8 grid gap-4">
+					{data.experimentPreviews.map((preview) => (
+						<li key={preview.to}>
 							<InternalLinkPreview
-								to={path}
-								data={preview}
-								className="w-full max-w-3xl"
-								meta={publishMeta}
+								to={preview.to}
+								data={preview.data}
+								className="w-full"
 							/>
 						</li>
-					)
-				})}
-			</ul>
-			<Spacer size="2xs" />
-			<h2>Recent publications</h2>
-			<Spacer size="4xs" />
-			<Link to="/writing">View all writing</Link>
-			<ul className="my-4 flex flex-wrap gap-4 [&>*]:min-w-0 [&>*]:grow [&>*]:basis-full sm:[&>*]:shrink-0 sm:[&>*]:basis-[450px]">
-				{data.publicationUrls.map((url) => (
-					<li key={url}>
-						<LinkPreview url={url} className="w-full max-w-3xl" />
-					</li>
-				))}
-			</ul>
-			<Spacer size="lg" />
+					))}
+				</ul>
+			</section>
+			<section aria-labelledby="work-heading" className="py-12">
+				<p className="mb-4 font-sans text-xs uppercase tracking-widest text-muted-foreground">
+					{siteCopy.home.workLabel}
+				</p>
+				<h2 id="work-heading" className="mb-4">
+					{siteCopy.home.workHeading}
+				</h2>
+				<p>{siteCopy.home.workDescription}</p>
+				<nav
+					aria-label={siteCopy.home.otherWork}
+					className="mt-8 flex flex-wrap gap-x-6 gap-y-3"
+				>
+					<Link className="underline underline-offset-4" to="/editing">
+						{siteCopy.nav.editing}
+					</Link>
+					<Link className="underline underline-offset-4" to="/software">
+						{siteCopy.nav.software}
+					</Link>
+					<Link className="underline underline-offset-4" to="/contact">
+						{siteCopy.home.sayHello}
+					</Link>
+				</nav>
+			</section>
 		</main>
 	)
 }

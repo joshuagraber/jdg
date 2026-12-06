@@ -1,6 +1,7 @@
 import { matchPath } from 'react-router'
 import { handle as mathewsAlgorithmHandle } from '#app/routes/experiments.mathews-algorithm'
 import { handle as wheelPoemHandle } from '#app/routes/experiments.wheel-poem'
+import { handle as localizedFragmentHandle } from '#app/routes/fragments+/$locale.$slug'
 import { handle as fragmentSlugHandle } from '#app/routes/fragments+/$slug'
 import { handle as fragmentsIndexHandle } from '#app/routes/fragments+/_index'
 import {
@@ -9,6 +10,7 @@ import {
 } from './link-preview'
 
 const linkPreviewRoutes: Array<{ path: string; handle: LinkPreviewHandle }> = [
+	{ path: '/fragments/:locale/:slug', handle: localizedFragmentHandle },
 	{ path: '/fragments/:slug', handle: fragmentSlugHandle },
 	{ path: '/fragments', handle: fragmentsIndexHandle },
 	{ path: '/experiments/wheel-poem', handle: wheelPoemHandle },

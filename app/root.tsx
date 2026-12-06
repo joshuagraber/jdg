@@ -10,6 +10,7 @@ import {
 	ScrollRestoration,
 	useLoaderData,
 	useLocation,
+	useMatches,
 	type ShouldRevalidateFunctionArgs,
 } from 'react-router'
 import { HoneypotProvider } from 'remix-utils/honeypot/react'
@@ -21,6 +22,7 @@ import { Progress } from './components/progress-bar.tsx'
 import { useToast } from './components/toaster.tsx'
 import { href as iconsHref } from './components/ui/icon.tsx'
 import { Toaster } from './components/ui/sonner.tsx'
+import { siteCopy } from './content/site-copy.ts'
 import {
 	ThemeSwitch,
 	useOptionalTheme,
@@ -176,24 +178,24 @@ export const meta: Route.MetaFunction = ({ data }) => {
 	}
 
 	return [
-		{ title: 'Joshua D. Graber' },
+		{ title: siteCopy.site.name },
 		{
 			property: 'description',
 			name: 'description',
-			content: 'Joshua D. Graber: writing | programming | editing',
+			content: `${siteCopy.site.name}: ${siteCopy.site.description}`,
 		},
-		{ property: 'og:title', name: 'og:title', content: 'Joshua D. Graber' },
+		{ property: 'og:title', name: 'og:title', content: siteCopy.site.name },
 		{
 			property: 'og:description',
 			name: 'og:description',
-			content: 'Joshua D. Graber: writing | programming | editing',
+			content: `${siteCopy.site.name}: ${siteCopy.site.description}`,
 		},
 		{ property: 'og:type', name: 'og:type', content: 'website' },
 		{ property: 'og:image', name: 'og:image', content: imgURL },
 		{
 			property: 'og:image:alt',
 			name: 'og:image:alt',
-			content: 'Joshua D. Graber',
+			content: siteCopy.site.name,
 		},
 		{ property: 'og:url', name: 'og:url', content: ogURL },
 		{
@@ -206,18 +208,18 @@ export const meta: Route.MetaFunction = ({ data }) => {
 		{
 			name: 'twitter:title',
 			property: 'twitter:title',
-			content: 'Joshua D. Graber',
+			content: siteCopy.site.name,
 		},
 		{
 			name: 'twitter:description',
 			property: 'twitter:description',
-			content: 'Joshua D. Graber: writing | programming | editing',
+			content: `${siteCopy.site.name}: ${siteCopy.site.description}`,
 		},
 		{ property: 'twitter:image', name: 'twitter:image', content: imgURL },
 		{
 			property: 'twitter:image:alt',
 			name: 'twitter:image:alt',
-			content: 'Joshua D. Graber',
+			content: siteCopy.site.name,
 		},
 		{
 			property: 'color-scheme',
@@ -295,15 +297,19 @@ function Document({
 	nonce,
 	theme = 'light',
 	env = {},
+	lang = 'en',
+	dir = 'ltr',
 }: {
 	children: React.ReactNode
 	nonce: string
 	theme?: Theme
 	env?: Record<string, string>
+	lang?: string
+	dir?: 'ltr' | 'rtl'
 }) {
 	const allowIndexing = ENV.ALLOW_INDEXING !== 'false'
 	return (
-		<html lang="en" className={`${theme} h-full overflow-x-hidden`}>
+		<html lang={lang} dir={dir} className={`${theme} h-full overflow-x-hidden`}>
 			<head>
 				<ClientHintCheck nonce={nonce} />
 				<meta charSet="utf-8" />
@@ -334,9 +340,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
 	const data = useLoaderData<typeof loader>()
 	const nonce = useNonce()
 	const theme = useOptionalTheme()
+	const matches = useMatches()
+	const localizedData = [...matches]
+		.reverse()
+		.find(
+			(match) =>
+				typeof match.data === 'object' &&
+				match.data !== null &&
+				'documentLocale' in match.data,
+		)?.data as { direction?: unknown; documentLocale?: string } | undefined
+	const lang = localizedData?.documentLocale ?? 'en'
+	const dir = localizedData?.direction === 'rtl' ? 'rtl' : 'ltr'
 
 	return (
-		<Document nonce={nonce} theme={theme} env={data?.ENV}>
+		<Document nonce={nonce} theme={theme} env={data?.ENV} lang={lang} dir={dir}>
 			{children}
 		</Document>
 	)
@@ -354,11 +371,13 @@ function App() {
 	const showFullName = location.pathname !== '/'
 	const headerClassName = cn(
 		'sticky top-0 z-30 border-b border-border/40 bg-background/90 backdrop-blur transition-transform duration-200 ease-out will-change-transform motion-reduce:transition-none',
-		isHeaderVisible ? 'translate-y-0' : '-translate-y-full',
+		isHeaderVisible
+			? 'translate-y-0'
+			: '-translate-y-full focus-within:translate-y-0',
 	)
 	const brandWrapperClass = cn(
-		'relative inline-flex overflow-hidden whitespace-nowrap transition-[width] duration-300 ease-out',
-		showFullName ? 'w-[14.5rem]' : 'w-[2.75rem]',
+		'relative inline-flex shrink-0 overflow-hidden whitespace-nowrap leading-[1.35] transition-[width] duration-300 ease-out',
+		showFullName ? 'w-[14.5rem]' : 'w-[3.5rem]',
 	)
 	const collapsedLabelClass = cn(
 		'transition-opacity duration-200 ease-out',
@@ -377,20 +396,24 @@ function App() {
 						<nav className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
 							<div className="flex w-full items-center justify-between gap-4 lg:w-auto">
 								<NavLink
-									aria-label="Joshua D. Graber"
+									aria-label={siteCopy.site.name}
 									className={({ isActive }) =>
 										`text-body-lg no-underline focus:underline md:text-body-xl hover:underline${isActive ? ' ' + 'text-secondary-foreground' : ''}`
 									}
 									to="/"
 								>
 									<span className={brandWrapperClass}>
-										<span className={collapsedLabelClass}>JDG</span>
-										<span className={expandedLabelClass}>Joshua D. Graber</span>
+										<span className={collapsedLabelClass}>
+											{siteCopy.site.shortName}
+										</span>
+										<span className={expandedLabelClass}>
+											{siteCopy.site.name}
+										</span>
 									</span>
 								</NavLink>
 							</div>
 							<div className="flex w-full items-center justify-between gap-4 lg:w-auto lg:justify-end">
-								<div className="text-sm [&>*]:no-underline">
+								<div className="text-sm lowercase [&>*]:no-underline">
 									<NavLink
 										className={({ isActive }) =>
 											cn(
@@ -400,9 +423,33 @@ function App() {
 										}
 										to="/writing"
 									>
-										writing
+										{siteCopy.nav.writing}
 									</NavLink>{' '}
-									|{' '}
+									/{' '}
+									<NavLink
+										className={({ isActive }) =>
+											cn(
+												'no-underline hover:underline focus:underline md:text-body-md',
+												isActive && 'text-secondary-foreground',
+											)
+										}
+										to="/fragments"
+									>
+										{siteCopy.nav.fragments}
+									</NavLink>{' '}
+									/{' '}
+									<NavLink
+										className={({ isActive }) =>
+											cn(
+												'no-underline hover:underline focus:underline md:text-body-md',
+												isActive && 'text-secondary-foreground',
+											)
+										}
+										to="/experiments"
+									>
+										{siteCopy.nav.experiments}
+									</NavLink>{' '}
+									/{' '}
 									<NavLink
 										className={({ isActive }) =>
 											cn(
@@ -412,9 +459,9 @@ function App() {
 										}
 										to="/software"
 									>
-										software
+										{siteCopy.nav.software}
 									</NavLink>{' '}
-									|{' '}
+									/{' '}
 									<NavLink
 										className={({ isActive }) =>
 											cn(
@@ -424,21 +471,9 @@ function App() {
 										}
 										to="/editing"
 									>
-										editing
+										{siteCopy.nav.editing}
 									</NavLink>{' '}
-									|{' '}
-									<NavLink
-										className={({ isActive }) =>
-											cn(
-												'no-underline hover:underline focus:underline md:text-body-md',
-												isActive && 'text-secondary-foreground',
-											)
-										}
-										to="fragments"
-									>
-										fragments
-									</NavLink>{' '}
-									|{' '}
+									/{' '}
 									<NavLink
 										className={({ isActive }) =>
 											cn(
@@ -448,12 +483,12 @@ function App() {
 										}
 										to="contact"
 									>
-										contact
+										{siteCopy.nav.contact}
 									</NavLink>
 									{user?.roles.some(({ name }) => name === 'admin') && (
 										<>
 											{' '}
-											|{' '}
+											/{' '}
 											<NavLink
 												className={({ isActive }) =>
 													cn(
@@ -463,7 +498,7 @@ function App() {
 												}
 												to="/admin"
 											>
-												admin
+												{siteCopy.nav.admin}
 											</NavLink>
 										</>
 									)}
@@ -483,7 +518,7 @@ function App() {
 				</div>
 
 				<footer className="container py-8 text-left text-sm text-muted-foreground">
-					© Joshua D. Graber {currentYear}
+					{siteCopy.site.footer} {currentYear}
 				</footer>
 			</div>
 			<Toaster closeButton position="top-center" theme={theme} />

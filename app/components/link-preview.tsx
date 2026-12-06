@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-// Removed localStorage caching to avoid stale empty data
+import { matchFragmentPreview } from '#app/utils/fragments.ts'
 import { cn } from '#app/utils/misc.tsx'
 import { Icon } from './ui/icon'
 
@@ -11,51 +11,55 @@ export interface LinkPreviewData {
 	url: string
 }
 
-interface LinkPreviewProps {
-	url: string
+interface LinkPreviewProps extends LinkPreviewData {
 	className?: string
 }
 
-export function LinkPreview({ url, className }: LinkPreviewProps) {
-	// Track separate state to prevent image flicker
-	const [isImageLoaded, setIsImageLoaded] = useState(false)
+export function LinkPreview({
+	url,
+	className,
+	title,
+	description,
+	image,
+	domain,
+}: LinkPreviewProps) {
+	const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>(
+		'loading',
+	)
 	const [data, setData] = useState<LinkPreviewData | null>(null)
 	const abortRef = useRef<AbortController | null>(null)
 
-	const requestUrl = useMemo(
-		() => `/resources/link-preview?url=${encodeURIComponent(url)}`,
-		[url],
-	)
+	const requestUrl = useMemo(() => {
+		// Skip responses already cached before fragment previews became no-store.
+		const version = matchFragmentPreview(url) ? '&v=2' : ''
+		return `/resources/link-preview?url=${encodeURIComponent(url)}${version}`
+	}, [url])
 
 	useEffect(() => {
-		if (data) {
-			abortRef.current?.abort()
-			return
-		}
-
-		// Abort any in-flight request
 		abortRef.current?.abort()
-		abortRef.current = new AbortController()
+		const controller = new AbortController()
+		abortRef.current = controller
+		let didCancel = false
+		setData(null)
+		setStatus('loading')
 
-		const setImageLoaded = () => {
-			setIsImageLoaded(true)
-		}
-
-		// Fetch via window.fetch to bypass Single Fetch .data
-		const controller = abortRef.current
-		controller?.signal.addEventListener('abort', setImageLoaded)
-		const timeout = setTimeout(() => controller?.abort(), 6000)
+		const timeout = setTimeout(() => controller.abort(), 6000)
 		void (async () => {
 			try {
 				const res = await fetch(requestUrl, {
 					headers: { Accept: 'application/json' },
-					signal: controller?.signal,
+					signal: controller.signal,
 				})
-				if (!res.ok) return
+				if (!res.ok) throw new Error(`Preview request failed: ${res.status}`)
 				const json = (await res.json()) as LinkPreviewData
+				if (!json?.url)
+					throw new Error('Preview response did not include a URL')
+				if (didCancel) return
 				setData(json)
+				setStatus('ready')
 			} catch (error) {
-				// ignore (timeout/abort/network)
+				if (didCancel) return
+				setStatus('fallback')
 				console.error('Failed to fetch link preview', { error })
 			} finally {
 				clearTimeout(timeout)
@@ -63,25 +67,22 @@ export function LinkPreview({ url, className }: LinkPreviewProps) {
 		})()
 
 		return () => {
+			didCancel = true
 			clearTimeout(timeout)
-			controller?.abort()
-			controller?.signal.removeEventListener('abort', setImageLoaded)
+			controller.abort()
 		}
-	}, [requestUrl, url, data])
+	}, [requestUrl])
 
-	// set image loading state on timeout if image doesn't load
-	// useEffect(() => {
-	// 	if (!isImageLoaded) {
-	// 		const timeout = setTimeout(() => {
-	// 			setIsImageLoaded(true)
-	// 		}, 6000)
-
-	// 		return () => clearTimeout(timeout)
-	// 	}
-	// }, [])
-
-	const isLoading = !isImageLoaded && !data
-	const previewData = data
+	const isLoading = status === 'loading'
+	const previewData =
+		data && (data.title || data.description || data.image)
+			? {
+					title: title ?? data.title,
+					description: description ?? data.description,
+					image: image ?? data.image,
+					domain: domain ?? data.domain,
+				}
+			: data
 
 	return (
 		<a
@@ -112,7 +113,6 @@ export function LinkPreview({ url, className }: LinkPreviewProps) {
 								src={previewData.image}
 								alt={previewData.title || ''}
 								className="h-full w-full object-cover opacity-60 transition-opacity duration-300 group-hover:opacity-100 group-focus:opacity-100"
-								onLoad={() => setIsImageLoaded(true)}
 							/>
 						</div>
 					)}
@@ -123,9 +123,9 @@ export function LinkPreview({ url, className }: LinkPreviewProps) {
 							</div>
 						)}
 						{previewData.title && (
-							<h4 className="mt-2 text-xl font-semibold text-foreground">
+							<p className="mt-2 text-xl font-semibold text-foreground">
 								{previewData.title}
-							</h4>
+							</p>
 						)}
 						{previewData.description && (
 							<p className="mt-2 line-clamp-2 text-body-sm text-muted-foreground">
@@ -133,6 +133,17 @@ export function LinkPreview({ url, className }: LinkPreviewProps) {
 							</p>
 						)}
 					</div>
+				</div>
+			)}
+			{status === 'fallback' && (
+				<div className="flex min-h-28 items-center gap-3 p-4">
+					<Icon
+						className="h-5 w-5 flex-shrink-0 text-muted-foreground"
+						name="open-in-new-window"
+					/>
+					<span className="break-words text-body-sm text-muted-foreground">
+						{url}
+					</span>
 				</div>
 			)}
 		</a>

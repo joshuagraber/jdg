@@ -26,6 +26,9 @@ model User {
   sessions    Session[]
   connections Connection[]
   posts       Post[]
+  postRevisions PostRevision[] @relation("PostRevisionCreator")
+  postReleases PostRelease[] @relation("PostReleaseCreator")
+  publicationEvents PostPublicationEvent[] @relation("PostPublicationCreator")
 }
 
 model Post {
@@ -42,9 +45,16 @@ model Post {
   createdAt DateTime  @default(now())
   publishAt DateTime?
   updatedAt DateTime  @updatedAt
+  archivedAt DateTime?
 
   author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   authorId String
+
+  locales PostLocale[]
+  translations PostTranslation[]
+  revisions PostRevision[]
+  releases PostRelease[]
+  publicationEvents PostPublicationEvent[]
 
   @@index([authorId])
   @@index([authorId, updatedAt])
@@ -59,8 +69,12 @@ model PostImage {
   s3Key       String
   width       Int?
   height      Int?
+  deletedAt   DateTime?
 
   posts Post[]
+  translationPreviews PostTranslation[] @relation("TranslationPreview")
+  revisionPreviews PostRevision[] @relation("RevisionPreview")
+  revisionImages PostRevisionImage[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -72,9 +86,179 @@ model PostVideo {
   title       String?
   contentType String
   s3Key       String
+  deletedAt   DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  revisionVideos PostRevisionVideo[]
+  captions PostVideoCaption?
+}
+
+model PostVideoCaption {
+  videoId String @id
+  language String
+  vtt String
+
+  video PostVideo @relation(fields: [videoId], references: [id], onDelete: Cascade)
+}
+
+model Language {
+  locale String @id
+  label String
+  direction String @default("ltr")
+  enabled Boolean @default(true)
+  requiredByDefault Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  postLocales PostLocale[]
+  translations PostTranslation[]
+  revisions PostRevision[]
+  releaseEntries PostReleaseEntry[]
+}
+
+model PublicationCutover {
+  id Int @id @default(1)
+  isReconciled Boolean @default(false)
+  reconciledAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PostLocale {
+  postId String
+  locale String
+  requiredOverride Boolean?
+  createdAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  language Language @relation(fields: [locale], references: [locale], onDelete: Restrict)
+
+  @@id([postId, locale])
+  @@index([locale])
+}
+
+model PostTranslation {
+  id String @id @default(cuid())
+  postId String
+  locale String
+  title String
+  slug String?
+  content String
+  description String?
+  previewTitle String?
+  previewDescription String?
+  previewImageId String?
+  version Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  language Language @relation(fields: [locale], references: [locale], onDelete: Restrict)
+  previewImage PostImage? @relation("TranslationPreview", fields: [previewImageId], references: [id], onDelete: Restrict)
+
+  @@unique([postId, locale])
+  @@unique([locale, slug])
+  @@index([postId, updatedAt])
+}
+
+model PostRevision {
+  id String @id @default(cuid())
+  postId String
+  locale String
+  sourceVersion Int
+  title String
+  slug String
+  content String
+  description String?
+  previewTitle String?
+  previewDescription String?
+  previewImageId String?
+  createdById String
+  createdAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Restrict)
+  language Language @relation(fields: [locale], references: [locale], onDelete: Restrict)
+  createdBy User @relation("PostRevisionCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  previewImage PostImage? @relation("RevisionPreview", fields: [previewImageId], references: [id], onDelete: Restrict)
+  releases PostReleaseEntry[]
+  images PostRevisionImage[]
+  videos PostRevisionVideo[]
+
+  @@unique([postId, locale, sourceVersion])
+  @@index([postId, locale, createdAt])
+  @@index([locale, slug])
+}
+
+model PostRelease {
+  id String @id @default(cuid())
+  postId String
+  createdById String
+  createdAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Restrict)
+  createdBy User @relation("PostReleaseCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  entries PostReleaseEntry[]
+  publicationEvents PostPublicationEvent[]
+
+  @@index([postId, createdAt])
+}
+
+model PostReleaseEntry {
+  releaseId String
+  locale String
+  revisionId String
+  required Boolean
+  publishedAt DateTime
+
+  release PostRelease @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  language Language @relation(fields: [locale], references: [locale], onDelete: Restrict)
+  revision PostRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+
+  @@id([releaseId, locale])
+  @@index([revisionId])
+}
+
+model PostPublicationEvent {
+  id String @id @default(cuid())
+  postId String
+  releaseId String?
+  effectiveAt DateTime
+  canceledAt DateTime?
+  createdById String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Restrict)
+  release PostRelease? @relation(fields: [releaseId], references: [id], onDelete: Restrict)
+  createdBy User @relation("PostPublicationCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([postId, effectiveAt])
+  @@index([effectiveAt, canceledAt])
+}
+
+model PostRevisionImage {
+  revisionId String
+  imageId String
+  kind String
+
+  revision PostRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  image PostImage @relation(fields: [imageId], references: [id], onDelete: Restrict)
+
+  @@id([revisionId, imageId, kind])
+  @@index([imageId])
+}
+
+model PostRevisionVideo {
+  revisionId String
+  videoId String
+
+  revision PostRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  video PostVideo @relation(fields: [videoId], references: [id], onDelete: Restrict)
+
+  @@id([revisionId, videoId])
+  @@index([videoId])
 }
 
 model UserImage {

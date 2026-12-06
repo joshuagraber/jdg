@@ -1,19 +1,36 @@
 import { cachified, cache } from '#app/utils/cache.server.ts'
 import { prisma } from '#app/utils/db.server'
+import { getFragmentPreviewData } from '#app/utils/fragments.ts'
 import {
 	type InternalLinkPreviewData,
 	type LinkPreviewHandleContext,
 } from '#app/utils/link-preview'
-import { getPostImageSource } from '#app/utils/misc.tsx'
 import { internalPreviewCacheKey } from '#app/utils/preview-utils.server.ts'
+import {
+	DEFAULT_PUBLICATION_LOCALE,
+	isPublicationV2Enabled,
+	resolvePublicFragmentSlug,
+} from '#app/utils/publication-reader.server.ts'
 
 export async function resolveFragmentLinkPreview({
 	params,
-}: LinkPreviewHandleContext): Promise<InternalLinkPreviewData | null> {
-	const slug = params.slug
-	if (!slug) return null
+}: Pick<
+	LinkPreviewHandleContext,
+	'params'
+>): Promise<InternalLinkPreviewData | null> {
+	const locale = params.locale?.trim()
+	const slug = params.locale === undefined ? params.slug : params.slug?.trim()
+	if (!slug || locale === '' || locale === DEFAULT_PUBLICATION_LOCALE) {
+		return null
+	}
 
-	return await cachified({
+	if (isPublicationV2Enabled()) {
+		const post = await resolvePublicFragmentSlug({ slug, locale })
+		return post ? getFragmentPreviewData(post, post.locale) : null
+	}
+
+	if (locale) return null
+	return cachified({
 		key: internalPreviewCacheKey(slug),
 		cache,
 		ttl: 1000 * 60 * 10,
@@ -22,7 +39,7 @@ export async function resolveFragmentLinkPreview({
 			const post = await prisma.post.findFirst({
 				where: {
 					slug,
-					publishAt: { not: null },
+					publishAt: { not: null, lte: new Date() },
 				},
 				select: {
 					title: true,
@@ -36,27 +53,11 @@ export async function resolveFragmentLinkPreview({
 					},
 				},
 			})
-
 			if (!post) {
 				context.metadata.ttl = 0
 				return null
 			}
-
-			const previewTitle = post.previewTitle ?? post.title
-			const previewDescription = post.previewDescription ?? post.description
-			const image = post.previewImageId
-				? getPostImageSource(post.previewImageId, {
-						s3Key: post.previewImage?.s3Key ?? null,
-					})
-				: null
-
-			return {
-				url: `/fragments/${post.slug}`,
-				title: previewTitle,
-				description: previewDescription,
-				image,
-				domain: null,
-			}
+			return getFragmentPreviewData(post)
 		},
 	})
 }

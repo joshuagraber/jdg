@@ -1,10 +1,33 @@
+import { resolveFragmentLinkPreview } from '#app/routes/fragments+/$slug.preview.server.ts'
+import { matchFragmentPreview } from '#app/utils/fragments.ts'
 import { getLinkPreviewForRequest } from '#app/utils/link-preview.server.ts'
 import { type Route } from './+types/link-preview'
 
 export async function loader({ request }: Route.LoaderArgs) {
-	const url = new URL(request.url).searchParams.get('url')
+	const requestUrl = new URL(request.url)
+	const url = requestUrl.searchParams.get('url')
 	if (!url) {
 		throw new Response('URL parameter is required', { status: 400 })
+	}
+
+	const fragment = matchFragmentPreview(url, requestUrl.origin)
+	if (
+		fragment &&
+		(fragment.url.origin === requestUrl.origin ||
+			fragment.url.hostname === 'www.joshuadgraber.com' ||
+			fragment.url.hostname === 'joshuadgraber.com')
+	) {
+		const preview = await resolveFragmentLinkPreview(fragment)
+		return Response.json(
+			{
+				url,
+				domain: fragment.url.hostname,
+				title: preview?.title ?? undefined,
+				description: preview?.description ?? undefined,
+				image: preview?.image ?? undefined,
+			},
+			{ headers: { 'Cache-Control': 'no-store' } },
+		)
 	}
 
 	try {

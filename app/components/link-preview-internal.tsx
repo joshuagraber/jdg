@@ -89,9 +89,9 @@ export function InternalLinkPreview({
 							<div className="text-sm text-muted-foreground">{domainLabel}</div>
 						)}
 						{title && (
-							<h4 className="mt-2 text-xl font-semibold text-foreground">
+							<p className="mt-2 text-xl font-semibold text-foreground">
 								{title}
-							</h4>
+							</p>
 						)}
 						{description && (
 							<p className="mt-2 line-clamp-2 text-body-sm text-muted-foreground">

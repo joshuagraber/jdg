@@ -1,10 +1,10 @@
 import { invariantResponse } from '@epic-web/invariant'
 import { data, type ActionFunctionArgs } from 'react-router'
-import { requireUserId } from '#app/utils/auth.server'
 import { prisma } from '#app/utils/db.server'
+import { requireUserWithRole } from '#app/utils/permissions.server.ts'
 
 export async function action({ request }: ActionFunctionArgs) {
-	await requireUserId(request)
+	await requireUserWithRole(request, 'admin')
 	const formData = await request.formData()
 
 	const imageId = formData.get('imageId')

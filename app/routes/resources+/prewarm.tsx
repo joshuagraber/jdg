@@ -6,6 +6,10 @@ import {
 } from '#app/utils/fragments.server.ts'
 import { FRAGMENTS_POSTS_PER_PAGE } from '#app/utils/fragments.ts'
 import { getHomeLinkUrls } from '#app/utils/home-links.server.ts'
+import {
+	getPublicFragmentSlugs,
+	isPublicationV2Enabled,
+} from '#app/utils/publication-reader.server.ts'
 
 export async function loader({ request }: { request: Request }) {
 	const auth = request.headers.get('authorization') || ''
@@ -22,11 +26,13 @@ export async function loader({ request }: { request: Request }) {
 	let compiled = 0
 	let total = 0
 	if (targets.has('fragments')) {
-		const posts = await prisma.post.findMany({
-			where: { publishAt: { not: null } },
-			select: { id: true, slug: true },
-			orderBy: { publishAt: 'desc' },
-		})
+		const posts = isPublicationV2Enabled()
+			? (await getPublicFragmentSlugs()).map((slug) => ({ slug }))
+			: await prisma.post.findMany({
+					where: { publishAt: { not: null } },
+					select: { id: true, slug: true },
+					orderBy: { publishAt: 'desc' },
+				})
 		total = posts.length
 		const concurrency = 2
 		let index = 0

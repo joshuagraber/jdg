@@ -1,10 +1,10 @@
 import { data } from 'react-router'
-import { requireUserId } from '#app/utils/auth.server.ts'
 import { compileMDX } from '#app/utils/mdx.server.ts'
+import { requireUserWithRole } from '#app/utils/permissions.server.ts'
 import { type Route } from './+types/preview'
 
 export async function action({ request }: Route.ActionArgs) {
-	await requireUserId(request)
+	await requireUserWithRole(request, 'admin')
 	const formData = await request.formData()
 	const markdown = formData.get('markdown')
 

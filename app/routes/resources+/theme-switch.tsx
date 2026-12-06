@@ -1,5 +1,5 @@
 import { useForm, getFormProps } from '@conform-to/react'
-import { parseWithZod } from '@conform-to/zod'
+import { parseWithZod } from '@conform-to/zod/v4'
 import { invariantResponse } from '@epic-web/invariant'
 import { type ComponentProps, useEffect } from 'react'
 import {
@@ -18,6 +18,7 @@ import {
 	DropdownMenuTrigger,
 } from '#app/components/ui/dropdown-menu.tsx'
 import { Icon } from '#app/components/ui/icon.tsx'
+import { siteCopy } from '#app/content/site-copy.ts'
 import { useHints, useOptionalHints } from '#app/utils/client-hints.tsx'
 import { cn } from '#app/utils/misc.tsx'
 import {
@@ -120,17 +121,17 @@ export function ThemeSwitch({
 	const modeLabel = {
 		light: (
 			<Icon name="sun">
-				<span className="sr-only">Light</span>
+				<span className="sr-only">{siteCopy.theme.light}</span>
 			</Icon>
 		),
 		dark: (
 			<Icon name="moon">
-				<span className="sr-only">Dark</span>
+				<span className="sr-only">{siteCopy.theme.dark}</span>
 			</Icon>
 		),
 		system: (
 			<Icon name="laptop">
-				<span className="sr-only">System</span>
+				<span className="sr-only">{siteCopy.theme.system}</span>
 			</Icon>
 		),
 	}
@@ -143,7 +144,7 @@ export function ThemeSwitch({
 					'flex h-8 w-8 items-center justify-center rounded-md text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
 					triggerClassName,
 				)}
-				aria-label="Change theme"
+				aria-label={siteCopy.theme.change}
 			>
 				{modeLabel[mode]}
 			</DropdownMenuTrigger>
@@ -170,7 +171,7 @@ export function ThemeSwitch({
 							}`}
 						>
 							<Icon name="laptop" />
-							System
+							{siteCopy.theme.system}
 						</button>
 					</DropdownMenuItem>
 
@@ -185,7 +186,7 @@ export function ThemeSwitch({
 							}`}
 						>
 							<Icon name="sun" />
-							Light
+							{siteCopy.theme.light}
 						</button>
 					</DropdownMenuItem>
 
@@ -200,7 +201,7 @@ export function ThemeSwitch({
 							}`}
 						>
 							<Icon name="moon" />
-							Dark
+							{siteCopy.theme.dark}
 						</button>
 					</DropdownMenuItem>
 				</fetcher.Form>

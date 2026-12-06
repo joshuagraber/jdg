@@ -91,6 +91,7 @@ export const extendedTheme = {
 		button: ['0.75rem', { lineHeight: '1rem', fontWeight: '700' }],
 	},
 	fontFamily: {
+		display: 'var(--font-display)',
 		sans: 'var(--font-sans)',
 		serif: 'var(--font-serif)',
 		mono: 'var(--font-mono)',

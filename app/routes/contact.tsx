@@ -4,13 +4,14 @@ import {
 	getTextareaProps,
 	useForm,
 } from '@conform-to/react'
-import { getZodConstraint, parseWithZod } from '@conform-to/zod'
+import { getZodConstraint, parseWithZod } from '@conform-to/zod/v4'
 import * as E from '@react-email/components'
-import { useActionData, Form, data } from 'react-router'
+import { useActionData, Form, data, type MetaFunction } from 'react-router'
 import { HoneypotInputs } from 'remix-utils/honeypot/react'
 import { z } from 'zod'
-import { TextareaField, Field } from '#app/components/forms'
+import { ErrorList, TextareaField, Field } from '#app/components/forms'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
+import { siteCopy } from '#app/content/site-copy'
 import { sendEmail } from '#app/utils/email.server.ts'
 import { checkHoneypot } from '#app/utils/honeypot.server.ts'
 import { useIsPending } from '#app/utils/misc.tsx'
@@ -19,15 +20,19 @@ import { getClientIPAddress } from '#app/utils/request.server.ts'
 import { redirectWithToast } from '#app/utils/toast.server.ts'
 import { type Route } from './+types/contact'
 
+export const meta: MetaFunction = () => [
+	{ title: `${siteCopy.contact.title} | ${siteCopy.site.name}` },
+]
+
 const ContactFormSchema = z.object({
-	name: z.string().min(1, 'Name is required'),
-	email: z.string().email('Invalid email address'),
-	message: z.string().min(1, 'Message is required'),
+	name: z.string().min(1, siteCopy.contact.validation.nameRequired),
+	email: z.string().email(siteCopy.contact.validation.emailInvalid),
+	message: z.string().min(1, siteCopy.contact.validation.messageRequired),
 })
 
 export async function action({ request }: Route.ActionArgs) {
 	const formData = await request.formData()
-	checkHoneypot(formData)
+	await checkHoneypot(formData)
 
 	const clientIp = getClientIPAddress(request) ?? 'unknown'
 	const maxAttempts = Number(process.env.CONTACT_RATE_LIMIT_MAX ?? '0')
@@ -59,17 +64,29 @@ export async function action({ request }: Route.ActionArgs) {
 		throw new Error('Contact email address is not configured')
 	}
 
-	await sendEmail({
+	const sendResult = await sendEmail({
 		to,
 		subject: `New Contact Form Submission from ${name}`,
 		react: <ContactEmail name={name} email={email} message={message} />,
 	})
+	if (!sendResult || sendResult.status !== 'success') {
+		if (sendResult?.status === 'error') {
+			console.error('Contact email delivery failed', sendResult.error)
+		} else {
+			console.error('Contact email delivery returned no result')
+		}
+		return data(
+			{
+				result: submission.reply({ formErrors: [siteCopy.contact.sendError] }),
+			},
+			{ status: 500 },
+		)
+	}
 
 	return redirectWithToast('/', {
 		type: 'success',
-		title: 'Message sent',
-		description:
-			"Thank you for saying hello. I'll get back to you as quickly as possible.",
+		title: siteCopy.contact.sentTitle,
+		description: siteCopy.contact.sentDescription,
 	})
 }
 
@@ -98,41 +115,58 @@ export default function ContactRoute() {
 	})
 
 	return (
-		<div className="container max-w-screen-md pb-32 pt-4 md:pt-8">
-			<h1>Say hello</h1>
-			<Form method="POST" {...getFormProps(form)} className="flex-1">
+		<main className="container max-w-3xl pb-24 pt-8 md:pt-16">
+			<header className="border-b border-border pb-12">
+				<h1>{siteCopy.contact.title}</h1>
+				<p className="mt-6 max-w-[55ch] text-body-md md:text-body-lg">
+					{siteCopy.contact.intro}
+				</p>
+			</header>
+			<Form
+				method="POST"
+				{...getFormProps(form)}
+				className="mt-12 max-w-xl [&_li]:!text-body-xs"
+			>
 				<HoneypotInputs />
+				<div className="mb-4">
+					<ErrorList id={form.errorId} errors={form.errors} />
+				</div>
 				<Field
 					labelProps={{
 						htmlFor: fields.name.id,
-						children: 'What is your name?',
+						children: siteCopy.contact.name,
+						className: 'text-base',
 					}}
 					inputProps={{
 						...getInputProps(fields.name, { type: 'text' }),
 						autoComplete: 'name',
-						autoFocus: true,
+						className: 'text-base md:text-base',
 					}}
 					errors={fields.name.errors}
 				/>
 				<Field
 					labelProps={{
 						htmlFor: fields.email.id,
-						children: 'What is your email address?',
+						children: siteCopy.contact.email,
+						className: 'text-base',
 					}}
 					inputProps={{
 						...getInputProps(fields.email, { type: 'email' }),
 						autoComplete: 'email',
+						className: 'text-base md:text-base',
 					}}
 					errors={fields.email.errors}
 				/>
 				<TextareaField
 					labelProps={{
 						htmlFor: fields.message.id,
-						children: 'What is your comment or question?',
+						children: siteCopy.contact.message,
+						className: 'text-base',
 					}}
 					textareaProps={{
 						...getTextareaProps(fields.message),
 						autoComplete: 'off',
+						className: 'text-base md:text-base',
 						rows: 5,
 					}}
 					errors={fields.message.errors}
@@ -143,10 +177,10 @@ export default function ContactRoute() {
 					type="submit"
 					disabled={isPending}
 				>
-					Submit
+					{siteCopy.contact.submit}
 				</StatusButton>
 			</Form>
-		</div>
+		</main>
 	)
 }
 
@@ -162,27 +196,17 @@ function ContactEmail({
 	return (
 		<E.Html lang="en" dir="ltr">
 			<E.Container>
-				<h1>
-					<E.Text>New message from joshuadgraber.com</E.Text>
-				</h1>
-				<p>
-					<E.Text>
-						<strong>Name:</strong> {name}
-					</E.Text>
-				</p>
-				<p>
-					<E.Text>
-						<strong>Email:</strong> {email}
-					</E.Text>
-				</p>
-				<p>
-					<E.Text>
-						<p>
-							<strong>Message:</strong>
-						</p>
-						<p>{message}</p>
-					</E.Text>
-				</p>
+				<E.Heading as="h1">New message from joshuadgraber.com</E.Heading>
+				<E.Text>
+					<strong>Name:</strong> {name}
+				</E.Text>
+				<E.Text>
+					<strong>Email:</strong> {email}
+				</E.Text>
+				<E.Text>
+					<strong>Message:</strong>
+				</E.Text>
+				<E.Text>{message}</E.Text>
 			</E.Container>
 		</E.Html>
 	)

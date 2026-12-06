@@ -1,18 +1,10 @@
 <svg width="512" height="512" viewBox="0 0 512 512"  xmlns="http://www.w3.org/2000/svg">
   <style>
     path.fav__circle {
-      fill: #F2F2F3;
+      fill: #FAF9F5;
     }
     path.fav__text {
-      fill: #060308;
-    }
-    @media (prefers-color-scheme: dark) {
-      path.fav__circle {
-        fill: #060308;
-      }
-      path.fav__text {
-        fill: #F2F2F3;
-      }
+      fill: #292B26;
     }
   </style>
 

@@ -1,12 +1,13 @@
 import { type LoaderFunctionArgs } from 'react-router'
-import { requireUserId } from '#app/utils/auth.server'
 import { prisma } from '#app/utils/db.server'
 import { getPostImageSource } from '#app/utils/misc.tsx'
+import { requireUserWithRole } from '#app/utils/permissions.server.ts'
 
 export async function loader({ request }: LoaderFunctionArgs) {
-	await requireUserId(request)
+	await requireUserWithRole(request, 'admin')
 
 	const images = await prisma.postImage.findMany({
+		where: { deletedAt: null },
 		select: {
 			id: true,
 			altText: true,
