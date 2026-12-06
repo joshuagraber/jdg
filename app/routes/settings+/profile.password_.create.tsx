@@ -13,6 +13,7 @@ import { ErrorList, Field } from '#app/components/forms.tsx'
 import { Button } from '#app/components/ui/button.tsx'
 import { Icon } from '#app/components/ui/icon.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { getPasswordHash, requireUserId } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { useIsPending } from '#app/utils/misc.tsx'
@@ -21,7 +22,7 @@ import { PasswordAndConfirmPasswordSchema } from '#app/utils/user-validation.ts'
 import { type BreadcrumbHandle } from './profile.tsx'
 
 export const handle: BreadcrumbHandle & SEOHandle = {
-	breadcrumb: <Icon name="dots-horizontal">Password</Icon>,
+	breadcrumb: () => <Icon name="dots-horizontal">{i18n._('Password')}</Icon>,
 	getSitemapEntries: () => null,
 }
 
@@ -96,7 +97,7 @@ export default function CreatePasswordRoute() {
 	return (
 		<Form method="POST" {...getFormProps(form)} className="mx-auto max-w-md">
 			<Field
-				labelProps={{ children: 'New Password' }}
+				labelProps={{ children: i18n._('New Password') }}
 				inputProps={{
 					...getInputProps(fields.password, { type: 'password' }),
 					autoComplete: 'new-password',
@@ -104,7 +105,7 @@ export default function CreatePasswordRoute() {
 				errors={fields.password.errors}
 			/>
 			<Field
-				labelProps={{ children: 'Confirm New Password' }}
+				labelProps={{ children: i18n._('Confirm New Password') }}
 				inputProps={{
 					...getInputProps(fields.confirmPassword, {
 						type: 'password',
@@ -116,13 +117,13 @@ export default function CreatePasswordRoute() {
 			<ErrorList id={form.errorId} errors={form.errors} />
 			<div className="grid w-full grid-cols-2 gap-6">
 				<Button variant="secondary" asChild>
-					<Link to="..">Cancel</Link>
+					<Link to="..">{i18n._('Cancel')}</Link>
 				</Button>
 				<StatusButton
 					type="submit"
 					status={isPending ? 'pending' : (form.status ?? 'idle')}
 				>
-					Create Password
+					{i18n._('Create Password')}
 				</StatusButton>
 			</div>
 		</Form>

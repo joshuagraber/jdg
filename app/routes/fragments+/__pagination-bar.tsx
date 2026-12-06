@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router'
 import type { ReactNode } from 'react'
 import { Icon } from '#app/components/ui/icon.tsx'
 import { siteCopy } from '#app/content/site-copy.ts'
+import { i18n } from '#app/i18n/index.ts'
 import { cn } from '#app/utils/misc.tsx'
 import { setSearchParamsString } from './__util'
 
@@ -124,7 +125,7 @@ export function PaginationBar({
 							className="inline-flex min-h-11 min-w-11 items-center justify-center border-b border-foreground px-2 text-sm text-foreground"
 						>
 							<span className="sr-only">
-								Page {pageNumber}, {siteCopy.pagination.current}
+								{i18n._('Page {pageNumber}, current page', { pageNumber })}
 							</span>
 							<span aria-hidden="true">{pageNumber}</span>
 						</span>

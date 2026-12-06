@@ -1,8 +1,9 @@
 import { Link, type MetaFunction } from 'react-router'
 import { siteCopy } from '#app/content/site-copy'
+import { i18n } from '#app/i18n/index.ts'
 
 export const meta: MetaFunction = () => [
-	{ title: 'Software | Joshua D. Graber' },
+	{ title: i18n._('Software | Joshua D. Graber') },
 ]
 
 type Project = {
@@ -52,7 +53,9 @@ function ProjectPreview({ project }: { project: Project }) {
 	return (
 		<div className="hidden aspect-[16/9] overflow-hidden bg-secondary/40 dark:bg-secondary/20 sm:block">
 			<iframe
-				title={`${project.name} ${siteCopy.software.previewLabel}`}
+				title={i18n._('{projectName} Project preview', {
+					projectName: project.name,
+				})}
 				src={project.previewUrl ?? project.url}
 				loading="lazy"
 				className="block h-full w-full border-0"

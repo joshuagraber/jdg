@@ -1,6 +1,8 @@
 import { invariant } from '@epic-web/invariant'
 import * as E from '@react-email/components'
 import { data } from 'react-router'
+import { i18n } from '#app/i18n/index.ts'
+import { Trans } from '#app/i18n/trans.tsx'
 import {
 	requireRecentVerification,
 	type VerifyFunctionArgs,
@@ -30,7 +32,9 @@ export async function handleVerification({
 			{
 				result: submission.reply({
 					formErrors: [
-						'You must submit the code on the same device that requested the email change.',
+						i18n._(
+							'You must submit the code on the same device that requested the email change.',
+						),
 					],
 				}),
 			},
@@ -49,16 +53,18 @@ export async function handleVerification({
 
 	void sendEmail({
 		to: preUpdateUser.email,
-		subject: 'Epic Stack email changed',
+		subject: i18n._('Epic Stack email changed'),
 		react: <EmailChangeNoticeEmail userId={user.id} />,
 	})
 
 	return redirectWithToast(
 		'/settings/profile',
 		{
-			title: 'Email Changed',
+			title: i18n._('Email Changed'),
 			type: 'success',
-			description: `Your email has been changed to ${user.email}`,
+			description: i18n._('Your email has been changed to {email}', {
+				email: user.email,
+			}),
 		},
 		{
 			headers: {
@@ -79,15 +85,18 @@ export function EmailChangeEmail({
 		<E.Html lang="en" dir="ltr">
 			<E.Container>
 				<h1>
-					<E.Text>JDG Email Change</E.Text>
+					<E.Text>{i18n._('JDG Email Change')}</E.Text>
 				</h1>
 				<p>
 					<E.Text>
-						Here's your verification code: <strong>{otp}</strong>
+						<Trans
+							id="Here's your verification code: <0/>"
+							components={{ 0: <strong>{otp}</strong> }}
+						/>
 					</E.Text>
 				</p>
 				<p>
-					<E.Text>Or click the link:</E.Text>
+					<E.Text>{i18n._('Or click the link:')}</E.Text>
 				</p>
 				<E.Link href={verifyUrl}>{verifyUrl}</E.Link>
 			</E.Container>
@@ -100,22 +109,24 @@ function EmailChangeNoticeEmail({ userId }: { userId: string }) {
 		<E.Html lang="en" dir="ltr">
 			<E.Container>
 				<h1>
-					<E.Text>Your JDG email has been changed</E.Text>
+					<E.Text>{i18n._('Your JDG email has been changed')}</E.Text>
 				</h1>
 				<p>
 					<E.Text>
-						We're writing to let you know that your JDG email has been changed.
+						{i18n._(
+							"We're writing to let you know that your JDG email has been changed.",
+						)}
 					</E.Text>
 				</p>
 				<p>
 					<E.Text>
-						If you changed your email address, then you can safely ignore this.
-						But if you did not change your email address, then please contact
-						support immediately.
+						{i18n._(
+							'If you changed your email address, then you can safely ignore this. But if you did not change your email address, then please contact support immediately.',
+						)}
 					</E.Text>
 				</p>
 				<p>
-					<E.Text>Your Account ID: {userId}</E.Text>
+					<E.Text>{i18n._('Your Account ID: {userId}', { userId })}</E.Text>
 				</p>
 			</E.Container>
 		</E.Html>

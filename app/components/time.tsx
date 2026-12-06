@@ -1,5 +1,6 @@
 import { format } from 'date-fns'
 import { ClientOnly } from 'remix-utils/client-only'
+import { uiLocale } from '#app/i18n/index.ts'
 
 type TimeFormat = 'date' | 'dateTime'
 
@@ -16,7 +17,7 @@ function getDateTimeValue(time: string | Date) {
 
 function formatTime(date: Date, formatStyle: TimeFormat, locale?: string) {
 	if (formatStyle === 'dateTime') {
-		return new Intl.DateTimeFormat(locale, {
+		return new Intl.DateTimeFormat(locale ?? uiLocale, {
 			dateStyle: 'medium',
 			timeStyle: 'short',
 		}).format(date)

@@ -1,5 +1,6 @@
 import { invariant } from '@epic-web/invariant'
 import { data, redirect } from 'react-router'
+import { i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { verifySessionStorage } from '#app/utils/verification.server.ts'
 import { resetPasswordUsernameSessionKey } from './reset-password.tsx'
@@ -19,7 +20,11 @@ export async function handleVerification({ submission }: VerifyFunctionArgs) {
 	// because that would allow an attacker to check if an email is registered
 	if (!user) {
 		return data(
-			{ result: submission.reply({ fieldErrors: { code: ['Invalid code'] } }) },
+			{
+				result: submission.reply({
+					fieldErrors: { code: [i18n._('Invalid code')] },
+				}),
+			},
 			{ status: 400 },
 		)
 	}

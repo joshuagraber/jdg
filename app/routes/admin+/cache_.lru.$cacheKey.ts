@@ -1,5 +1,6 @@
 import { invariantResponse } from '@epic-web/invariant'
 import { type LoaderFunctionArgs } from 'react-router'
+import { i18n } from '#app/i18n/index.ts'
 import { lruCache } from '#app/utils/cache.server.ts'
 import {
 	getAllInstances,
@@ -18,7 +19,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 	await ensureInstance(instance)
 
 	const { cacheKey } = params
-	invariantResponse(cacheKey, 'cacheKey is required')
+	invariantResponse(cacheKey, i18n._('cacheKey is required'))
 	return {
 		instance: {
 			hostname: instance,

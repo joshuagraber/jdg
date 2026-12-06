@@ -1,4 +1,5 @@
 import { data } from 'react-router'
+import { i18n } from '#app/i18n/index.ts'
 import { compileMDX } from '#app/utils/mdx.server.ts'
 import { requireUserWithRole } from '#app/utils/permissions.server.ts'
 import { type Route } from './+types/preview'
@@ -10,7 +11,7 @@ export async function action({ request }: Route.ActionArgs) {
 
 	if (typeof markdown !== 'string') {
 		return data(
-			{ status: 'error', message: 'Missing markdown' } as const,
+			{ status: 'error', message: i18n._('Missing markdown') } as const,
 			{ status: 400 },
 		)
 	}
@@ -23,7 +24,9 @@ export async function action({ request }: Route.ActionArgs) {
 			{
 				status: 'error',
 				message:
-					error instanceof Error ? error.message : 'Unable to render preview',
+					error instanceof Error
+						? error.message
+						: i18n._('Unable to render preview'),
 			} as const,
 			{ status: 400 },
 		)

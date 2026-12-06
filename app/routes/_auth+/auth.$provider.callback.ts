@@ -1,4 +1,5 @@
 import { redirect, type LoaderFunctionArgs } from 'react-router'
+import { i18n } from '#app/i18n/index.ts'
 import {
 	authenticator,
 	getSessionExpirationDate,
@@ -56,8 +57,11 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 		throw await redirectWithToast(
 			'/login',
 			{
-				title: 'Auth Failed',
-				description: `There was an error authenticating with ${label}.`,
+				title: i18n._('Auth Failed'),
+				description: i18n._(
+					'There was an error authenticating with {provider}.',
+					{ provider: label },
+				),
 				type: 'error',
 			},
 			{ headers: destroyRedirectTo },
@@ -80,8 +84,11 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 			return redirectWithToast(
 				'/settings/profile/connections',
 				{
-					title: 'Already Connected',
-					description: `Your "${profile.username}" ${label} account is already connected.`,
+					title: i18n._('Already Connected'),
+					description: i18n._(
+						'Your "{username}" {provider} account is already connected.',
+						{ username: profile.username, provider: label },
+					),
 				},
 				{ headers: destroyRedirectTo },
 			)
@@ -89,8 +96,11 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 			return redirectWithToast(
 				'/settings/profile/connections',
 				{
-					title: 'Already Connected',
-					description: `The "${profile.username}" ${label} account is already connected to another account.`,
+					title: i18n._('Already Connected'),
+					description: i18n._(
+						'The "{username}" {provider} account is already connected to another account.',
+						{ username: profile.username, provider: label },
+					),
 				},
 				{ headers: destroyRedirectTo },
 			)
@@ -109,9 +119,12 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 		return redirectWithToast(
 			'/settings/profile/connections',
 			{
-				title: 'Connected',
+				title: i18n._('Connected'),
 				type: 'success',
-				description: `Your "${profile.username}" ${label} account has been connected.`,
+				description: i18n._(
+					'Your "{username}" {provider} account has been connected.',
+					{ username: profile.username, provider: label },
+				),
 			},
 			{ headers: destroyRedirectTo },
 		)
@@ -140,8 +153,11 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 			{ request, userId: user.id },
 			{
 				headers: await createToastHeaders({
-					title: 'Connected',
-					description: `Your "${profile.username}" ${label} account has been connected.`,
+					title: i18n._('Connected'),
+					description: i18n._(
+						'Your "{username}" {provider} account has been connected.',
+						{ username: profile.username, provider: label },
+					),
 				}),
 			},
 		)

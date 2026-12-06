@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { Form, useSearchParams, useSubmit } from 'react-router'
+import { i18n } from '#app/i18n/index.ts'
 import { useDebounce, useIsPending } from '#app/utils/misc.tsx'
 import { Icon } from './ui/icon.tsx'
 import { Input } from './ui/input.tsx'
@@ -36,14 +37,14 @@ export function SearchBar({
 		>
 			<div className="flex-1">
 				<Label htmlFor={id} className="sr-only">
-					Search
+					{i18n._('Search')}
 				</Label>
 				<Input
 					type="search"
 					name="search"
 					id={id}
 					defaultValue={searchParams.get('search') ?? ''}
-					placeholder="Search"
+					placeholder={i18n._('Search')}
 					className="w-full"
 					autoFocus={autoFocus}
 				/>
@@ -55,7 +56,7 @@ export function SearchBar({
 					className="flex w-full items-center justify-center"
 				>
 					<Icon name="magnifying-glass" size="md" />
-					<span className="sr-only">Search</span>
+					<span className="sr-only">{i18n._('Search')}</span>
 				</StatusButton>
 			</div>
 		</Form>

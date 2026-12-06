@@ -11,6 +11,7 @@ import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
 import { mdxComponents } from '#app/components/mdx/index.tsx'
 import { useMDXComponent } from '#app/components/mdx/runtime.ts'
 import { siteCopy } from '#app/content/site-copy.ts'
+import { i18n } from '#app/i18n/index.ts'
 import { getCachedFragmentsIndex } from '#app/utils/fragments.server.ts'
 import { FRAGMENTS_POSTS_PER_PAGE } from '#app/utils/fragments.ts'
 import { type LinkPreviewHandle } from '#app/utils/link-preview'
@@ -27,7 +28,8 @@ import { PaginationBar } from './__pagination-bar'
 import { Time } from './__time'
 
 export const POSTS_PER_PAGE = FRAGMENTS_POSTS_PER_PAGE
-const FRAGMENTS_DESCRIPTION = 'Fragments and short posts by Joshua D. Graber'
+const fragmentsDescription = () =>
+	i18n._('Fragments and short posts by Joshua D. Graber')
 const MAX_POSTS_PER_PAGE = 50
 const MAX_PAGINATION_SKIP = 1_000_000
 
@@ -48,8 +50,8 @@ export const handle: LinkPreviewHandle = {
 		const url = new URL(request.url)
 		return {
 			url: '/fragments',
-			title: 'Fragments | Joshua D. Graber',
-			description: FRAGMENTS_DESCRIPTION,
+			title: i18n._('Fragments | Joshua D. Graber'),
+			description: fragmentsDescription(),
 			domain: url.hostname,
 		}
 	},
@@ -136,21 +138,21 @@ export const meta: Route.MetaFunction = ({ data, matches }) => {
 	const parentMeta = matches[matches.length - 2]?.meta ?? []
 
 	const metadata = mergeMeta(parentMeta, [
-		{ title: 'Fragments | Joshua D. Graber' },
+		{ title: i18n._('Fragments | Joshua D. Graber') },
 		{
 			name: 'description',
 			property: 'description',
-			content: FRAGMENTS_DESCRIPTION,
+			content: fragmentsDescription(),
 		},
 		{
 			name: 'og:description',
 			property: 'og:description',
-			content: FRAGMENTS_DESCRIPTION,
+			content: fragmentsDescription(),
 		},
 		{
 			property: 'og:title',
 			name: 'og:title',
-			content: 'Fragments | Joshua D. Graber',
+			content: i18n._('Fragments | Joshua D. Graber'),
 		},
 		{ property: 'og:url', content: data?.ogURL.toString() },
 	])
@@ -205,8 +207,13 @@ export default function Fragments() {
 					{siteCopy.fragments.intro}
 				</p>
 				{languages.length > 1 ? (
-					<nav aria-label="Fragment languages" className="mt-5 text-sm">
-						<span className="mr-2 text-muted-foreground">Language:</span>
+					<nav
+						aria-label={i18n._('Fragment languages')}
+						className="mt-5 text-sm"
+					>
+						<span className="mr-2 text-muted-foreground">
+							{i18n._('Language:')}
+						</span>
 						{languages.map((language) => {
 							const languageSearch =
 								language.locale === 'en'

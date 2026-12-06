@@ -3,6 +3,7 @@ import { Button } from '#app/components/ui/button.tsx'
 import { Checkbox } from '#app/components/ui/checkbox.tsx'
 import { Input } from '#app/components/ui/input.tsx'
 import { Label } from '#app/components/ui/label.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { requireUserWithRole } from '#app/utils/permissions.server.ts'
 import { assertPublicationV2CutoverReady } from '#app/utils/publication-cutover.server.ts'
@@ -11,7 +12,7 @@ import { type Route } from './+types/languages'
 
 async function requirePublicationMode() {
 	if (process.env.FRAGMENTS_PUBLICATION_V2 !== 'true')
-		throw new Response('Not found', { status: 404 })
+		throw new Response(i18n._('Not found'), { status: 404 })
 	await assertPublicationV2CutoverReady()
 }
 
@@ -33,17 +34,20 @@ export async function action({ request }: Route.ActionArgs) {
 	const locale = normalizeLocale(rawLocale)
 	if (rawLocale && !locale) {
 		return data(
-			{ error: 'Enter a valid language code, such as fr or pt-BR.' },
+			{ error: i18n._('Enter a valid language code, such as fr or pt-BR.') },
 			{ status: 400 },
 		)
 	}
 	if (!locale || !label)
-		return data({ error: 'Enter a language code and name.' }, { status: 400 })
+		return data(
+			{ error: i18n._('Enter a language code and name.') },
+			{ status: 400 },
+		)
 	const enabled = locale === 'en' || form.has('enabled')
 	const requiredByDefault = locale === 'en' || form.has('required')
 	if (requiredByDefault && !enabled)
 		return data(
-			{ error: 'A required language must be enabled.' },
+			{ error: i18n._('A required language must be enabled.') },
 			{ status: 400 },
 		)
 	await prisma.language.upsert({
@@ -60,14 +64,15 @@ export default function Languages() {
 	return (
 		<div className="container mx-auto max-w-3xl space-y-8 p-6">
 			<div className="flex items-center justify-between gap-4">
-				<h1>Languages</h1>
+				<h1>{i18n._('Languages')}</h1>
 				<Button asChild variant="outline">
-					<Link to="/admin/fragments">Back to posts</Link>
+					<Link to="/admin/fragments">{i18n._('Back to posts')}</Link>
 				</Button>
 			</div>
 			<p>
-				Required languages must be ready before a new release. Changes do not
-				remove published posts or alter scheduled releases.
+				{i18n._(
+					'Required languages must be ready before a new release. Changes do not remove published posts or alter scheduled releases.',
+				)}
 			</p>
 			{result && 'error' in result ? (
 				<p role="alert" className="text-destructive">
@@ -75,13 +80,13 @@ export default function Languages() {
 				</p>
 			) : null}
 			{result && 'success' in result ? (
-				<p role="status">Language saved.</p>
+				<p role="status">{i18n._('Language saved.')}</p>
 			) : null}
 			{languages.map((language) => (
 				<LanguageForm key={language.locale} language={language} />
 			))}
 			<section className="space-y-3">
-				<h2>Add language</h2>
+				<h2>{i18n._('Add language')}</h2>
 				<LanguageForm />
 			</section>
 		</div>
@@ -103,7 +108,7 @@ function LanguageForm({
 	return (
 		<Form method="post" className="space-y-3 rounded-lg border p-4">
 			<div>
-				<Label htmlFor={`${id}-locale`}>Language code</Label>
+				<Label htmlFor={`${id}-locale`}>{i18n._('Language code')}</Label>
 				<Input
 					id={`${id}-locale`}
 					name="locale"
@@ -114,7 +119,7 @@ function LanguageForm({
 				/>
 			</div>
 			<div>
-				<Label htmlFor={`${id}-label`}>Name</Label>
+				<Label htmlFor={`${id}-label`}>{i18n._('Name')}</Label>
 				<Input
 					id={`${id}-label`}
 					name="label"
@@ -124,15 +129,15 @@ function LanguageForm({
 				/>
 			</div>
 			<div>
-				<Label htmlFor={`${id}-direction`}>Text direction</Label>
+				<Label htmlFor={`${id}-direction`}>{i18n._('Text direction')}</Label>
 				<select
 					id={`${id}-direction`}
 					name="direction"
 					defaultValue={language?.direction ?? 'ltr'}
 					className="block min-h-11 w-full rounded-md border border-input bg-background px-3"
 				>
-					<option value="ltr">Left to right</option>
-					<option value="rtl">Right to left</option>
+					<option value="ltr">{i18n._('Left to right')}</option>
+					<option value="rtl">{i18n._('Right to left')}</option>
 				</select>
 			</div>
 			<div className="flex items-center gap-2">
@@ -141,7 +146,7 @@ function LanguageForm({
 					name="enabled"
 					defaultChecked={language?.enabled ?? true}
 				/>
-				<Label htmlFor={`${id}-enabled`}>Enabled</Label>
+				<Label htmlFor={`${id}-enabled`}>{i18n._('Enabled')}</Label>
 			</div>
 			<div className="flex items-center gap-2">
 				<Checkbox
@@ -149,9 +154,11 @@ function LanguageForm({
 					name="required"
 					defaultChecked={language?.requiredByDefault ?? false}
 				/>
-				<Label htmlFor={`${id}-required`}>Required for new releases</Label>
+				<Label htmlFor={`${id}-required`}>
+					{i18n._('Required for new releases')}
+				</Label>
 			</div>
-			<Button type="submit">Save language</Button>
+			<Button type="submit">{i18n._('Save language')}</Button>
 		</Form>
 	)
 }

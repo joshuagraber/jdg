@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useFetcher } from 'react-router'
 import { Button } from '#app/components/ui/button.tsx'
 import { Input } from '#app/components/ui/input.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { type loader } from './media-picker'
 
 type PickedMedia = {
@@ -33,7 +34,7 @@ export function VideoPicker(props: MediaPickerProps) {
 
 function MediaPicker({
 	onSelect,
-	triggerLabel = 'Choose from library',
+	triggerLabel = i18n._('Choose from library'),
 	disabled = false,
 	media,
 }: MediaPickerProps & { media: 'image' | 'video' }) {
@@ -132,20 +133,28 @@ function MediaPicker({
 					>
 						<div className="mb-4 flex items-center justify-between gap-4">
 							<h2 id={`${id}-title`} className="text-lg font-semibold">
-								{media === 'image' ? 'Choose an image' : 'Choose a video'}
+								{media === 'image'
+									? i18n._('Choose an image')
+									: i18n._('Choose a video')}
 							</h2>
 							<Button
 								type="button"
 								variant="ghost"
 								className="min-h-11"
 								onClick={close}
-								aria-label={`Close ${media} picker`}
+								aria-label={
+									media === 'image'
+										? i18n._('Close image picker')
+										: i18n._('Close video picker')
+								}
 							>
-								Close
+								{i18n._('Close')}
 							</Button>
 						</div>
 						<label className="sr-only" htmlFor={`${id}-search`}>
-							Search {media}s
+							{media === 'image'
+								? i18n._('Search images')
+								: i18n._('Search videos')}
 						</label>
 						<Input
 							ref={searchRef}
@@ -159,19 +168,23 @@ function MediaPicker({
 							}}
 							placeholder={
 								media === 'image'
-									? 'Search by title or alt text'
-									: 'Search by title or description'
+									? i18n._('Search by title or alt text')
+									: i18n._('Search by title or description')
 							}
 							disabled={disabled}
 						/>
 						{loading ? (
 							<p className="py-8 text-center text-sm text-muted-foreground">
-								Loading {media}s…
+								{media === 'image'
+									? i18n._('Loading images…')
+									: i18n._('Loading videos…')}
 							</p>
 						) : !data ? (
 							<div className="flex flex-col items-center gap-3 py-8 text-center">
 								<p role="alert" className="text-sm text-destructive">
-									Unable to load {media}s.
+									{media === 'image'
+										? i18n._('Unable to load images.')
+										: i18n._('Unable to load videos.')}
 								</p>
 								<Button
 									type="button"
@@ -180,7 +193,7 @@ function MediaPicker({
 									disabled={disabled}
 									onClick={load}
 								>
-									Retry
+									{i18n._('Retry')}
 								</Button>
 							</div>
 						) : data.items.length ? (
@@ -215,14 +228,20 @@ function MediaPicker({
 											/>
 										)}
 										<span className="block truncate px-2 py-2 text-sm">
-											{item.title ?? item.altText ?? `Untitled ${media}`}
+											{item.title ??
+												item.altText ??
+												(media === 'image'
+													? i18n._('Untitled image')
+													: i18n._('Untitled video'))}
 										</span>
 									</Button>
 								))}
 							</div>
 						) : (
 							<p className="py-8 text-center text-sm text-muted-foreground">
-								No {media}s found.
+								{media === 'image'
+									? i18n._('No images found.')
+									: i18n._('No videos found.')}
 							</p>
 						)}
 						{!loading && data && (page > 1 || totalPages > 1) ? (
@@ -238,10 +257,10 @@ function MediaPicker({
 										searchRef.current?.focus()
 									}}
 								>
-									Previous
+									{i18n._('Previous')}
 								</Button>
 								<span className="text-sm text-muted-foreground">
-									Page {page} of {totalPages}
+									{i18n._('Page {page} of {totalPages}', { page, totalPages })}
 								</span>
 								<Button
 									type="button"
@@ -254,7 +273,7 @@ function MediaPicker({
 										searchRef.current?.focus()
 									}}
 								>
-									Next
+									{i18n._('Next')}
 								</Button>
 							</div>
 						) : null}

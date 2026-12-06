@@ -1,12 +1,20 @@
 import { randomUUID } from 'node:crypto'
 import { createRequestHandler, type ServerBuild } from 'react-router'
 import { afterAll, beforeEach, expect, test, vi } from 'vitest'
-import { loader as loadLocalizedFragment } from '#app/routes/fragments+/$locale.$slug.tsx'
+import {
+	loader as loadLocalizedFragment,
+	meta as localizedFragmentMeta,
+} from '#app/routes/fragments+/$locale.$slug.tsx'
 import { resolveFragmentLinkPreview } from '#app/routes/fragments+/$slug.preview.server.ts'
 import {
 	headers as englishFragmentHeaders,
 	loader as loadEnglishFragment,
+	meta as englishFragmentMeta,
 } from '#app/routes/fragments+/$slug.tsx'
+import {
+	loader as loadFragmentsIndex,
+	meta as fragmentsIndexMeta,
+} from '#app/routes/fragments+/_index.tsx'
 import { loader as loadLinkPreview } from '#app/routes/resources+/link-preview.tsx'
 import { loader as loadVideoCaptions } from '#app/routes/resources+/post-video-captions.$videoId.tsx'
 import { prisma } from '#app/utils/db.server.ts'
@@ -499,6 +507,84 @@ test('serves current fragment previews across a scheduled release and unpublish'
 	} finally {
 		vi.useRealTimers()
 	}
+})
+
+test('keeps publication content, canonical links and language alternates independent of UI language', async () => {
+	const fixture = await makeFixture()
+	await saveEnglish(fixture, 'English authored content', 0)
+	await saveFrench(fixture, 'Contenu rédigé en français', 0)
+	await publishPost({
+		postId: fixture.postId,
+		createdById: fixture.actorId,
+		locales: ['en', 'fr'],
+	})
+
+	const englishUrl = `https://example.com/fragments/${fixture.enSlug}`
+	const frenchUrl = `https://example.com/fragments/fr/${fixture.frSlug}`
+	const indexUrl = 'https://example.com/fragments?lang=fr'
+	const english = await loadEnglishFragment({
+		params: { slug: fixture.enSlug },
+		request: new Request(englishUrl + '?source=test'),
+	} as Parameters<typeof loadEnglishFragment>[0])
+	const french = await loadLocalizedFragment({
+		params: { locale: 'fr', slug: fixture.frSlug },
+		request: new Request(frenchUrl),
+	} as Parameters<typeof loadLocalizedFragment>[0])
+	const index = await loadFragmentsIndex({
+		request: new Request(indexUrl),
+	} as Parameters<typeof loadFragmentsIndex>[0])
+	if (!('data' in english) || !('data' in french) || !('data' in index)) {
+		throw new Error('Expected fragment document data')
+	}
+
+	expect(english.data.post.content).toBe('English authored content')
+	expect(french.data).toMatchObject({
+		post: { content: 'Contenu rédigé en français' },
+		documentLocale: 'fr',
+		direction: 'ltr',
+	})
+	expect(new Headers(french.init?.headers).get('Content-Language')).toBe('fr')
+	expect(new Headers(index.init?.headers).get('Content-Language')).toBe('fr')
+	expect(index.data.documentLocale).toBe('fr')
+
+	for (const [meta, canonical] of [
+		[
+			englishFragmentMeta({ data: english.data, matches: [] } as never),
+			englishUrl,
+		],
+		[
+			localizedFragmentMeta({ data: french.data, matches: [] } as never),
+			frenchUrl,
+		],
+	] as const) {
+		expect(meta).toEqual(
+			expect.arrayContaining([
+				{ tagName: 'link', rel: 'canonical', href: canonical },
+				{ tagName: 'link', rel: 'alternate', hrefLang: 'en', href: englishUrl },
+				{ tagName: 'link', rel: 'alternate', hrefLang: 'fr', href: frenchUrl },
+				{
+					tagName: 'link',
+					rel: 'alternate',
+					hrefLang: 'x-default',
+					href: englishUrl,
+				},
+			]),
+		)
+	}
+	expect(
+		fragmentsIndexMeta({ data: index.data, matches: [] } as never),
+	).toEqual(
+		expect.arrayContaining([
+			{ tagName: 'link', rel: 'canonical', href: indexUrl },
+			{ tagName: 'link', rel: 'alternate', hrefLang: 'fr', href: indexUrl },
+			{
+				tagName: 'link',
+				rel: 'alternate',
+				hrefLang: 'en',
+				href: 'https://example.com/fragments',
+			},
+		]),
+	)
 })
 
 test('redirects previously published localized URLs to the current slug in one hop', async () => {

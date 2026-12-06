@@ -8,6 +8,8 @@ import {
 } from 'react-router'
 import { Icon } from '#app/components/ui/icon.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
+import { i18n } from '#app/i18n/index.ts'
+import { Trans } from '#app/i18n/trans.tsx'
 import { requireUserId } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { type SEOHandle } from '#app/utils/seo.ts'
@@ -56,28 +58,33 @@ export default function TwoFactorRoute() {
 				<>
 					<p className="text-lg">
 						<Icon name="check">
-							You have enabled two-factor authentication.
+							{i18n._('You have enabled two-factor authentication.')}
 						</Icon>
 					</p>
 					<Link to="disable">
-						<Icon name="lock-open-1">Disable 2FA</Icon>
+						<Icon name="lock-open-1">{i18n._('Disable 2FA')}</Icon>
 					</Link>
 				</>
 			) : (
 				<>
 					<p>
 						<Icon name="lock-open-1">
-							You have not enabled two-factor authentication yet.
+							{i18n._('You have not enabled two-factor authentication yet.')}
 						</Icon>
 					</p>
 					<p className="text-sm">
-						Two factor authentication adds an extra layer of security to your
-						account. You will need to enter a code from an authenticator app
-						like{' '}
-						<a className="underline" href="https://1password.com/">
-							1Password
-						</a>{' '}
-						to log in.
+						<Trans
+							id="Two factor authentication adds an extra layer of security to your account. You will need to enter a code from an authenticator app like <0/> to log in."
+							components={[
+								<a
+									key="authenticator-link"
+									className="underline"
+									href="https://1password.com/"
+								>
+									1Password
+								</a>,
+							]}
+						/>
 					</p>
 					<enable2FAFetcher.Form method="POST">
 						<StatusButton
@@ -87,7 +94,7 @@ export default function TwoFactorRoute() {
 							status={enable2FAFetcher.state === 'loading' ? 'pending' : 'idle'}
 							className="mx-auto"
 						>
-							Enable 2FA
+							{i18n._('Enable 2FA')}
 						</StatusButton>
 					</enable2FAFetcher.Form>
 				</>

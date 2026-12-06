@@ -1,11 +1,14 @@
 import { format } from 'date-fns'
+import { enUS } from 'date-fns/locale'
 import {
 	type LoaderFunctionArgs,
 	Link,
 	Outlet,
 	useLoaderData,
 } from 'react-router'
+import { ClientOnly } from 'remix-utils/client-only'
 import { Button } from '#app/components/ui/button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server'
 import { requireUserWithRole } from '#app/utils/permissions.server.ts'
 import { getPublicFragmentPath } from '#app/utils/public-fragment-seo.ts'
@@ -38,10 +41,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
 				createdAt: true,
 				updatedAt: true,
 			},
-			orderBy: publicationMode ? [{ updatedAt: 'desc' }] : [
-				{ publishAt: { sort: 'desc', nulls: 'first' } },
-				{ createdAt: 'desc' },
-			],
+			orderBy: publicationMode
+				? [{ updatedAt: 'desc' }]
+				: [
+						{ publishAt: { sort: 'desc', nulls: 'first' } },
+						{ createdAt: 'desc' },
+					],
 			take: POSTS_PAGE_SIZE,
 			skip: (postsPage - 1) * POSTS_PAGE_SIZE,
 		}),
@@ -50,25 +55,75 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 	const now = new Date()
 	const postIds = posts.map((post) => post.id)
-	const [translations, events] = publicationMode && postIds.length
-		? await Promise.all([
-				prisma.postTranslation.findMany({ where: { postId: { in: postIds }, locale: 'en' } }),
-				prisma.postPublicationEvent.findMany({
-					where: { postId: { in: postIds }, canceledAt: null },
-					orderBy: [{ effectiveAt: 'desc' }, { releaseId: 'asc' }, { createdAt: 'desc' }, { id: 'desc' }],
-					include: { release: { include: { entries: { where: { locale: 'en' }, include: { revision: true } } } } },
-				}),
-			])
-		: [[], []]
+	const [translations, events] =
+		publicationMode && postIds.length
+			? await Promise.all([
+					prisma.postTranslation.findMany({
+						where: { postId: { in: postIds }, locale: 'en' },
+					}),
+					prisma.postPublicationEvent.findMany({
+						where: { postId: { in: postIds }, canceledAt: null },
+						orderBy: [
+							{ effectiveAt: 'desc' },
+							{ releaseId: 'asc' },
+							{ createdAt: 'desc' },
+							{ id: 'desc' },
+						],
+						include: {
+							release: {
+								include: {
+									entries: {
+										where: { locale: 'en' },
+										include: { revision: true },
+									},
+								},
+							},
+						},
+					}),
+				])
+			: [[], []]
 	const displayPosts = posts.map((post) => {
-		if (!publicationMode) return { ...post, status: post.publishAt ? `Published ${format(post.publishAt, 'dd MMM yyyy, hh:mm aaaa')}` : 'Draft', publicSlug: post.publishAt && post.publishAt <= now ? post.slug : null }
+		const created = format(post.createdAt, 'dd MMM yyyy', { locale: enUS })
+		if (!publicationMode)
+			return {
+				...post,
+				created,
+				status: post.publishAt
+					? i18n._('Published {date}', {
+							date: format(post.publishAt, 'dd MMM yyyy, hh:mm aaaa', {
+								locale: enUS,
+							}),
+						})
+					: i18n._('Draft'),
+				publicSlug: post.publishAt && post.publishAt <= now ? post.slug : null,
+			}
 		const draft = translations.find((item) => item.postId === post.id)
 		const postEvents = events.filter((event) => event.postId === post.id)
 		const active = postEvents.find((event) => event.effectiveAt <= now)
-		const scheduled = postEvents.filter((event) => event.effectiveAt > now).at(-1)
+		const scheduled = postEvents
+			.filter((event) => event.effectiveAt > now)
+			.at(-1)
 		const published = active?.release?.entries[0]?.revision
-		const status = scheduled ? `Scheduled ${format(scheduled.effectiveAt, 'dd MMM yyyy, hh:mm aaaa')}` : published ? `Published ${format(active!.effectiveAt, 'dd MMM yyyy, hh:mm aaaa')}` : 'Draft'
-		return { ...post, title: draft?.title || post.title, status, publicSlug: published?.slug ?? null }
+		const status = scheduled
+			? i18n._('Scheduled {date}', {
+					date: format(scheduled.effectiveAt, 'dd MMM yyyy, hh:mm aaaa', {
+						locale: enUS,
+					}),
+				})
+			: published
+				? i18n._('Published {date}', {
+						date: format(active!.effectiveAt, 'dd MMM yyyy, hh:mm aaaa', {
+							locale: enUS,
+						}),
+					})
+				: i18n._('Draft')
+		return {
+			...post,
+			created,
+			title: draft?.title || post.title,
+			status,
+			publicSlug: published?.slug ?? null,
+		}
 	})
 	return {
 		posts: displayPosts,
@@ -83,26 +138,31 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export default function AdminPosts() {
-	const { posts, postsPagination, publicationMode } = useLoaderData<typeof loader>()
+	const { posts, postsPagination, publicationMode } =
+		useLoaderData<typeof loader>()
 
 	return (
 		<div className="p-8">
-			<h1 className="font-bold">Manage Posts</h1>
+			<h1 className="font-bold">{i18n._('Manage Posts')}</h1>
 			<Link to="/fragments" prefetch="none">
-				View fragments
+				{i18n._('View fragments')}
 			</Link>
 			<div
 				id="admin-posts"
 				className="mb-6 flex scroll-mt-8 flex-wrap items-center justify-between"
 			>
-				<h2>Manage posts</h2>
+				<h2>{i18n._('Manage posts')}</h2>
 				<div className="flex gap-2">
-					{publicationMode ? <Button asChild variant="outline"><Link to="languages">Languages</Link></Button> : null}
+					{publicationMode ? (
+						<Button asChild variant="outline">
+							<Link to="languages">{i18n._('Languages')}</Link>
+						</Button>
+					) : null}
 					<Button asChild variant="outline">
-						<Link to="media">Media library</Link>
+						<Link to="media">{i18n._('Media library')}</Link>
 					</Button>
 					<Button asChild>
-						<Link to="create">New Post</Link>
+						<Link to="create">{i18n._('New Post')}</Link>
 					</Button>
 				</div>
 			</div>
@@ -117,18 +177,34 @@ export default function AdminPosts() {
 							<div>
 								<h2 className="text-xl font-semibold">{post.title}</h2>
 								<div className="flex gap-2 text-sm text-muted-foreground">
-									<span>Created {format(post.createdAt, 'dd MMM yyyy')}</span>
-									<span>•</span>
 									<span>
-											{post.status}
+										<ClientOnly
+											fallback={i18n._('Created {date}', {
+												date: post.created,
+											})}
+										>
+											{() =>
+												i18n._('Created {date}', {
+													date: format(post.createdAt, 'dd MMM yyyy', {
+														locale: enUS,
+													}),
+												})
+											}
+										</ClientOnly>
 									</span>
-									{post.publicSlug ? <><span>•</span>
-									<Link
-										to={getPublicFragmentPath('en', post.publicSlug)}
-										prefetch="none"
-									>
-										View post
-									</Link></> : null}
+									<span>•</span>
+									<span>{post.status}</span>
+									{post.publicSlug ? (
+										<>
+											<span>•</span>
+											<Link
+												to={getPublicFragmentPath('en', post.publicSlug)}
+												prefetch="none"
+											>
+												{i18n._('View post')}
+											</Link>
+										</>
+									) : null}
 								</div>
 							</div>
 
@@ -139,7 +215,7 @@ export default function AdminPosts() {
 										to={`edit/${post.id}`}
 										prefetch="none"
 									>
-										Edit
+										{i18n._('Edit')}
 									</Link>
 								</Button>
 								<DeletePost postId={post.id} />
@@ -148,7 +224,7 @@ export default function AdminPosts() {
 					))}
 				</>
 				<PaginationControls
-					label="Posts"
+					label={i18n._('Posts pagination')}
 					pagination={postsPagination}
 					targetId="admin-posts"
 				/>

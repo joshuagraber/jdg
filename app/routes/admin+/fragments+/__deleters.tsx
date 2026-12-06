@@ -4,11 +4,9 @@ import { toast } from 'sonner'
 import { Button } from '#app/components/ui/button.tsx'
 import { Icon } from '#app/components/ui/icon.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { type action as deletePostAction } from '#app/routes/admin+/fragments+/delete.tsx'
 import { type action as deletePostImageAction } from '#app/routes/admin+/fragments+/images.delete.tsx'
-
-const hideMediaWarning =
-	'Existing publications keep this asset. Replace it before publishing a new revision that uses it.'
 
 export function DeletePost({ postId }: { postId: string }) {
 	const [showConfirmation, setShowConfirmation] = useState(false)
@@ -16,7 +14,11 @@ export function DeletePost({ postId }: { postId: string }) {
 
 	React.useEffect(() => {
 		if (deleteFetcher.data) {
-			toast.success(`Post "${deleteFetcher.data.title}" deleted successfully`)
+			toast.success(
+				i18n._('Post "{title}" deleted successfully', {
+					title: deleteFetcher.data.title,
+				}),
+			)
 		}
 	}, [deleteFetcher])
 
@@ -28,7 +30,7 @@ export function DeletePost({ postId }: { postId: string }) {
 					variant="destructive"
 					type="button"
 				>
-					<Icon name="trash" /> Delete
+					<Icon name="trash" /> {i18n._('Delete')}
 				</Button>
 			)}
 			{showConfirmation && (
@@ -42,14 +44,14 @@ export function DeletePost({ postId }: { postId: string }) {
 							status={deleteFetcher.state === 'submitting' ? 'pending' : 'idle'}
 						>
 							<Icon name="trash" />
-							Confirm
+							{i18n._('Confirm')}
 						</StatusButton>
 						<Button
 							variant="default"
 							type="button"
 							onClick={() => setShowConfirmation(false)}
 						>
-							No, cancel
+							{i18n._('No, cancel')}
 						</Button>
 					</div>
 				</div>
@@ -64,7 +66,7 @@ export function DeleteImage({ imageId }: { imageId: string }) {
 
 	React.useEffect(() => {
 		if (deleteFetcher.data) {
-			toast.success('Image hidden from the media library.')
+			toast.success(i18n._('Image hidden from the media library.'))
 		}
 	}, [deleteFetcher])
 
@@ -78,13 +80,15 @@ export function DeleteImage({ imageId }: { imageId: string }) {
 					className="w-full"
 				>
 					<Icon name="trash" />
-					Hide from library
+					{i18n._('Hide from library')}
 				</Button>
 			)}
 			{showConfirmation && (
 				<div className="flex flex-wrap items-center gap-4 [&>button]:flex-1">
 					<p className="basis-full text-sm text-muted-foreground">
-						{hideMediaWarning}
+						{i18n._(
+							'Existing publications keep this asset. Replace it before publishing a new revision that uses it.',
+						)}
 					</p>
 					<StatusButton
 						type="submit"
@@ -94,14 +98,14 @@ export function DeleteImage({ imageId }: { imageId: string }) {
 						value={imageId}
 						status={deleteFetcher.state !== 'idle' ? 'pending' : 'idle'}
 					>
-						<Icon name="trash" /> Confirm
+						<Icon name="trash" /> {i18n._('Confirm')}
 					</StatusButton>
 					<Button
 						variant="default"
 						type="button"
 						onClick={() => setShowConfirmation(false)}
 					>
-						No, cancel
+						{i18n._('No, cancel')}
 					</Button>
 				</div>
 			)}
@@ -122,13 +126,15 @@ export function DeleteVideo({ id }: { id: string }) {
 					type="button"
 					className="w-full"
 				>
-					<Icon name="trash" /> Hide from library
+					<Icon name="trash" /> {i18n._('Hide from library')}
 				</Button>
 			)}
 			{showConfirmation && (
 				<div className="flex flex-wrap items-center gap-4 [&>button]:flex-1">
 					<p className="basis-full text-sm text-muted-foreground">
-						{hideMediaWarning}
+						{i18n._(
+							'Existing publications keep this asset. Replace it before publishing a new revision that uses it.',
+						)}
 					</p>
 					<StatusButton
 						variant="destructive"
@@ -138,14 +144,14 @@ export function DeleteVideo({ id }: { id: string }) {
 						status={fetcher.state === 'submitting' ? 'pending' : 'idle'}
 					>
 						<Icon name="trash" />
-						Confirm
+						{i18n._('Confirm')}
 					</StatusButton>
 					<Button
 						variant="default"
 						type="button"
 						onClick={() => setShowConfirmation(false)}
 					>
-						No, cancel
+						{i18n._('No, cancel')}
 					</Button>
 				</div>
 			)}

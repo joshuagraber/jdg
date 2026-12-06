@@ -19,6 +19,7 @@ import { ErrorList } from '#app/components/forms.tsx'
 import { Button } from '#app/components/ui/button.tsx'
 import { Icon } from '#app/components/ui/icon.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { requireUserId } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import {
@@ -32,7 +33,7 @@ import { type BreadcrumbHandle } from './profile.tsx'
 const fileStorage = new LocalFileStorage('.uploads/user-images')
 
 export const handle: BreadcrumbHandle & SEOHandle = {
-	breadcrumb: <Icon name="avatar">Photo</Icon>,
+	breadcrumb: () => <Icon name="avatar">{i18n._('Photo')}</Icon>,
 	getSitemapEntries: () => null,
 }
 
@@ -45,12 +46,18 @@ const DeleteImageSchema = z.object({
 const NewImageSchema = z.object({
 	intent: z.literal('submit'),
 	photoFile: z
-		.instanceof(File)
-		.refine((file) => file.size > 0, 'Image is required')
-		.refine(
-			(file) => file.size <= MAX_SIZE,
-			'Image size must be less than 3MB',
-		),
+		.instanceof(File, {
+			error: (issue) =>
+				typeof issue.input === 'string'
+					? i18n._('Invalid input: expected File, received string')
+					: undefined,
+		})
+		.refine((file) => file.size > 0, {
+			error: () => i18n._('Image is required'),
+		})
+		.refine((file) => file.size <= MAX_SIZE, {
+			error: () => i18n._('Image size must be less than 3MB'),
+		}),
 })
 
 const PhotoFormSchema = z.discriminatedUnion('intent', [
@@ -69,7 +76,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 			image: { select: { id: true } },
 		},
 	})
-	invariantResponse(user, 'User not found', { status: 404 })
+	invariantResponse(user, i18n._('User not found'), { status: 404 })
 	return { user }
 }
 
@@ -201,7 +208,7 @@ export default function PhotoRoute() {
 						className="cursor-pointer peer-valid:hidden peer-focus-within:ring-2 peer-focus-visible:ring-2"
 					>
 						<label htmlFor={fields.photoFile.id}>
-							<Icon name="pencil-1">Change</Icon>
+							<Icon name="pencil-1">{i18n._('Change')}</Icon>
 						</label>
 					</Button>
 					<StatusButton
@@ -217,14 +224,14 @@ export default function PhotoRoute() {
 									: 'idle'
 						}
 					>
-						Save Photo
+						{i18n._('Save Photo')}
 					</StatusButton>
 					<Button
 						variant="destructive"
 						className="peer-invalid:hidden"
 						{...form.reset.getButtonProps()}
 					>
-						<Icon name="trash">Reset</Icon>
+						<Icon name="trash">{i18n._('Reset')}</Icon>
 					</Button>
 					{data.user.image?.id ? (
 						<StatusButton
@@ -245,8 +252,8 @@ export default function PhotoRoute() {
 						>
 							<Icon name="trash">
 								{doubleCheckDeleteImage.doubleCheck
-									? 'Are you sure?'
-									: 'Delete'}
+									? i18n._('Are you sure?')
+									: i18n._('Delete')}
 							</Icon>
 						</StatusButton>
 					) : null}

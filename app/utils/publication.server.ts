@@ -5,6 +5,7 @@ import matter from 'gray-matter'
 import remarkDirective from 'remark-directive'
 import remarkGfm from 'remark-gfm'
 import { mdxComponents } from '#app/components/mdx/index.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { assertPublicationV2CutoverReady } from '#app/utils/publication-cutover.server.ts'
 import {
@@ -57,7 +58,9 @@ export class PublicationValidationError extends Error {
 export class PublicationConflictError extends Error {
 	readonly code = 'publication_conflict'
 
-	constructor(message = 'The translation changed while you were editing it.') {
+	constructor(
+		message = i18n._('The translation changed while you were editing it.'),
+	) {
 		super(message)
 		this.name = 'PublicationConflictError'
 	}
@@ -92,17 +95,19 @@ export function parseScheduleTime(
 	const [instant, duplicate] = getScheduleInstants(value, timeZone)
 	if (!instant) {
 		throw new PublicationValidationError(
-			'Enter a valid scheduled publication time in your time zone.',
+			i18n._('Enter a valid scheduled publication time in your time zone.'),
 		)
 	}
 	if (duplicate) {
 		throw new PublicationValidationError(
-			'That time occurs twice in your time zone. Choose a different time.',
+			i18n._(
+				'That time occurs twice in your time zone. Choose a different time.',
+			),
 		)
 	}
 	if (instant <= now) {
 		throw new PublicationValidationError(
-			'Scheduled publication must be in the future.',
+			i18n._('Scheduled publication must be in the future.'),
 		)
 	}
 	return instant
@@ -156,7 +161,9 @@ function validateMdxReferences() {
 					({ id }) => id.type === 'Identifier' && id.name === '_importMetaUrl',
 				)
 			) {
-				throw new Error('The fragment renderer does not support MDX imports.')
+				throw new Error(
+					i18n._('The fragment renderer does not support MDX imports.'),
+				)
 			}
 			// MDX emits guards for external JSX references in its content function.
 			if (
@@ -183,7 +190,11 @@ function validateMdxReferences() {
 					typeof reference.value === 'string' &&
 					!Object.hasOwn(mdxComponents, reference.value)
 				) {
-					throw new Error(`Unknown component <${reference.value}>.`)
+					throw new Error(
+						i18n._('Unknown component {component}.', {
+							component: `<${reference.value}>`,
+						}),
+					)
 				}
 			}
 		}
@@ -195,21 +206,30 @@ async function assertCompleteTranslation(
 	locale: string,
 ) {
 	if (!data.title.trim())
-		throw new PublicationValidationError(`A title is required for ${locale}.`)
+		throw new PublicationValidationError(
+			i18n._('A title is required for {locale}.', { locale }),
+		)
 	if (!data.slug)
-		throw new PublicationValidationError(`A slug is required for ${locale}.`)
+		throw new PublicationValidationError(
+			i18n._('A slug is required for {locale}.', { locale }),
+		)
 	if (
 		!/^[\p{L}\p{M}\p{N}._~-]+$/u.test(data.slug) ||
 		/^\.{1,2}$/.test(data.slug)
 	) {
 		throw new PublicationValidationError(
-			`Use letters, numbers, periods, hyphens, underscores, or tildes in the ${locale} slug.`,
+			i18n._(
+				'Use letters, numbers, periods, hyphens, underscores, or tildes in the {locale} slug.',
+				{ locale },
+			),
 		)
 	}
 	try {
 		const { content } = matter(data.content)
 		if (!content.trim()) {
-			throw new PublicationValidationError(`Content is required for ${locale}.`)
+			throw new PublicationValidationError(
+				i18n._('Content is required for {locale}.', { locale }),
+			)
 		}
 		let media: ReturnType<typeof collectManagedMedia> = []
 		// Use the renderer's syntax without running link previews or media lookups.
@@ -228,9 +248,12 @@ async function assertCompleteTranslation(
 	} catch (error) {
 		if (error instanceof PublicationValidationError) throw error
 		const reason =
-			error instanceof Error ? error.message : 'Check the MDX syntax.'
+			error instanceof Error ? error.message : i18n._('Check the MDX syntax.')
 		throw new PublicationValidationError(
-			`Fix the ${locale} content before publishing. ${reason}`,
+			i18n._('Fix the {locale} content before publishing. {reason}', {
+				locale,
+				reason,
+			}),
 		)
 	}
 }
@@ -254,7 +277,10 @@ export async function assertPublicationSlugAvailable(
 	})
 	if (reserved) {
 		throw new PublicationValidationError(
-			`The ${locale} URL is already reserved by another post. Choose a different slug.`,
+			i18n._(
+				'The {locale} URL is already reserved by another post. Choose a different slug.',
+				{ locale },
+			),
 		)
 	}
 }
@@ -268,10 +294,13 @@ export async function saveWorkingTranslation({
 }: SaveWorkingTranslationArgs) {
 	await assertPublicationV2CutoverReady()
 	const locale = normalizeLocale(rawLocale)
-	if (!locale) throw new PublicationValidationError('A locale is required.')
+	if (!locale)
+		throw new PublicationValidationError(i18n._('A locale is required.'))
 	if (!Number.isInteger(expectedVersion) || expectedVersion < 0) {
 		throw new PublicationValidationError(
-			'expectedVersion must be a non-negative integer.',
+			i18n._('{field} must be a non-negative integer.', {
+				field: 'expectedVersion',
+			}),
 		)
 	}
 	const translation = normalizeTranslation(data)
@@ -279,7 +308,9 @@ export async function saveWorkingTranslation({
 	return db.$transaction(async (tx: any) => {
 		const language = await tx.language.findUnique({ where: { locale } })
 		if (!language || !language.enabled) {
-			throw new PublicationValidationError(`Locale ${locale} is not enabled.`)
+			throw new PublicationValidationError(
+				i18n._('Locale {locale} is not enabled.', { locale }),
+			)
 		}
 
 		const existing = await tx.postTranslation.findUnique({
@@ -348,11 +379,15 @@ export async function publishPost({
 		requestedEffectiveAt &&
 		!Number.isFinite(requestedEffectiveAt.getTime())
 	) {
-		throw new PublicationValidationError('Enter a valid publication time.')
+		throw new PublicationValidationError(
+			i18n._('Enter a valid publication time.'),
+		)
 	}
 	const requested = locales?.map(normalizeLocale)
 	if (requested?.includes('')) {
-		throw new PublicationValidationError('Enter a valid publication locale.')
+		throw new PublicationValidationError(
+			i18n._('Enter a valid publication locale.'),
+		)
 	}
 	const versions = new Map(
 		Object.entries(expectedVersions ?? {}).map(([locale, version]) => [
@@ -374,7 +409,7 @@ export async function publishPost({
 					!release
 				) {
 					throw new PublicationValidationError(
-						'This publication receipt is unavailable.',
+						i18n._('This publication receipt is unavailable.'),
 					)
 				}
 				const wasScheduled = event.effectiveAt > event.createdAt
@@ -385,7 +420,9 @@ export async function publishPost({
 						event.effectiveAt.getTime() !== requestedEffectiveAt?.getTime())
 				) {
 					throw new PublicationConflictError(
-						'This creation request already saved a different publication.',
+						i18n._(
+							'This creation request already saved a different publication.',
+						),
 					)
 				}
 				const requiredLocales = release.entries
@@ -398,10 +435,11 @@ export async function publishPost({
 			where: { id: postId },
 			select: { archivedAt: true },
 		})
-		if (!post) throw new PublicationValidationError('Post was not found.')
+		if (!post)
+			throw new PublicationValidationError(i18n._('Post was not found.'))
 		if (post.archivedAt) {
 			throw new PublicationValidationError(
-				'Archived posts cannot be published.',
+				i18n._('Archived posts cannot be published.'),
 			)
 		}
 
@@ -447,7 +485,9 @@ export async function publishPost({
 				!enabled.has(locale) &&
 				(!inheritedLive.has(locale) || snapshotLocales.has(locale))
 			) {
-				throw new PublicationValidationError(`Locale ${locale} is not enabled.`)
+				throw new PublicationValidationError(
+					i18n._('Locale {locale} is not enabled.', { locale }),
+				)
 			}
 		}
 
@@ -469,12 +509,17 @@ export async function publishPost({
 			const translation = byLocale.get(locale)
 			if (!translation) {
 				throw new PublicationValidationError(
-					`Translation ${locale} is required before publishing.`,
+					i18n._('Translation {locale} is required before publishing.', {
+						locale,
+					}),
 				)
 			}
 			if (expectedVersions && translation.version !== versions.get(locale)) {
 				throw new PublicationConflictError(
-					`The ${locale} translation changed before it could be published.`,
+					i18n._(
+						'The {locale} translation changed before it could be published.',
+						{ locale },
+					),
 				)
 			}
 			const references = await assertCompleteTranslation(translation, locale)
@@ -508,7 +553,10 @@ export async function publishPost({
 			)
 			if (manifest.issues.length) {
 				throw new PublicationValidationError(
-					`Fix the ${locale} media before publishing. ${manifest.issues.join(' ')}`,
+					i18n._('Fix the {locale} media before publishing. {issues}', {
+						locale,
+						issues: manifest.issues.join(' '),
+					}),
 				)
 			}
 			mediaByLocale.set(locale, manifest)
@@ -520,7 +568,7 @@ export async function publishPost({
 		}
 		if (!selected.size) {
 			throw new PublicationValidationError(
-				'At least one translation is required before publishing.',
+				i18n._('At least one translation is required before publishing.'),
 			)
 		}
 
@@ -544,7 +592,7 @@ export async function publishPost({
 			}
 			if (!translation)
 				throw new PublicationValidationError(
-					`Translation ${locale} is missing.`,
+					i18n._('Translation {locale} is missing.', { locale }),
 				)
 			const media = mediaByLocale.get(locale)
 			const revision = await tx.postRevision.upsert({
@@ -644,10 +692,12 @@ export async function cancelScheduledPublication(
 		where: { id: eventId },
 	})
 	if (!event)
-		throw new PublicationValidationError('Publication event was not found.')
+		throw new PublicationValidationError(
+			i18n._('Publication event was not found.'),
+		)
 	if (event.effectiveAt <= now) {
 		throw new PublicationValidationError(
-			'Only future publication events can be canceled.',
+			i18n._('Only future publication events can be canceled.'),
 		)
 	}
 	const result = await db.postPublicationEvent.updateMany({
@@ -656,7 +706,7 @@ export async function cancelScheduledPublication(
 	})
 	if (result.count !== 1)
 		throw new PublicationConflictError(
-			'Publication event was already canceled.',
+			i18n._('Publication event was already canceled.'),
 		)
 	return db.postPublicationEvent.findUnique({ where: { id: eventId } })
 }

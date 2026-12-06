@@ -1,6 +1,7 @@
 import { invariant } from '@epic-web/invariant'
 import { redirect } from 'react-router'
 import { safeRedirect } from 'remix-utils/safe-redirect'
+import { i18n } from '#app/i18n/index.ts'
 import { twoFAVerificationType } from '#app/routes/settings+/profile.two-factor.tsx'
 import { getUserId, sessionKey } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
@@ -109,8 +110,10 @@ export async function handleVerification({
 		if (!session) {
 			throw await redirectWithToast('/login', {
 				type: 'error',
-				title: 'Invalid session',
-				description: 'Could not find session to verify. Please try again.',
+				title: i18n._('Invalid session'),
+				description: i18n._(
+					'Could not find session to verify. Please try again.',
+				),
 			})
 		}
 		authSession.set(sessionKey, unverifiedSessionId)

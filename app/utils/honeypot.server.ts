@@ -1,4 +1,5 @@
 import { Honeypot, SpamError } from 'remix-utils/honeypot/server'
+import { i18n } from '#app/i18n/index.ts'
 
 export const honeypot = new Honeypot({
 	validFromFieldName: process.env.NODE_ENV === 'test' ? null : undefined,
@@ -14,7 +15,7 @@ export async function checkHoneypot(formData: FormData) {
 			(error instanceof DOMException &&
 				['InvalidCharacterError', 'OperationError'].includes(error.name))
 		) {
-			throw new Response('Form not submitted properly', { status: 400 })
+			throw new Response(i18n._('Form not submitted properly'), { status: 400 })
 		}
 		throw error
 	}

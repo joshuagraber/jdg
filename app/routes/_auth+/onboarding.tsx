@@ -17,6 +17,7 @@ import { z } from 'zod'
 import { CheckboxField, ErrorList, Field } from '#app/components/forms.tsx'
 import { Spacer } from '#app/components/spacer.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { requireAnonymous, sessionKey, signup } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { checkHoneypot } from '#app/utils/honeypot.server.ts'
@@ -40,7 +41,7 @@ const SignupFormSchema = z
 		agreeToTermsOfServiceAndPrivacyPolicy: z.boolean({
 			error: (issue) =>
 				issue.input === undefined
-					? 'You must agree to the terms of service and privacy policy'
+					? i18n._('You must agree to the terms of service and privacy policy')
 					: undefined,
 		}),
 		remember: z.boolean().optional(),
@@ -85,7 +86,7 @@ export async function action({ request }: ActionFunctionArgs) {
 					ctx.addIssue({
 						path: ['username'],
 						code: z.ZodIssueCode.custom,
-						message: 'A user already exists with this username',
+						message: i18n._('A user already exists with this username'),
 					})
 					return
 				}
@@ -126,13 +127,13 @@ export async function action({ request }: ActionFunctionArgs) {
 
 	return redirectWithToast(
 		safeRedirect(redirectTo),
-		{ title: 'Welcome', description: 'Thanks for signing up!' },
+		{ title: i18n._('Welcome'), description: i18n._('Thanks for signing up!') },
 		{ headers },
 	)
 }
 
 export const meta: MetaFunction = () => {
-	return [{ title: 'Setup JDG Account' }]
+	return [{ title: i18n._('Setup JDG Account') }]
 }
 
 export default function OnboardingRoute() {
@@ -157,9 +158,11 @@ export default function OnboardingRoute() {
 		<div className="container flex min-h-full flex-col justify-center pb-32 pt-20">
 			<div className="mx-auto w-full max-w-lg">
 				<div className="flex flex-col gap-3 text-center">
-					<h1 className="text-h1">Welcome aboard {data.email}!</h1>
+					<h1 className="text-h1">
+						{i18n._('Welcome aboard {email}!', { email: data.email })}
+					</h1>
 					<p className="text-body-md text-muted-foreground">
-						Please enter your details.
+						{i18n._('Please enter your details.')}
 					</p>
 				</div>
 				<Spacer size="xs" />
@@ -170,7 +173,10 @@ export default function OnboardingRoute() {
 				>
 					<HoneypotInputs />
 					<Field
-						labelProps={{ htmlFor: fields.username.id, children: 'Username' }}
+						labelProps={{
+							htmlFor: fields.username.id,
+							children: i18n._('Username'),
+						}}
 						inputProps={{
 							...getInputProps(fields.username, { type: 'text' }),
 							autoComplete: 'username',
@@ -179,7 +185,7 @@ export default function OnboardingRoute() {
 						errors={fields.username.errors}
 					/>
 					<Field
-						labelProps={{ htmlFor: fields.name.id, children: 'Name' }}
+						labelProps={{ htmlFor: fields.name.id, children: i18n._('Name') }}
 						inputProps={{
 							...getInputProps(fields.name, { type: 'text' }),
 							autoComplete: 'name',
@@ -187,7 +193,10 @@ export default function OnboardingRoute() {
 						errors={fields.name.errors}
 					/>
 					<Field
-						labelProps={{ htmlFor: fields.password.id, children: 'Password' }}
+						labelProps={{
+							htmlFor: fields.password.id,
+							children: i18n._('Password'),
+						}}
 						inputProps={{
 							...getInputProps(fields.password, { type: 'password' }),
 							autoComplete: 'new-password',
@@ -198,7 +207,7 @@ export default function OnboardingRoute() {
 					<Field
 						labelProps={{
 							htmlFor: fields.confirmPassword.id,
-							children: 'Confirm Password',
+							children: i18n._('Confirm Password'),
 						}}
 						inputProps={{
 							...getInputProps(fields.confirmPassword, { type: 'password' }),
@@ -210,8 +219,9 @@ export default function OnboardingRoute() {
 					<CheckboxField
 						labelProps={{
 							htmlFor: fields.agreeToTermsOfServiceAndPrivacyPolicy.id,
-							children:
+							children: i18n._(
 								'Do you agree to our Terms of Service and Privacy Policy?',
+							),
 						}}
 						buttonProps={getInputProps(
 							fields.agreeToTermsOfServiceAndPrivacyPolicy,
@@ -222,7 +232,7 @@ export default function OnboardingRoute() {
 					<CheckboxField
 						labelProps={{
 							htmlFor: fields.remember.id,
-							children: 'Remember me',
+							children: i18n._('Remember me'),
 						}}
 						buttonProps={getInputProps(fields.remember, { type: 'checkbox' })}
 						errors={fields.remember.errors}
@@ -238,7 +248,7 @@ export default function OnboardingRoute() {
 							type="submit"
 							disabled={isPending}
 						>
-							Create an account
+							{i18n._('Create an account')}
 						</StatusButton>
 					</div>
 				</Form>

@@ -1,22 +1,21 @@
-import {
-	WheelPoem,
-	WheelPoemControls,
-	WheelPoemStats,
-	WheelPoemTextInput,
-	WheelPoemTextPreview,
-	useWheelState,
-} from '@joshuagraber/digital-poetics'
+import { useWheelState } from '@joshuagraber/digital-poetics'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useFetcher } from 'react-router'
 import '@joshuagraber/digital-poetics/styles'
 import '#app/styles/digital-poetics.css'
 import { ClientOnly } from 'remix-utils/client-only'
 import { WHEEL_POEM_LINK_PREVIEW } from '#app/content/experiments'
+import {
+	WheelPoem,
+	WheelPoemControls,
+	WheelPoemStats,
+	WheelPoemTextInput,
+	WheelPoemTextPreview,
+} from '#app/digital-poetics/index.ts'
+import { i18n, uiLocale } from '#app/i18n/index.ts'
 import { getHints } from '#app/utils/client-hints.tsx'
 import { type LinkPreviewHandle } from '#app/utils/link-preview'
 import { type Route } from './+types'
-
-const WHEEL_POEM_IMAGE_ALT = WHEEL_POEM_LINK_PREVIEW.imageAlt
 
 function resolveWheelPoemImage(theme?: string | null) {
 	return theme === 'dark'
@@ -24,15 +23,16 @@ function resolveWheelPoemImage(theme?: string | null) {
 		: WHEEL_POEM_LINK_PREVIEW.images.light
 }
 
-const WHEEL_POEM_LINK_PREVIEW_CONTENT = JSON.stringify({
-	url: WHEEL_POEM_LINK_PREVIEW.url,
-	title: WHEEL_POEM_LINK_PREVIEW.title,
-	description: WHEEL_POEM_LINK_PREVIEW.description,
-	image: WHEEL_POEM_LINK_PREVIEW.images.light,
-	imageLight: WHEEL_POEM_LINK_PREVIEW.images.light,
-	imageDark: WHEEL_POEM_LINK_PREVIEW.images.dark,
-	imageAlt: WHEEL_POEM_IMAGE_ALT,
-})
+const getWheelPoemLinkPreviewContent = () =>
+	JSON.stringify({
+		url: WHEEL_POEM_LINK_PREVIEW.url,
+		title: WHEEL_POEM_LINK_PREVIEW.title,
+		description: WHEEL_POEM_LINK_PREVIEW.description,
+		image: WHEEL_POEM_LINK_PREVIEW.images.light,
+		imageLight: WHEEL_POEM_LINK_PREVIEW.images.light,
+		imageDark: WHEEL_POEM_LINK_PREVIEW.images.dark,
+		imageAlt: WHEEL_POEM_LINK_PREVIEW.imageAlt,
+	})
 
 const SESSION_STORAGE_KEY = 'wheel-poem-sessions'
 const PENDING_SESSION_STORAGE_KEY = 'wheel-poem-pending-session-id'
@@ -46,7 +46,7 @@ interface StoredSession {
 	updatedAt: string
 }
 
-const sessionDateFormatter = new Intl.DateTimeFormat(undefined, {
+const sessionDateFormatter = new Intl.DateTimeFormat(uiLocale, {
 	dateStyle: 'medium',
 	timeStyle: 'short',
 })
@@ -62,7 +62,7 @@ function hashText(text: string) {
 
 function truncateSessionText(text: string, maxLength = 28) {
 	const normalized = text.trim().replace(/\s+/g, ' ')
-	if (!normalized) return '(empty)'
+	if (!normalized) return i18n._('(empty)')
 	return normalized.length > maxLength
 		? `${normalized.slice(0, maxLength - 1)}…`
 		: normalized
@@ -139,7 +139,7 @@ function SavedSessionsList({
 	return (
 		<aside className="flex h-max flex-col gap-3 rounded-[.5rem] border border-border bg-card/50 p-4 shadow-sm">
 			<h2 className="text-base font-semibold text-foreground">
-				Continue where you left off?
+				{i18n._('Continue where you left off?')}
 			</h2>
 			<div className="flex flex-col gap-2">
 				{sessions.slice(0, 5).map((session) => (
@@ -175,7 +175,7 @@ export const handle: LinkPreviewHandle = {
 			image,
 			imageLight: WHEEL_POEM_LINK_PREVIEW.images.light,
 			imageDark: WHEEL_POEM_LINK_PREVIEW.images.dark,
-			imageAlt: WHEEL_POEM_IMAGE_ALT,
+			imageAlt: WHEEL_POEM_LINK_PREVIEW.imageAlt,
 			domain: hostname,
 		}
 	},
@@ -227,7 +227,7 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 		{
 			property: 'og:image:alt',
 			name: 'og:image:alt',
-			content: WHEEL_POEM_IMAGE_ALT,
+			content: WHEEL_POEM_LINK_PREVIEW.imageAlt,
 		},
 		{
 			property: 'twitter:card',
@@ -252,11 +252,11 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 		{
 			name: 'twitter:image:alt',
 			property: 'twitter:image:alt',
-			content: WHEEL_POEM_IMAGE_ALT,
+			content: WHEEL_POEM_LINK_PREVIEW.imageAlt,
 		},
 		{
 			name: 'link-preview',
-			content: WHEEL_POEM_LINK_PREVIEW_CONTENT,
+			content: getWheelPoemLinkPreviewContent(),
 		},
 	]
 }
@@ -508,7 +508,7 @@ function WheelPoemInteractive() {
 			{!hasProcessed && (
 				<div className={layoutClasses}>
 					<h1 className="text-2xl font-semibold tracking-tight text-foreground lg:col-span-2">
-						Wheel Poem
+						{i18n._('Wheel Poem')}
 					</h1>
 					<WheelPoemTextInput
 						{...wheelState}
@@ -529,7 +529,7 @@ function WheelPoemInteractive() {
 				<div className="mx-auto flex w-full flex-col gap-8">
 					<div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
 						<h1 className="self-start text-2xl font-semibold tracking-tight text-foreground">
-							Wheel Poem
+							{i18n._('Wheel Poem')}
 						</h1>
 						<WheelPoemControls
 							{...wheelState}
@@ -560,7 +560,7 @@ function WheelPoemInteractive() {
 function WheelPoemLoading() {
 	return (
 		<div className="mt-10 rounded-3xl border border-dashed border-border bg-muted/50 p-8 text-muted-foreground">
-			Loading the interactive wheel poem…
+			{i18n._('Loading the interactive wheel poem…')}
 		</div>
 	)
 }

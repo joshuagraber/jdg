@@ -4,6 +4,7 @@ import { serverOnly$ } from 'vite-env-only/macros'
 import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
 import { mdxComponents } from '#app/components/mdx/index.tsx'
 import { useMDXComponent } from '#app/components/mdx/runtime.ts'
+import { i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server'
 import {
 	getCachedFragmentBySlug,
@@ -122,8 +123,8 @@ export const meta: Route.MetaFunction = ({ data, matches }) => {
 
 	if (!data?.post) {
 		return mergeMeta(parentMeta, [
-			{ title: 'Fragment Not Found | Joshua D. Graber' },
-			{ description: 'No fragment found' },
+			{ title: i18n._('Fragment Not Found | Joshua D. Graber') },
+			{ description: i18n._('No fragment found') },
 		])
 	}
 
@@ -198,8 +199,11 @@ export default function Fragment() {
 				{post.publishAt ? <Time time={post.publishAt} /> : null}
 			</p>
 			{otherLanguages?.length ? (
-				<nav aria-label="Available translations" className="mt-3 text-sm">
-					<span className="text-neutral-500">Also available: </span>
+				<nav
+					aria-label={i18n._('Available translations')}
+					className="mt-3 text-sm"
+				>
+					<span className="text-neutral-500">{i18n._('Also available:')} </span>
 					{otherLanguages.map((alternate) => (
 						<Link
 							key={alternate.locale}

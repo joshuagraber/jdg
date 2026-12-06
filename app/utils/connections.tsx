@@ -2,6 +2,7 @@ import { Form } from 'react-router'
 import { z } from 'zod'
 import { Icon } from '#app/components/ui/icon.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { useIsPending } from './misc.tsx'
 
 export const GITHUB_PROVIDER_NAME = 'github'
@@ -48,7 +49,11 @@ export function ProviderConnectionForm({
 				<span className="inline-flex items-center gap-1.5">
 					{providerIcons[providerName]}
 					<span>
-						{type} with {label}
+						{type === 'Connect'
+							? i18n._('Connect with {provider}', { provider: label })
+							: type === 'Login'
+								? i18n._('Login with {provider}', { provider: label })
+								: i18n._('Signup with {provider}', { provider: label })}
 					</span>
 				</span>
 			</StatusButton>

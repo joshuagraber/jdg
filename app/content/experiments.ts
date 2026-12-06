@@ -1,3 +1,5 @@
+import { i18n } from '#app/i18n/index.ts'
+
 export type ExperimentPreviewConfig = {
 	to: string
 	url: string
@@ -13,10 +15,17 @@ export type ExperimentPreviewConfig = {
 export const WHEEL_POEM_LINK_PREVIEW = {
 	to: '/experiments/wheel-poem',
 	url: '/experiments/wheel-poem',
-	title: 'Wheel Poem Generator',
-	description:
-		'Generate aleatory poetry by distributing any text across spinning concentric wheels.',
-	imageAlt: 'Wheel Poem experiment interface preview',
+	get title() {
+		return i18n._('Wheel Poem Generator')
+	},
+	get description() {
+		return i18n._(
+			'Generate aleatory poetry by distributing any text across spinning concentric wheels.',
+		)
+	},
+	get imageAlt() {
+		return i18n._('Wheel Poem experiment interface preview')
+	},
 	images: {
 		light: '/img/wheel-poem-preview_light.gif',
 		dark: '/img/wheel-poem-preview_dark.gif',
@@ -26,10 +35,17 @@ export const WHEEL_POEM_LINK_PREVIEW = {
 export const MATHEWS_ALGORITHM_LINK_PREVIEW = {
 	to: '/experiments/mathews-algorithm',
 	url: '/experiments/mathews-algorithm',
-	title: "Mathews's Algorithm Playground",
-	description:
-		'Build equivalent sets, apply Harry Mathews-inspired cyclic shifts, and read the generated combinations.',
-	imageAlt: "Mathews's Algorithm experiment interface preview",
+	get title() {
+		return i18n._("Mathews's Algorithm Playground")
+	},
+	get description() {
+		return i18n._(
+			'Build equivalent sets, apply Harry Mathews-inspired cyclic shifts, and read the generated combinations.',
+		)
+	},
+	get imageAlt() {
+		return i18n._("Mathews's Algorithm experiment interface preview")
+	},
 	images: {
 		light: '/img/mathews-preview_light.webp',
 		dark: '/img/mathews-preview_dark.webp',

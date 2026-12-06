@@ -23,6 +23,7 @@ import { useToast } from './components/toaster.tsx'
 import { href as iconsHref } from './components/ui/icon.tsx'
 import { Toaster } from './components/ui/sonner.tsx'
 import { siteCopy } from './content/site-copy.ts'
+import { i18n, isPseudoUi } from './i18n/index.ts'
 import {
 	ThemeSwitch,
 	useOptionalTheme,
@@ -150,6 +151,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 				ogURL,
 			},
 			ENV: env,
+			currentYear: new Date().getFullYear(),
 			toast,
 			honeyProps,
 		},
@@ -172,23 +174,27 @@ export const meta: Route.MetaFunction = ({ data }) => {
 
 	try {
 		ogURL = data?.requestInfo.ogURL.toString()
-		imgURL = new URL(img, ogURL).toString()
+		imgURL = ogURL ? new URL(img, ogURL).toString() : undefined
 	} catch (error) {
 		console.error(error)
 	}
 
+	const description = i18n._('{name}: {description}', {
+		name: siteCopy.site.name,
+		description: siteCopy.site.description,
+	})
 	return [
 		{ title: siteCopy.site.name },
 		{
 			property: 'description',
 			name: 'description',
-			content: `${siteCopy.site.name}: ${siteCopy.site.description}`,
+			content: description,
 		},
 		{ property: 'og:title', name: 'og:title', content: siteCopy.site.name },
 		{
 			property: 'og:description',
 			name: 'og:description',
-			content: `${siteCopy.site.name}: ${siteCopy.site.description}`,
+			content: description,
 		},
 		{ property: 'og:type', name: 'og:type', content: 'website' },
 		{ property: 'og:image', name: 'og:image', content: imgURL },
@@ -213,7 +219,7 @@ export const meta: Route.MetaFunction = ({ data }) => {
 		{
 			name: 'twitter:description',
 			property: 'twitter:description',
-			content: `${siteCopy.site.name}: ${siteCopy.site.description}`,
+			content: description,
 		},
 		{ property: 'twitter:image', name: 'twitter:image', content: imgURL },
 		{
@@ -307,9 +313,15 @@ function Document({
 	lang?: string
 	dir?: 'ltr' | 'rtl'
 }) {
-	const allowIndexing = ENV.ALLOW_INDEXING !== 'false'
+	const pseudo = isPseudoUi()
+	const allowIndexing = !pseudo && ENV.ALLOW_INDEXING !== 'false'
 	return (
-		<html lang={lang} dir={dir} className={`${theme} h-full overflow-x-hidden`}>
+		<html
+			lang={lang}
+			dir={dir}
+			data-ui-mode={pseudo ? 'pseudo' : undefined}
+			className={`${theme} h-full overflow-x-hidden`}
+		>
 			<head>
 				<ClientHintCheck nonce={nonce} />
 				<meta charSet="utf-8" />
@@ -365,7 +377,6 @@ function App() {
 	const user = useOptionalUser()
 	const theme = useTheme()
 	const isHeaderVisible = useHeaderVisibility()
-	const currentYear = new Date().getFullYear()
 	useToast(data.toast)
 
 	const showFullName = location.pathname !== '/'
@@ -518,10 +529,18 @@ function App() {
 				</div>
 
 				<footer className="container py-8 text-left text-sm text-muted-foreground">
-					{siteCopy.site.footer} {currentYear}
+					{i18n._('© {name} {year}', {
+						name: siteCopy.site.name,
+						year: data.currentYear,
+					})}
 				</footer>
 			</div>
-			<Toaster closeButton position="top-center" theme={theme} />
+			<Toaster
+				closeButton
+				position="top-center"
+				theme={theme}
+				containerAriaLabel={i18n._('Notifications')}
+			/>
 			<Progress />
 		</>
 	)

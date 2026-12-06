@@ -66,8 +66,27 @@ jobs:
       - name: Install deps
         run: npm ci
 
+      - name: Check English message catalog
+        run: npm run i18n:check
+
       - name: Build
         run: npm run build
+
+  i18n-browser:
+    needs: setup
+    name: Localization browser smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'npm'
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run test:e2e:install
+      - run: npm run build
+      - run: npx playwright test --config playwright.i18n.config.ts
 
   typecheck:
     needs: setup

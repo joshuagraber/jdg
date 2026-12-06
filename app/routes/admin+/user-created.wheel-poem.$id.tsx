@@ -3,6 +3,7 @@ import { useCallback } from 'react'
 import { Link, useLoaderData, useNavigate } from 'react-router'
 import { Time } from '#app/components/time.tsx'
 import { Button } from '#app/components/ui/button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { requireUserId } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { type Route } from './+types/user-created.wheel-poem.$id'
@@ -41,7 +42,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 		where: { id: params.id },
 	})
 
-	invariantResponse(record, 'Wheel poem record not found', { status: 404 })
+	invariantResponse(record, i18n._('Wheel poem record not found'), {
+		status: 404,
+	})
 
 	return {
 		record: {
@@ -125,40 +128,47 @@ export default function AdminUserCreatedWheelPoemDetailRoute() {
 					to="/admin/user-created"
 					className="text-sm text-muted-foreground hover:text-foreground"
 				>
-					← Back to records
+					{i18n._('← Back to records')}
 				</Link>
 			</nav>
 
 			<header className="space-y-2">
 				<h1 className="text-3xl font-semibold text-foreground">
-					Wheel poem session
+					{i18n._('Wheel poem session')}
 				</h1>
 				<p className="text-sm text-muted-foreground">
-					Review the captured session data or load it directly into the
-					experiment interface.
+					{i18n._(
+						'Review the captured session data or load it directly into the experiment interface.',
+					)}
 				</p>
 			</header>
 
 			<section className="flex flex-col gap-4 rounded-xl border border-border/60 bg-card p-6">
 				<dl className="grid gap-3 text-sm md:grid-cols-2">
 					<div className="space-y-1">
-						<dt className="font-medium text-muted-foreground">Session ID</dt>
+						<dt className="font-medium text-muted-foreground">
+							{i18n._('Session ID')}
+						</dt>
 						<dd className="text-foreground">{record.sessionId}</dd>
 					</div>
 					<div className="space-y-1">
-						<dt className="font-medium text-muted-foreground">Record ID</dt>
+						<dt className="font-medium text-muted-foreground">
+							{i18n._('Record ID')}
+						</dt>
 						<dd className="text-foreground">{record.id}</dd>
 					</div>
 					<div className="space-y-1">
 						<dt className="font-medium text-muted-foreground">
-							Last updated (session)
+							{i18n._('Last updated (session)')}
 						</dt>
-							<dd className="text-foreground">
-								<Time time={record.sessionUpdatedAt} formatStyle="dateTime" />
-							</dd>
+						<dd className="text-foreground">
+							<Time time={record.sessionUpdatedAt} formatStyle="dateTime" />
+						</dd>
 					</div>
 					<div className="space-y-1">
-						<dt className="font-medium text-muted-foreground">Wheel size</dt>
+						<dt className="font-medium text-muted-foreground">
+							{i18n._('Wheel size')}
+						</dt>
 						<dd className="text-foreground">
 							{typeof record.wheelSize === 'number'
 								? record.wheelSize.toFixed(2)
@@ -166,16 +176,18 @@ export default function AdminUserCreatedWheelPoemDetailRoute() {
 						</dd>
 					</div>
 					<div className="space-y-1 md:col-span-2">
-						<dt className="font-medium text-muted-foreground">Original text</dt>
+						<dt className="font-medium text-muted-foreground">
+							{i18n._('Original text')}
+						</dt>
 						<dd className="whitespace-pre-wrap rounded-lg bg-muted/60 p-3 text-foreground">
-							{record.text || '(empty)'}
+							{record.text || i18n._('(empty)')}
 						</dd>
 					</div>
 				</dl>
 
 				<div className="space-y-2">
 					<h2 className="text-sm font-medium text-muted-foreground">
-						Rotations
+						{i18n._('Rotations')}
 					</h2>
 					<pre className="overflow-x-auto rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
 						{JSON.stringify(record.rotations, null, 2)}
@@ -187,7 +199,7 @@ export default function AdminUserCreatedWheelPoemDetailRoute() {
 					onClick={handleLoadIntoExperiment}
 					className="self-start"
 				>
-					Load in Wheel Poem experiment
+					{i18n._('Load in Wheel Poem experiment')}
 				</Button>
 			</section>
 		</div>

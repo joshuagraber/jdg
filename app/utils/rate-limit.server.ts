@@ -1,3 +1,5 @@
+import { i18n } from '#app/i18n/index.ts'
+
 const windowStores = new Map<string, { count: number; expiresAt: number }>()
 
 interface RateLimitOptions {
@@ -22,7 +24,7 @@ export function assertRateLimit(
 		return
 	}
 	if (entry.count >= max) {
-		throw new Response('Too many requests. Please try again later.', {
+		throw new Response(i18n._('Too many requests. Please try again later.'), {
 			status: 429,
 		})
 	}

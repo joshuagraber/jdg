@@ -8,6 +8,7 @@ import {
 import { LinkPreview } from '#app/components/link-preview'
 import { InternalLinkPreview } from '#app/components/link-preview-internal'
 import { siteCopy } from '#app/content/site-copy'
+import { Trans } from '#app/i18n/trans.tsx'
 import { prisma } from '#app/utils/db.server'
 import { getFragmentPreviewData } from '#app/utils/fragments.ts'
 import { getHomeLinkUrls } from '#app/utils/home-links.server.ts'
@@ -96,26 +97,28 @@ export default function WritingRoute() {
 				<h1>{siteCopy.writing.title}</h1>
 				<div className="mt-6 max-w-[65ch] space-y-5 text-body-md md:text-body-lg">
 					<p>
-						{siteCopy.writing.introBeforeUniversity}
-						<a
-							href="https://www.writing.pitt.edu/graduate"
-							rel="noreferrer noopener"
-							target="_blank"
-						>
-							University of Pittsburgh
-						</a>
-						{siteCopy.writing.introAfterUniversity}
+						<Trans
+							id="I’m trained as a fiction writer (M.F.A., <0>University of Pittsburgh</0>) and have published fiction, poetry, essays, and genre-bending work in journals and publications including Guernica, diagram, Glimmer Train, The New Guard Review’s BANG!, the Pittsburgh Post-Gazette, Adroit Journal, and Art Review."
+							components={[
+								<a
+									href="https://www.writing.pitt.edu/graduate"
+									rel="noreferrer noopener"
+									target="_blank"
+								/>,
+							]}
+						/>
 					</p>
 					<p>
-						{siteCopy.writing.audioBeforeCoolMolecules}
-						<a
-							href="https://coolmolecules.media/"
-							rel="noreferrer noopener"
-							target="_blank"
-						>
-							Cool Molecules Media
-						</a>
-						{siteCopy.writing.audioAfterCoolMolecules}
+						<Trans
+							id="I also write and produce audio documentary, and I’m a founder of the storytelling collective <0>Cool Molecules Media</0>."
+							components={[
+								<a
+									href="https://coolmolecules.media/"
+									rel="noreferrer noopener"
+									target="_blank"
+								/>,
+							]}
+						/>
 					</p>
 				</div>
 			</header>

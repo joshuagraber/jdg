@@ -16,6 +16,7 @@ import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
 import { CheckboxField, ErrorList, Field } from '#app/components/forms.tsx'
 import { Spacer } from '#app/components/spacer.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { login, requireAnonymous } from '#app/utils/auth.server.ts'
 import {
 	ProviderConnectionForm,
@@ -56,7 +57,7 @@ export async function action({ request }: ActionFunctionArgs) {
 				if (!session) {
 					ctx.addIssue({
 						code: z.ZodIssueCode.custom,
-						message: 'Invalid username or password',
+						message: i18n._('Invalid username or password'),
 					})
 					return z.NEVER
 				}
@@ -104,9 +105,9 @@ export default function LoginPage() {
 		<div className="flex min-h-full flex-col justify-center pb-32 pt-20">
 			<div className="mx-auto w-full max-w-md">
 				<div className="flex flex-col gap-3 text-center">
-					<h1 className="text-h1">Welcome back!</h1>
+					<h1 className="text-h1">{i18n._('Welcome back!')}</h1>
 					<p className="text-body-md text-muted-foreground">
-						Please enter your details.
+						{i18n._('Please enter your details.')}
 					</p>
 				</div>
 				<Spacer size="xs" />
@@ -116,7 +117,7 @@ export default function LoginPage() {
 						<Form method="POST" {...getFormProps(form)}>
 							<HoneypotInputs />
 							<Field
-								labelProps={{ children: 'Username' }}
+								labelProps={{ children: i18n._('Username') }}
 								inputProps={{
 									...getInputProps(fields.username, { type: 'text' }),
 									autoFocus: true,
@@ -127,7 +128,7 @@ export default function LoginPage() {
 							/>
 
 							<Field
-								labelProps={{ children: 'Password' }}
+								labelProps={{ children: i18n._('Password') }}
 								inputProps={{
 									...getInputProps(fields.password, {
 										type: 'password',
@@ -141,7 +142,7 @@ export default function LoginPage() {
 								<CheckboxField
 									labelProps={{
 										htmlFor: fields.remember.id,
-										children: 'Remember me',
+										children: i18n._('Remember me'),
 									}}
 									buttonProps={getInputProps(fields.remember, {
 										type: 'checkbox',
@@ -153,7 +154,7 @@ export default function LoginPage() {
 										to="/forgot-password"
 										className="text-body-xs font-semibold"
 									>
-										Forgot password?
+										{i18n._('Forgot password?')}
 									</Link>
 								</div>
 							</div>
@@ -170,7 +171,7 @@ export default function LoginPage() {
 									type="submit"
 									disabled={isPending}
 								>
-									Log in
+									{i18n._('Log in')}
 								</StatusButton>
 							</div>
 						</Form>
@@ -186,7 +187,9 @@ export default function LoginPage() {
 							))}
 						</ul>
 						<div className="flex items-center justify-center gap-2 pt-6">
-							<span className="text-muted-foreground">New here?</span>
+							<span className="text-muted-foreground">
+								{i18n._('New here?')}
+							</span>
 							<Link
 								to={
 									redirectTo
@@ -194,7 +197,7 @@ export default function LoginPage() {
 										: '/signup'
 								}
 							>
-								Create an account
+								{i18n._('Create an account')}
 							</Link>
 						</div>
 					</div>
@@ -205,7 +208,7 @@ export default function LoginPage() {
 }
 
 export const meta: MetaFunction = () => {
-	return [{ title: 'Login to JDG' }]
+	return [{ title: i18n._('Login to JDG') }]
 }
 
 export function ErrorBoundary() {

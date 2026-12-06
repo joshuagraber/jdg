@@ -3,6 +3,7 @@ import { useCallback } from 'react'
 import { Link, useLoaderData, useNavigate } from 'react-router'
 import { Time } from '#app/components/time.tsx'
 import { Button } from '#app/components/ui/button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { requireUserId } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { type Route } from './+types/user-created.mathews-algorithm.$id'
@@ -45,7 +46,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 		where: { id: params.id },
 	})
 
-	invariantResponse(record, "Mathews' Algorithm record not found", {
+	invariantResponse(record, i18n._("Mathews' Algorithm record not found"), {
 		status: 404,
 	})
 
@@ -93,53 +94,62 @@ export default function AdminUserCreatedMathewsAlgorithmDetailRoute() {
 					to="/admin/user-created"
 					className="text-sm text-muted-foreground hover:text-foreground"
 				>
-					← Back to records
+					{i18n._('← Back to records')}
 				</Link>
 			</nav>
 
 			<header className="space-y-2">
 				<h1 className="text-3xl font-semibold text-foreground">
-					Mathews&apos; Algorithm session
+					{i18n._("Mathews' Algorithm session")}
 				</h1>
 				<p className="text-sm text-muted-foreground">
-					Review the captured session data or load it directly into the
-					experiment interface.
+					{i18n._(
+						'Review the captured session data or load it directly into the experiment interface.',
+					)}
 				</p>
 			</header>
 
 			<section className="flex flex-col gap-4 rounded-xl border border-border/60 bg-card p-6">
 				<dl className="grid gap-3 text-sm md:grid-cols-2">
 					<div className="space-y-1">
-						<dt className="font-medium text-muted-foreground">Session ID</dt>
+						<dt className="font-medium text-muted-foreground">
+							{i18n._('Session ID')}
+						</dt>
 						<dd className="break-all text-foreground">{record.sessionId}</dd>
 					</div>
 					<div className="space-y-1">
-						<dt className="font-medium text-muted-foreground">Record ID</dt>
+						<dt className="font-medium text-muted-foreground">
+							{i18n._('Record ID')}
+						</dt>
 						<dd className="break-all text-foreground">{record.id}</dd>
 					</div>
 					<div className="space-y-1">
 						<dt className="font-medium text-muted-foreground">
-							Last updated (session)
+							{i18n._('Last updated (session)')}
 						</dt>
-							<dd className="text-foreground">
-								<Time time={record.sessionUpdatedAt} formatStyle="dateTime" />
-							</dd>
+						<dd className="text-foreground">
+							<Time time={record.sessionUpdatedAt} formatStyle="dateTime" />
+						</dd>
 					</div>
 					<div className="space-y-1">
-						<dt className="font-medium text-muted-foreground">Table size</dt>
+						<dt className="font-medium text-muted-foreground">
+							{i18n._('Table size')}
+						</dt>
 						<dd className="text-foreground">
 							{record.size}×{record.size}
 						</dd>
 					</div>
 					<div className="space-y-1">
-						<dt className="font-medium text-muted-foreground">Shift passes</dt>
+						<dt className="font-medium text-muted-foreground">
+							{i18n._('Shift passes')}
+						</dt>
 						<dd className="text-foreground">{record.shiftPasses}</dd>
 					</div>
 				</dl>
 
 				<div className="space-y-2">
 					<h2 className="text-sm font-medium text-muted-foreground">
-						Input sets
+						{i18n._('Input sets')}
 					</h2>
 					<div className="overflow-x-auto rounded-lg bg-muted/60 p-3">
 						<table className="w-full min-w-[32rem] border-collapse text-sm">
@@ -150,7 +160,7 @@ export default function AdminUserCreatedMathewsAlgorithmDetailRoute() {
 										className="border-b border-border/60"
 									>
 										<th className="w-24 px-3 py-2 text-left font-medium text-muted-foreground">
-											Set {rowIndex + 1}
+											{i18n._('Set {number}', { number: rowIndex + 1 })}
 										</th>
 										<td className="px-3 py-2 text-foreground">
 											{formatSet(row)}
@@ -164,7 +174,7 @@ export default function AdminUserCreatedMathewsAlgorithmDetailRoute() {
 
 				<div className="space-y-2">
 					<h2 className="text-sm font-medium text-muted-foreground">
-						Raw table
+						{i18n._('Raw table')}
 					</h2>
 					<pre className="overflow-x-auto rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
 						{JSON.stringify(record.table, null, 2)}
@@ -176,7 +186,7 @@ export default function AdminUserCreatedMathewsAlgorithmDetailRoute() {
 					onClick={handleLoadIntoExperiment}
 					className="self-start"
 				>
-					Load in Mathews&apos; Algorithm experiment
+					{i18n._("Load in Mathews' Algorithm experiment")}
 				</Button>
 			</section>
 		</div>

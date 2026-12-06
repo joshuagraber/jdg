@@ -5,6 +5,7 @@ import { Field } from '#app/components/forms.tsx'
 import { Button } from '#app/components/ui/button'
 import { Icon } from '#app/components/ui/icon.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { getPostVideoSource } from '#app/utils/misc.tsx'
 import { DeleteVideo } from './__deleters'
 
@@ -37,11 +38,11 @@ export function PostVideoManager({ videos }: PostVideoManagerProps) {
 				className="mb-12 space-y-6"
 			>
 				<div className="flex flex-col gap-4">
-					<h4>Upload new video</h4>
+					<h4>{i18n._('Upload new video')}</h4>
 
 					<Field
 						labelProps={{
-							children: 'Video',
+							children: i18n._('Video'),
 						}}
 						inputProps={{
 							type: 'file',
@@ -52,19 +53,19 @@ export function PostVideoManager({ videos }: PostVideoManagerProps) {
 						}}
 					/>
 					<Field
-						labelProps={{ children: 'Alt Text' }}
+						labelProps={{ children: i18n._('Alt Text') }}
 						inputProps={{
 							type: 'text',
 							name: 'altText',
-							placeholder: 'Descriptive alt text for the video',
+							placeholder: i18n._('Descriptive alt text for the video'),
 						}}
 					/>
 					<Field
-						labelProps={{ children: 'Title' }}
+						labelProps={{ children: i18n._('Title') }}
 						inputProps={{
 							type: 'text',
 							name: 'title',
-							placeholder: 'Title for the video',
+							placeholder: i18n._('Title for the video'),
 						}}
 					/>
 				</div>
@@ -74,13 +75,13 @@ export function PostVideoManager({ videos }: PostVideoManagerProps) {
 						videoCreateFetcher.state === 'submitting' ? 'pending' : 'idle'
 					}
 				>
-					Upload Video
+					{i18n._('Upload Video')}
 				</StatusButton>
 			</videoCreateFetcher.Form>
 
 			<div className="grid max-h-[700px] gap-6 overflow-y-scroll sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
 				<h4 className="col-span-1 sm:col-span-2 md:col-span-3 lg:col-span-4">
-					Update current videos
+					{i18n._('Update current videos')}
 				</h4>
 
 				{videos.map((video) => (
@@ -106,7 +107,9 @@ export function PostVideoManager({ videos }: PostVideoManagerProps) {
 									name={copiedId === video.id ? 'check' : 'copy'}
 									className="mr-2 h-4 w-4"
 								/>
-								{copiedId === video.id ? 'Copied!' : 'Copy Markdown'}
+								{copiedId === video.id
+									? i18n._('Copied!')
+									: i18n._('Copy Markdown')}
 							</Button>
 						</div>
 					</div>
@@ -121,7 +124,7 @@ function VideoMetadataForm({ video }: { video: Video }) {
 	return (
 		<fetcher.Form method="POST" action="/admin/fragments/videos/edit">
 			<Field
-				labelProps={{ children: 'Alt text' }}
+				labelProps={{ children: i18n._('Alt text') }}
 				inputProps={{
 					name: 'altText',
 					defaultValue: video.altText ?? '',
@@ -129,7 +132,7 @@ function VideoMetadataForm({ video }: { video: Video }) {
 				}}
 			/>
 			<Field
-				labelProps={{ children: 'Title' }}
+				labelProps={{ children: i18n._('Title') }}
 				inputProps={{
 					name: 'title',
 					defaultValue: video.title ?? '',
@@ -138,7 +141,7 @@ function VideoMetadataForm({ video }: { video: Video }) {
 			/>
 			<Field
 				className="hidden"
-				labelProps={{ children: 'Image ID' }}
+				labelProps={{ children: i18n._('Image ID') }}
 				inputProps={{
 					name: 'id',
 					defaultValue: video.id,
@@ -157,7 +160,7 @@ function VideoMetadataForm({ video }: { video: Video }) {
 							: 'idle'
 				}
 			>
-				Update metadata
+				{i18n._('Update metadata')}
 			</StatusButton>
 		</fetcher.Form>
 	)

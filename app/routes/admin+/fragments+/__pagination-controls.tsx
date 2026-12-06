@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router'
 import { Button } from '#app/components/ui/button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 
 export type PaginationInfo = {
 	page: number
@@ -18,7 +19,10 @@ export function PaginationControls({
 	targetId?: string
 }) {
 	const location = useLocation()
-	const totalPages = Math.max(1, Math.ceil(pagination.total / pagination.pageSize))
+	const totalPages = Math.max(
+		1,
+		Math.ceil(pagination.total / pagination.pageSize),
+	)
 	if (totalPages <= 1) return null
 
 	const previousPage = Math.max(1, pagination.page - 1)
@@ -26,15 +30,22 @@ export function PaginationControls({
 	const canGoPrevious = pagination.page > 1
 	const canGoNext = pagination.page < totalPages
 	const firstItem = (pagination.page - 1) * pagination.pageSize + 1
-	const lastItem = Math.min(pagination.total, pagination.page * pagination.pageSize)
+	const lastItem = Math.min(
+		pagination.total,
+		pagination.page * pagination.pageSize,
+	)
 
 	return (
 		<nav
 			className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground"
-			aria-label={`${label} pagination`}
+			aria-label={label}
 		>
 			<span>
-				{firstItem}-{lastItem} of {pagination.total}
+				{i18n._('{firstItem}-{lastItem} of {total}', {
+					firstItem,
+					lastItem,
+					total: pagination.total,
+				})}
 			</span>
 			<div className="flex items-center gap-2">
 				{canGoPrevious ? (
@@ -49,16 +60,19 @@ export function PaginationControls({
 							)}
 							prefetch="none"
 						>
-							Previous
+							{i18n._('Previous')}
 						</Link>
 					</Button>
 				) : (
 					<Button type="button" variant="outline" size="sm" disabled>
-						Previous
+						{i18n._('Previous')}
 					</Button>
 				)}
 				<span>
-					Page {pagination.page} of {totalPages}
+					{i18n._('Page {page} of {totalPages}', {
+						page: pagination.page,
+						totalPages,
+					})}
 				</span>
 				{canGoNext ? (
 					<Button asChild type="button" variant="outline" size="sm">
@@ -72,12 +86,12 @@ export function PaginationControls({
 							)}
 							prefetch="none"
 						>
-							Next
+							{i18n._('Next')}
 						</Link>
 					</Button>
 				) : (
 					<Button type="button" variant="outline" size="sm" disabled>
-						Next
+						{i18n._('Next')}
 					</Button>
 				)}
 			</div>

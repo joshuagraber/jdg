@@ -1,3 +1,4 @@
+import { i18n } from '#app/i18n/index.ts'
 const IMAGE_TIMEOUT = 1000 * 120
 const VIDEO_TIMEOUT = 1000 * 60 * 30
 const uploadKeys = new WeakMap<File, Map<string, string>>()
@@ -100,7 +101,9 @@ export function useFileUploader({
 					'error' in payload &&
 					typeof payload.error === 'string'
 						? payload.error
-						: `${mediaType === 'video' ? 'Video' : 'Image'} upload failed`
+						: mediaType === 'video'
+							? i18n._('Video upload failed')
+							: i18n._('Image upload failed')
 				throw new Error(message)
 			}
 			if (captions) {
@@ -130,18 +133,24 @@ export function useFileUploader({
 				return payload
 			}
 			throw new Error(
-				`${mediaType === 'video' ? 'Video' : 'Image'} upload returned an invalid response`,
+				mediaType === 'video'
+					? i18n._('Video upload returned an invalid response')
+					: i18n._('Image upload returned an invalid response'),
 			)
 		} catch (error) {
 			if (error instanceof Error && error.name === 'AbortError') {
 				throw new Error(
-					`${mediaType === 'video' ? 'Video' : 'Image'} upload timed out`,
+					mediaType === 'video'
+						? i18n._('Video upload timed out')
+						: i18n._('Image upload timed out'),
 				)
 			}
 			throw error instanceof Error
 				? error
 				: new Error(
-						`${mediaType === 'video' ? 'Video' : 'Image'} upload failed`,
+						mediaType === 'video'
+							? i18n._('Video upload failed')
+							: i18n._('Image upload failed'),
 					)
 		} finally {
 			clearTimeout(timeout)

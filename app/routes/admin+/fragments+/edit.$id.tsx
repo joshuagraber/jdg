@@ -20,6 +20,8 @@ import { MDXEditorComponent } from '#app/components/mdx/editor.tsx'
 import { Button } from '#app/components/ui/button'
 import { Label } from '#app/components/ui/label'
 import { StatusButton } from '#app/components/ui/status-button'
+import { i18n, uiLocale } from '#app/i18n/index.ts'
+import { Trans } from '#app/i18n/trans.tsx'
 import { getHints, useHints } from '#app/utils/client-hints.tsx'
 import { prisma } from '#app/utils/db.server'
 import {
@@ -55,7 +57,7 @@ import {
 	useDraftRecovery,
 } from './__draft-recovery'
 import { ImagePicker, type PickedImage } from './__media-picker'
-import { PostSchemaUpdate as PostSchema } from './__types'
+import { PostSchemaUpdate as PostSchema, postFormError } from './__types'
 import { useFileUploader } from './__useFileUploader'
 
 const IMAGES_PAGE_SIZE = 12
@@ -94,10 +96,10 @@ type PostPreviewFields = {
 function publicationDateFormat(timeZone: string) {
 	const options = { dateStyle: 'medium', timeStyle: 'long' } as const
 	try {
-		return new Intl.DateTimeFormat('en', { ...options, timeZone })
+		return new Intl.DateTimeFormat(uiLocale, { ...options, timeZone })
 	} catch (error) {
 		if (!(error instanceof RangeError)) throw error
-		return new Intl.DateTimeFormat('en', { ...options, timeZone: 'UTC' })
+		return new Intl.DateTimeFormat(uiLocale, { ...options, timeZone: 'UTC' })
 	}
 }
 
@@ -131,7 +133,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 		}),
 	])
 
-	if (!post) throw new Response('Not found', { status: 404 })
+	if (!post) throw new Response(i18n._('Not found'), { status: 404 })
 
 	const postWithPreview = post as PostPreviewFields & {
 		id: string
@@ -240,14 +242,16 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 				const scheduled = scheduledRevisions.get(code)
 				const latestRevision = scheduled ?? published
 				const statuses: string[] = []
-				if (published) statuses.push('Published')
+				if (published) statuses.push(i18n._('Published'))
 				if (scheduled && scheduled.sourceVersion !== published?.sourceVersion)
-					statuses.push('Scheduled')
+					statuses.push(i18n._('Scheduled'))
 				if (
 					draft &&
 					(!latestRevision || !sameTranslationContent(draft, latestRevision))
 				) {
-					statuses.push(statuses.length ? 'Draft changes' : 'Draft')
+					statuses.push(
+						statuses.length ? i18n._('Draft changes') : i18n._('Draft'),
+					)
 				}
 				return {
 					locale: code,
@@ -258,7 +262,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 					added: statuses.length > 0,
 					published: Boolean(published),
 					required: requiredLocales.includes(code),
-					status: statuses.join(' · ') || 'No saved draft',
+					status: statuses.join(' · ') || i18n._('No saved draft'),
 				}
 			})
 			.filter(
@@ -314,7 +318,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 		let savedVersion: number | undefined
 		try {
 			if (!locale) {
-				throw new PublicationValidationError('Enter a valid locale.')
+				throw new PublicationValidationError(i18n._('Enter a valid locale.'))
 			}
 			if (intent === 'cancel-schedule') {
 				const eventId = String(formData.get('eventId') || '')
@@ -323,15 +327,17 @@ export async function action({ request, params }: Route.ActionArgs) {
 				})
 				if (!event || event.postId !== params.id) {
 					throw new PublicationValidationError(
-						'That scheduled publication does not belong to this post.',
+						i18n._('That scheduled publication does not belong to this post.'),
 					)
 				}
 				await cancelScheduledPublication(eventId)
 				return redirectWithToast(
 					`/admin/fragments/edit/${params.id}?locale=${encodeURIComponent(locale)}`,
 					{
-						title: 'Schedule canceled',
-						description: 'The current public release was left unchanged.',
+						title: i18n._('Schedule canceled'),
+						description: i18n._(
+							'The current public release was left unchanged.',
+						),
 					},
 				)
 			}
@@ -340,9 +346,10 @@ export async function action({ request, params }: Route.ActionArgs) {
 				return redirectWithToast(
 					`/admin/fragments/edit/${params.id}?locale=${encodeURIComponent(locale)}`,
 					{
-						title: 'Post unpublished',
-						description:
+						title: i18n._('Post unpublished'),
+						description: i18n._(
 							'The working translations remain available as a draft.',
+						),
 					},
 				)
 			}
@@ -350,7 +357,9 @@ export async function action({ request, params }: Route.ActionArgs) {
 			const expectedVersion = Number(formData.get('version') || 0)
 			const language = await prisma.language.findUnique({ where: { locale } })
 			if (!language?.enabled)
-				throw new PublicationValidationError(`Locale ${locale} is not enabled.`)
+				throw new PublicationValidationError(
+					i18n._('Locale {locale} is not enabled.', { locale }),
+				)
 			await prisma.postLocale.upsert({
 				where: { postId_locale: { postId: params.id, locale } },
 				create: { postId: params.id, locale },
@@ -400,23 +409,29 @@ export async function action({ request, params }: Route.ActionArgs) {
 					expectedVersions,
 				})
 				return redirectWithToast('/admin/fragments', {
-					title: intent === 'schedule' ? 'Post scheduled' : 'Post published',
-					description:
+					title:
+						intent === 'schedule'
+							? i18n._('Post scheduled')
+							: i18n._('Post published'),
+					description: i18n._(
 						'The selected translations are now part of the publication snapshot.',
+					),
 				})
 			}
 			return data({
-				success: 'Draft saved.',
+				success: i18n._('Draft saved.'),
 				version: saved?.version ?? expectedVersion + 1,
 				locale,
 			})
 		} catch (error) {
 			const message =
 				error instanceof PublicationConflictError
-					? 'A newer translation was saved. Reload this page to recover your edits and review the latest version.'
+					? i18n._(
+							'A newer translation was saved. Reload this page to recover your edits and review the latest version.',
+						)
 					: error instanceof Error
 						? error.message
-						: 'Could not save the post.'
+						: i18n._('Could not save the post.')
 			const status = error instanceof PublicationConflictError ? 409 : 400
 			return data({ error: message, version: savedVersion, locale }, { status })
 		}
@@ -426,6 +441,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 
 	const submission = await parseWithZod(formData, {
 		schema: PostSchema,
+		error: postFormError,
 		async: true,
 	})
 
@@ -490,12 +506,16 @@ export async function action({ request, params }: Route.ActionArgs) {
 		void warmFragmentsIndexPages({ top: FRAGMENTS_POSTS_PER_PAGE })
 
 		return redirectWithToast('/admin/fragments', {
-			title: 'Post updated',
-			description: `Post "${title}" updated successfully.`,
+			title: i18n._('Post updated'),
+			description: i18n._('Post "{title}" updated successfully.', { title }),
 		})
 	} catch {
 		return data(
-			{ result: submission.reply({ formErrors: ['Failed to update post'] }) },
+			{
+				result: submission.reply({
+					formErrors: [i18n._('Failed to update post')],
+				}),
+			},
 			{ status: 500 },
 		)
 	}
@@ -537,8 +557,9 @@ export async function clientAction({
 		) {
 			return data(
 				{
-					error:
+					error: i18n._(
 						'The connection failed before the save was confirmed. Your changes are still in this editor.',
+					),
 					locale: form.get('locale'),
 				},
 				{ status: 503 },
@@ -634,7 +655,7 @@ function V2EditPost({
 	const currentLanguage = postLanguages.find(
 		(language) => language.locale === locale,
 	)
-	const languageLabel = currentLanguage?.label ?? 'English'
+	const languageLabel = currentLanguage?.label ?? i18n._('English')
 	const direction = currentLanguage?.direction ?? 'ltr'
 	const requiresOtherDrafts = postLanguages.some(
 		(language) =>
@@ -649,43 +670,64 @@ function V2EditPost({
 			>
 				<div className="space-y-2">
 					<h1 className="text-3xl font-bold">
-						Edit Post{' '}
-						<span className="text-muted-foreground">· {languageLabel}</span>
+						<Trans
+							id="Edit Post <0/>"
+							components={[
+								<span key="language" className="text-muted-foreground">
+									· {languageLabel}
+								</span>,
+							]}
+						/>
 					</h1>
 					<p className="text-muted-foreground">
-						Saving a draft leaves the public version unchanged.
+						{i18n._('Saving a draft leaves the public version unchanged.')}
 						{currentLanguage &&
 						!currentLanguage.added &&
 						!currentLanguage.required
-							? ` Saving your first draft adds ${languageLabel} to this post.`
+							? i18n._(
+									' Saving your first draft adds {language} to this post.',
+									{ language: languageLabel },
+								)
 							: null}
 					</p>
 					<p className="text-sm">
 						{archived ? (
-							'Post archived'
+							i18n._('Post archived')
 						) : activeEvent?.releaseId ? (
-							<>
-								Post published{' '}
-								<time dateTime={activeEvent.effectiveAt.toISOString()}>
-									{dateFormat.format(activeEvent.effectiveAt)}
-								</time>
-							</>
+							<Trans
+								id="Post published <0/>"
+								components={[
+									<time
+										key="date"
+										dateTime={activeEvent.effectiveAt.toISOString()}
+									>
+										{dateFormat.format(activeEvent.effectiveAt)}
+									</time>,
+								]}
+							/>
 						) : activeEvent ? (
-							'Post unpublished'
+							i18n._('Post unpublished')
 						) : (
-							'Post draft'
+							i18n._('Post draft')
 						)}
 					</p>
 					{scheduledEvent ? (
 						<p className="text-sm">
-							Post scheduled for{' '}
-							<time dateTime={scheduledEvent.effectiveAt.toISOString()}>
-								{dateFormat.format(scheduledEvent.effectiveAt)}
-							</time>
+							<Trans
+								id="Post scheduled for <0/>"
+								components={[
+									<time
+										key="date"
+										dateTime={scheduledEvent.effectiveAt.toISOString()}
+									>
+										{dateFormat.format(scheduledEvent.effectiveAt)}
+									</time>,
+								]}
+							/>
 						</p>
 					) : null}
 					<Button asChild variant="outline" className="min-h-11">
-						<a href="#post-languages">Languages</a>
+						<a href="#post-languages">{i18n._('Languages')}</a>
 					</Button>
 				</div>
 				<Form
@@ -724,7 +766,7 @@ function V2EditPost({
 									dir="ltr"
 								>
 									<summary className="cursor-pointer py-3 font-medium">
-										English source
+										{i18n._('English source')}
 									</summary>
 									<div
 										className="max-h-[50vh] space-y-3 overflow-y-auto pb-4 lg:max-h-[70vh]"
@@ -732,27 +774,31 @@ function V2EditPost({
 										role="region"
 										aria-label={
 											sourceEnglish.saved
-												? 'Saved English draft'
-												: 'Original English post'
+												? i18n._('Saved English draft')
+												: i18n._('Original English post')
 										}
 									>
 										<p className="text-sm text-muted-foreground">
 											{sourceEnglish.saved
-												? 'Saved English draft'
-												: 'Original English post'}
+												? i18n._('Saved English draft')
+												: i18n._('Original English post')}
 										</p>
 										<p className="break-words font-medium">
 											{sourceEnglish.title}
 										</p>
 										<p className="whitespace-pre-wrap break-words text-sm">
-											{sourceEnglish.content || 'No English content yet.'}
+											{sourceEnglish.content ||
+												i18n._('No English content yet.')}
 										</p>
 									</div>
 								</details>
 							) : null}
 							<div className="min-w-0 space-y-6">
 								<Field
-									labelProps={{ htmlFor: 'v2-title', children: 'Title' }}
+									labelProps={{
+										htmlFor: 'v2-title',
+										children: i18n._('Title'),
+									}}
 									inputProps={{
 										id: 'v2-title',
 										className: 'h-11',
@@ -763,7 +809,7 @@ function V2EditPost({
 								/>
 								<div className="space-y-3">
 									<Label className="block" htmlFor="v2-content">
-										Content
+										{i18n._('Content')}
 									</Label>
 									<div className="rounded-lg border border-input bg-background shadow-sm">
 										<MDXEditorComponent
@@ -796,13 +842,13 @@ function V2EditPost({
 						</div>
 						<details className="rounded-lg border px-4">
 							<summary className="cursor-pointer py-3 font-medium">
-								Details and sharing
+								{i18n._('Details and sharing')}
 							</summary>
 							<div className="space-y-5 pb-4 pt-1">
 								<Field
 									labelProps={{
 										htmlFor: 'v2-description',
-										children: 'Description',
+										children: i18n._('Description'),
 									}}
 									inputProps={{
 										id: 'v2-description',
@@ -810,7 +856,7 @@ function V2EditPost({
 									}}
 								/>
 								<Field
-									labelProps={{ htmlFor: 'v2-slug', children: 'Slug' }}
+									labelProps={{ htmlFor: 'v2-slug', children: i18n._('Slug') }}
 									inputProps={{
 										id: 'v2-slug',
 										...draft.field('slug'),
@@ -819,7 +865,7 @@ function V2EditPost({
 								<Field
 									labelProps={{
 										htmlFor: 'v2-preview-title',
-										children: 'Link preview title (optional)',
+										children: i18n._('Link preview title (optional)'),
 									}}
 									inputProps={{
 										id: 'v2-preview-title',
@@ -829,7 +875,7 @@ function V2EditPost({
 								<TextareaField
 									labelProps={{
 										htmlFor: 'v2-preview-description',
-										children: 'Link preview description (optional)',
+										children: i18n._('Link preview description (optional)'),
 									}}
 									textareaProps={{
 										id: 'v2-preview-description',
@@ -838,7 +884,7 @@ function V2EditPost({
 								/>
 								<div className="space-y-2">
 									<p className="text-sm font-medium">
-										Preview image (optional)
+										{i18n._('Preview image (optional)')}
 									</p>
 									<input
 										type="hidden"
@@ -859,8 +905,10 @@ function V2EditPost({
 									) : (
 										<p className="text-sm text-muted-foreground">
 											{draft.values.previewImageId
-												? `Selected image: ${draft.values.previewImageId}`
-												: 'No preview image selected.'}
+												? i18n._('Selected image: {id}', {
+														id: draft.values.previewImageId,
+													})
+												: i18n._('No preview image selected.')}
 										</p>
 									)}
 									<ImagePicker
@@ -870,8 +918,8 @@ function V2EditPost({
 										}}
 										triggerLabel={
 											draft.values.previewImageId
-												? 'Change preview image'
-												: 'Choose preview image'
+												? i18n._('Change preview image')
+												: i18n._('Choose preview image')
 										}
 									/>
 									{draft.values.previewImageId ? (
@@ -884,7 +932,7 @@ function V2EditPost({
 												draft.setField('previewImageId', '')
 											}}
 										>
-											Remove preview image
+											{i18n._('Remove preview image')}
 										</Button>
 									) : null}
 								</div>
@@ -892,14 +940,23 @@ function V2EditPost({
 						</details>
 						<p id="publication-scope" className="text-sm text-muted-foreground">
 							{archived
-								? 'This archived post is available for editing drafts.'
+								? i18n._('This archived post is available for editing drafts.')
 								: requiresOtherDrafts
 									? requiredLocales.includes(locale)
-										? 'Publishing or scheduling releases all required languages together, using the saved drafts for the other required languages.'
-										: 'Publishing or scheduling this translation also includes saved drafts for required languages that aren’t published yet.'
-									: `Publishing or scheduling updates ${languageLabel}. Other languages keep their published versions.`}
+										? i18n._(
+												'Publishing or scheduling releases all required languages together, using the saved drafts for the other required languages.',
+											)
+										: i18n._(
+												'Publishing or scheduling this translation also includes saved drafts for required languages that aren’t published yet.',
+											)
+									: i18n._(
+											'Publishing or scheduling updates {language}. Other languages keep their published versions.',
+											{ language: languageLabel },
+										)}
 							{scheduledEvent
-								? ' Publishing now or scheduling again replaces the current schedule for this post.'
+								? i18n._(
+										' Publishing now or scheduling again replaces the current schedule for this post.',
+									)
 								: null}
 						</p>
 						{archived ? null : (
@@ -907,8 +964,8 @@ function V2EditPost({
 								labelProps={{
 									htmlFor: 'v2-publish-at',
 									children: scheduledEvent
-										? 'New schedule date (your local time)'
-										: 'Schedule date (your local time)',
+										? i18n._('New schedule date (your local time)')
+										: i18n._('Schedule date (your local time)'),
 								}}
 								inputProps={{
 									id: 'v2-publish-at',
@@ -923,7 +980,9 @@ function V2EditPost({
 						) : null}
 						{draft.revision || actionData?.success ? (
 							<p className="text-sm text-muted-foreground" role="status">
-								{draft.revision ? 'Unsaved changes' : actionData?.success}
+								{draft.revision
+									? i18n._('Unsaved changes')
+									: actionData?.success}
 							</p>
 						) : null}
 						<div className="sticky bottom-0 z-10 -mx-6 flex flex-wrap gap-3 border-t bg-background/95 px-6 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur sm:static sm:m-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
@@ -935,7 +994,7 @@ function V2EditPost({
 								status={isPending ? 'pending' : 'idle'}
 								disabled={isPending || draft.isMediaUploading || draft.stale}
 							>
-								Save draft
+								{i18n._('Save draft')}
 							</StatusButton>
 							{archived ? null : (
 								<>
@@ -949,7 +1008,7 @@ function V2EditPost({
 											isPending || draft.isMediaUploading || draft.stale
 										}
 									>
-										Publish now
+										{i18n._('Publish now')}
 									</Button>
 									<Button
 										name="intent"
@@ -961,7 +1020,7 @@ function V2EditPost({
 											isPending || draft.isMediaUploading || draft.stale
 										}
 									>
-										Schedule
+										{i18n._('Schedule')}
 									</Button>
 								</>
 							)}
@@ -974,7 +1033,7 @@ function V2EditPost({
 									variant="outline"
 									disabled={isPending || draft.isMediaUploading}
 								>
-									Cancel post schedule
+									{i18n._('Cancel post schedule')}
 								</Button>
 							) : null}
 							{activeEvent?.releaseId ? (
@@ -986,7 +1045,7 @@ function V2EditPost({
 									variant="outline"
 									disabled={isPending || draft.isMediaUploading}
 								>
-									Unpublish post
+									{i18n._('Unpublish post')}
 								</Button>
 							) : null}
 						</div>
@@ -998,10 +1057,10 @@ function V2EditPost({
 					className="scroll-mt-4 space-y-3 rounded-lg border p-4"
 				>
 					<h2 id="post-languages-heading" className="text-xl font-semibold">
-						Languages
+						{i18n._('Languages')}
 					</h2>
 					<p className="text-sm text-muted-foreground">
-						Statuses reflect saved drafts and releases.
+						{i18n._('Statuses reflect saved drafts and releases.')}
 					</p>
 					<ul className="divide-y">
 						{postLanguages.map((language) => {
@@ -1019,24 +1078,40 @@ function V2EditPost({
 											</span>
 										</p>
 										<p className="text-sm text-muted-foreground">
-											{language.required ? 'Required' : 'Optional'} ·{' '}
-											{language.status}
-											{language.enabled ? null : ' · Disabled in settings'}
+											{language.required
+												? i18n._('Required')
+												: i18n._('Optional')}{' '}
+											· {language.status}
+											{language.enabled
+												? null
+												: i18n._(' · Disabled in settings')}
 										</p>
 									</div>
 									{editing ? (
-										<span className="text-sm">Editing</span>
+										<span className="text-sm">{i18n._('Editing')}</span>
 									) : language.enabled ? (
 										isPending ? (
 											<Button variant="outline" className="min-h-11" disabled>
-												{language.added ? 'Edit' : 'Add'} {language.label}
+												{language.added
+													? i18n._('Edit {language}', {
+															language: language.label,
+														})
+													: i18n._('Add {language}', {
+															language: language.label,
+														})}
 											</Button>
 										) : (
 											<Button asChild variant="outline" className="min-h-11">
 												<Link
 													to={`?locale=${encodeURIComponent(language.locale)}`}
 												>
-													{language.added ? 'Edit' : 'Add'} {language.label}
+													{language.added
+														? i18n._('Edit {language}', {
+																language: language.label,
+															})
+														: i18n._('Add {language}', {
+																language: language.label,
+															})}
 												</Link>
 											</Button>
 										)
@@ -1075,7 +1150,10 @@ function LegacyEditPost({
 		lastResult:
 			actionData && 'result' in actionData ? actionData.result : undefined,
 		onValidate({ formData }) {
-			return parseWithZod(formData, { schema: PostSchema })
+			return parseWithZod(formData, {
+				schema: PostSchema,
+				error: postFormError,
+			})
 		},
 		shouldRevalidate: 'onBlur',
 		defaultValue: {
@@ -1089,7 +1167,7 @@ function LegacyEditPost({
 			publishAt: post.publishAt
 				? formatDateStringForPostDefault(
 						// ensure if rendered on server that the date is in client TZ
-						new Date(post.publishAt.toLocaleString('en', { timeZone })),
+						new Date(post.publishAt.toLocaleString(uiLocale, { timeZone })),
 					)
 				: null,
 		},
@@ -1111,9 +1189,9 @@ function LegacyEditPost({
 		<div className="min-h-screen bg-background">
 			<div className="container mx-auto max-w-4xl space-y-8 p-6">
 				<div className="space-y-2">
-					<h1 className="text-3xl font-bold">Edit Post</h1>
+					<h1 className="text-3xl font-bold">{i18n._('Edit Post')}</h1>
 					<p className="text-muted-foreground">
-						Update your blog post or fragment
+						{i18n._('Update your blog post or fragment')}
 					</p>
 				</div>
 
@@ -1121,7 +1199,7 @@ function LegacyEditPost({
 					<Field
 						labelProps={{
 							htmlFor: fields.title.id,
-							children: 'Title',
+							children: i18n._('Title'),
 						}}
 						inputProps={{
 							...getInputProps(fields.title, { type: 'text' }),
@@ -1131,7 +1209,7 @@ function LegacyEditPost({
 					<Field
 						labelProps={{
 							htmlFor: fields.description.id,
-							children: 'Description',
+							children: i18n._('Description'),
 						}}
 						inputProps={{
 							...getInputProps(fields.description, { type: 'text' }),
@@ -1141,7 +1219,7 @@ function LegacyEditPost({
 					<Field
 						labelProps={{
 							htmlFor: fields.previewTitle.id,
-							children: 'Link preview title (optional)',
+							children: i18n._('Link preview title (optional)'),
 						}}
 						inputProps={{
 							...getInputProps(fields.previewTitle, { type: 'text' }),
@@ -1151,7 +1229,7 @@ function LegacyEditPost({
 					<TextareaField
 						labelProps={{
 							htmlFor: fields.previewDescription.id,
-							children: 'Link preview description (optional)',
+							children: i18n._('Link preview description (optional)'),
 						}}
 						textareaProps={getTextareaProps(fields.previewDescription)}
 						errors={fields.previewDescription.errors}
@@ -1160,7 +1238,7 @@ function LegacyEditPost({
 						<Field
 							labelProps={{
 								htmlFor: fields.previewImageId.id,
-								children: 'Link preview image ID (optional)',
+								children: i18n._('Link preview image ID (optional)'),
 							}}
 							inputProps={{
 								...getInputProps(fields.previewImageId, { type: 'text' }),
@@ -1179,7 +1257,7 @@ function LegacyEditPost({
 					<Field
 						labelProps={{
 							htmlFor: fields.slug.id,
-							children: 'Slug',
+							children: i18n._('Slug'),
 						}}
 						inputProps={{
 							...getInputProps(fields.slug, { type: 'text' }),
@@ -1192,14 +1270,14 @@ function LegacyEditPost({
 							type="button"
 							onClick={() => setShowDateField(true)}
 						>
-							Post is published. Edit the publish date?
+							{i18n._('Post is published. Edit the publish date?')}
 						</Button>
 					)}
 					{(showDateField || !post.publishAt) && (
 						<Field
 							labelProps={{
 								htmlFor: fields.publishAt.id,
-								children: 'Update publish date',
+								children: i18n._('Update publish date'),
 							}}
 							inputProps={{
 								...getInputProps(fields.publishAt, { type: 'datetime-local' }),
@@ -1209,7 +1287,9 @@ function LegacyEditPost({
 					)}
 
 					<div className="space-y-3">
-						<label className="block text-sm font-medium">Content</label>
+						<label className="block text-sm font-medium">
+							{i18n._('Content')}
+						</label>
 						<div className="rounded-lg border border-input bg-background shadow-sm">
 							<MDXEditorComponent
 								imageUploadHandler={handleImageUpload}
@@ -1244,7 +1324,7 @@ function LegacyEditPost({
 							disabled={isPending || isMediaUploading}
 							className="w-full"
 						>
-							Save Changes
+							{i18n._('Save Changes')}
 						</StatusButton>
 					</div>
 				</Form>

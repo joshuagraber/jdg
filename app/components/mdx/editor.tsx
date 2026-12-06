@@ -13,6 +13,7 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from '#app/components/ui/tooltip.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import {
 	ImagePicker,
 	type PickedImage,
@@ -225,7 +226,10 @@ export function MDXEditorComponent({
 	const trackLanguage = canonicalLanguage(captionLanguage)
 	const captionLanguageError =
 		captionFile && !trackLanguage
-			? 'Enter a valid caption language code, such as en or fr-CA.'
+			? i18n._(
+					'Enter a valid caption language code, such as {first} or {second}.',
+					{ first: 'en', second: 'fr-CA' },
+				)
 			: null
 	const canInsertVideo = Boolean(
 		(libraryVideo || selectedVideoFile) &&
@@ -390,14 +394,16 @@ export function MDXEditorComponent({
 				entries: [...entries],
 				uploadingIndex: index,
 			})
-			setMediaStatus(`Uploading ${entry.file.name}.`)
+			setMediaStatus(
+				i18n._('Uploading {fileName}.', { fileName: entry.file.name }),
+			)
 			const altText = entry.altText.trim()
 			try {
 				const url = await imageUploadHandler(entry.file, altText)
 				entries[index] = { ...entry, altText, result: { url } }
 			} catch (error) {
 				const message =
-					error instanceof Error ? error.message : 'Image upload failed'
+					error instanceof Error ? error.message : i18n._('Image upload failed')
 				entries[index] = { ...entry, result: { error: message } }
 				continue
 			}
@@ -414,7 +420,10 @@ export function MDXEditorComponent({
 		setIsUploading(false)
 		if (inserted) {
 			toast.success(
-				inserted === 1 ? 'Image inserted.' : `${inserted} images inserted.`,
+				i18n._(
+					'{inserted, plural, one {Image inserted.} other {{inserted} images inserted.}}',
+					{ inserted },
+				),
 			)
 		}
 		const failed = entries.filter(
@@ -426,9 +435,10 @@ export function MDXEditorComponent({
 		} else {
 			setImageBatch({ entries, range })
 			setMediaStatus(
-				failed === 1
-					? 'One image upload failed.'
-					: `${failed} image uploads failed.`,
+				i18n._(
+					'{failed, plural, one {One image upload failed.} other {{failed} image uploads failed.}}',
+					{ failed },
+				),
 			)
 			window.requestAnimationFrame(() => imageQueueHeadingRef.current?.focus())
 		}
@@ -477,7 +487,7 @@ export function MDXEditorComponent({
 		}
 		setReadingCaptions(true)
 		setCaptionError(null)
-		setMediaStatus('Reading captions…')
+		setMediaStatus(i18n._('Reading captions…'))
 		try {
 			let text: string
 			if (source instanceof File) {
@@ -486,7 +496,8 @@ export function MDXEditorComponent({
 				const response = await fetch(source.url, {
 					signal: AbortSignal.timeout(10_000),
 				})
-				if (!response.ok) throw new Error('Unable to load the video captions.')
+				if (!response.ok)
+					throw new Error(i18n._('Unable to load the video captions.'))
 				text = await response.text()
 			}
 			const transcript = webVttToTranscript(text)
@@ -503,7 +514,9 @@ export function MDXEditorComponent({
 			})
 		} catch (error) {
 			setCaptionError(
-				error instanceof Error ? error.message : 'Unable to read captions.',
+				error instanceof Error
+					? error.message
+					: i18n._('Unable to read captions.'),
 			)
 		} finally {
 			setMediaStatus('')
@@ -525,7 +538,7 @@ export function MDXEditorComponent({
 			captionLanguage: undefined,
 			source: {
 				url: video.url,
-				label: video.title || video.altText || 'Untitled video',
+				label: video.title || video.altText || '',
 				captions:
 					video.captionsUrl && video.captionsLanguage
 						? { url: video.captionsUrl, language: video.captionsLanguage }
@@ -549,7 +562,9 @@ export function MDXEditorComponent({
 			let captions = libraryVideo?.captions
 			if (selectedVideoFile && videoUploadHandler) {
 				setIsUploading(true)
-				setMediaStatus(`Uploading ${selectedVideoFile.name}.`)
+				setMediaStatus(
+					i18n._('Uploading {fileName}.', { fileName: selectedVideoFile.name }),
+				)
 				const description = videoDraft.description.trim()
 				const title = videoDraft.title.trim()
 				const result = captionFile
@@ -583,12 +598,12 @@ export function MDXEditorComponent({
 			)
 			if (!videoRecovery) setVideoDraft(null)
 			setMediaStatus('')
-			toast.success('Video inserted.')
+			toast.success(i18n._('Video inserted.'))
 			closeVideoEditor({ start: end, end })
 		} catch (error) {
 			setMediaStatus('')
 			setVideoError(
-				error instanceof Error ? error.message : 'Video upload failed',
+				error instanceof Error ? error.message : i18n._('Video upload failed'),
 			)
 		} finally {
 			setIsUploading(false)
@@ -604,7 +619,7 @@ export function MDXEditorComponent({
 			}),
 			getSelectionRange(),
 		)
-		toast.success('Image inserted.')
+		toast.success(i18n._('Image inserted.'))
 		focusAfterUpload({ start: end, end })
 	}
 
@@ -623,14 +638,14 @@ export function MDXEditorComponent({
 
 	function insertYoutube() {
 		if (editorLocked) return
-		const url = window.prompt('YouTube URL or video ID')
+		const url = window.prompt(i18n._('YouTube URL or video ID'))
 		if (!url) return
 		insertBlock(`::youtube{url="${url.trim()}"}\n`)
 	}
 
 	function insertPreview() {
 		if (editorLocked) return
-		const url = window.prompt('Preview URL')
+		const url = window.prompt(i18n._('Preview URL'))
 		if (!url) return
 		insertBlock(`::preview{url="${url.trim()}"}\n`)
 	}
@@ -653,7 +668,7 @@ export function MDXEditorComponent({
 							className="min-h-11 px-3"
 							onClick={() => setMode('edit')}
 						>
-							Edit
+							{i18n._('Edit')}
 						</Button>
 						<Button
 							type="button"
@@ -662,66 +677,75 @@ export function MDXEditorComponent({
 							className="min-h-11 px-3"
 							onClick={() => setMode('preview')}
 						>
-							Preview
+							{i18n._('Preview')}
 						</Button>
 					</div>
 
 					<ToolbarButton
-						label="Heading"
+						label={i18n._('Heading')}
 						onClick={() => insertBlock('## __content__')}
 					>
-						H2
-					</ToolbarButton>
-					<ToolbarButton label="Bold" onClick={() => wrapSelection('**')}>
-						B
-					</ToolbarButton>
-					<ToolbarButton label="Italic" onClick={() => wrapSelection('_')}>
-						I
-					</ToolbarButton>
-					<ToolbarButton label="Inline code" onClick={() => wrapSelection('`')}>
-						Code
-					</ToolbarButton>
-					<ToolbarButton label="Link" onClick={insertLink}>
-						Link
+						{i18n._('H2')}
 					</ToolbarButton>
 					<ToolbarButton
-						label="Bulleted list"
+						label={i18n._('Bold')}
+						onClick={() => wrapSelection('**')}
+					>
+						{i18n._('B')}
+					</ToolbarButton>
+					<ToolbarButton
+						label={i18n._('Italic')}
+						onClick={() => wrapSelection('_')}
+					>
+						{i18n._('I')}
+					</ToolbarButton>
+					<ToolbarButton
+						label={i18n._('Inline code')}
+						onClick={() => wrapSelection('`')}
+					>
+						{i18n._('Code')}
+					</ToolbarButton>
+					<ToolbarButton label={i18n._('Link')} onClick={insertLink}>
+						{i18n._('Link')}
+					</ToolbarButton>
+					<ToolbarButton
+						label={i18n._('Bulleted list')}
 						onClick={() => insertBlock('- __content__')}
 					>
-						List
+						{i18n._('List')}
 					</ToolbarButton>
 					<ToolbarButton
-						label="Code block"
+						label={i18n._('Code block')}
 						onClick={() => insertBlock('```\n__content__\n```')}
 					>
-						Block
+						{i18n._('Block')}
 					</ToolbarButton>
 					<ToolbarButton
-						label="Table"
+						label={i18n._('Table')}
 						onClick={() =>
 							insertBlock(
 								'| Column | Column |\n| --- | --- |\n| Value | Value |',
 							)
 						}
 					>
-						Table
+						{i18n._('Table')}
 					</ToolbarButton>
-					<ToolbarButton label="YouTube" onClick={insertYoutube}>
+					<ToolbarButton label={'YouTube'} onClick={insertYoutube}>
 						YT
 					</ToolbarButton>
-					<ToolbarButton label="Link preview" onClick={insertPreview}>
-						Preview
+					<ToolbarButton label={i18n._('Link preview')} onClick={insertPreview}>
+						{i18n._('Preview')}
 					</ToolbarButton>
 
 					<ImagePicker
 						onSelect={selectImage}
-						triggerLabel="Choose image"
+						triggerLabel={i18n._('Choose image')}
 						disabled={editorLocked}
 					/>
 
 					<input
 						ref={fileInputRef}
-						aria-label="Select images to upload"
+						aria-label={i18n._('Select images to upload')}
 						type="file"
 						accept="image/*"
 						multiple
@@ -739,7 +763,7 @@ export function MDXEditorComponent({
 						className="min-h-11"
 						onClick={() => fileInputRef.current?.click()}
 					>
-						Upload images
+						{i18n._('Upload images')}
 					</Button>
 					{videoUploadHandler ? (
 						<Button
@@ -751,7 +775,7 @@ export function MDXEditorComponent({
 							aria-expanded={Boolean(videoDraft)}
 							onClick={openVideoEditor}
 						>
-							Add video
+							{i18n._('Add video')}
 						</Button>
 					) : null}
 				</fieldset>
@@ -772,14 +796,14 @@ export function MDXEditorComponent({
 							tabIndex={-1}
 							className="text-sm font-medium"
 						>
-							Image uploads
+							{i18n._('Image uploads')}
 						</h2>
 						{editingImageAltText ? (
 							<p
 								id={`${imageQueueId}-help`}
 								className="text-sm text-muted-foreground"
 							>
-								Leave alt text blank for decorative images.
+								{i18n._('Leave alt text blank for decorative images.')}
 							</p>
 						) : null}
 						<ol className="space-y-3">
@@ -794,14 +818,14 @@ export function MDXEditorComponent({
 										<p className="break-all font-medium">{entry.file.name}</p>
 										{editingImageAltText ? (
 											<>
-												<Label htmlFor={id}>
-													Alt text{' '}
-													<span className="sr-only">for {entry.file.name}</span>
-												</Label>
+												<Label htmlFor={id}>{i18n._('Alt text')}</Label>
 												<Input
 													id={id}
 													className="min-h-11"
 													ref={index === 0 ? firstAltRef : undefined}
+													aria-label={i18n._('Alt text for {fileName}', {
+														fileName: entry.file.name,
+													})}
 													aria-describedby={`${imageQueueId}-help`}
 													value={entry.altText}
 													onChange={(event) => {
@@ -817,7 +841,7 @@ export function MDXEditorComponent({
 												/>
 											</>
 										) : imageBatch.uploadingIndex === index ? (
-											<p>Uploading…</p>
+											<p>{i18n._('Uploading…')}</p>
 										) : error !== undefined ? (
 											<>
 												<p id={id} className="text-destructive">
@@ -828,16 +852,20 @@ export function MDXEditorComponent({
 													size="sm"
 													variant="outline"
 													className="min-h-11"
-													aria-label={`Retry ${entry.file.name}`}
+													aria-label={i18n._('Retry {fileName}', {
+														fileName: entry.file.name,
+													})}
 													aria-describedby={id}
 													disabled={isUploading}
 													onClick={() => void uploadImages(index)}
 												>
-													Retry
+													{i18n._('Retry')}
 												</Button>
 											</>
 										) : (
-											<p>{entry.result ? 'Uploaded' : 'Queued'}</p>
+											<p>
+												{entry.result ? i18n._('Uploaded') : i18n._('Queued')}
+											</p>
 										)}
 									</li>
 								)
@@ -852,7 +880,7 @@ export function MDXEditorComponent({
 										className="min-h-11"
 										onClick={() => void uploadImages()}
 									>
-										Upload selected images
+										{i18n._('Upload selected images')}
 									</Button>
 								) : null}
 								<Button
@@ -862,7 +890,9 @@ export function MDXEditorComponent({
 									className="min-h-11"
 									onClick={() => {
 										setMediaStatus(
-											editingImageAltText ? '' : 'Failed uploads discarded.',
+											editingImageAltText
+												? ''
+												: i18n._('Failed uploads discarded.'),
 										)
 										const range = imageBatch.range
 										closeImageBatch(
@@ -875,8 +905,8 @@ export function MDXEditorComponent({
 									}}
 								>
 									{editingImageAltText
-										? 'Cancel image uploads'
-										: 'Discard failed uploads'}
+										? i18n._('Cancel image uploads')
+										: i18n._('Discard failed uploads')}
 								</Button>
 							</div>
 						)}
@@ -890,18 +920,24 @@ export function MDXEditorComponent({
 						className="min-w-0 space-y-3 border-b border-input p-3"
 					>
 						<h2 id={videoEditorId} className="text-sm font-medium">
-							Add video
+							{i18n._('Add video')}
 						</h2>
 						<p
 							id={`${videoEditorId}-recovery`}
 							className="text-sm text-muted-foreground"
 						>
 							{videoRecovery
-								? 'Video text is included in draft recovery. After reopening the editor, select your video and caption files again.'
-								: 'Insert the video before leaving or reloading to keep its title, description, and transcript in the post.'}
+								? i18n._(
+										'Video text is included in draft recovery. After reopening the editor, select your video and caption files again.',
+									)
+								: i18n._(
+										'Insert the video before leaving or reloading to keep its title, description, and transcript in the post.',
+									)}
 						</p>
 						<div className="space-y-1">
-							<Label htmlFor={`${videoEditorId}-file`}>Upload a video</Label>
+							<Label htmlFor={`${videoEditorId}-file`}>
+								{i18n._('Upload a video')}
+							</Label>
 							<Input
 								ref={videoUploadInputRef}
 								id={`${videoEditorId}-file`}
@@ -950,14 +986,16 @@ export function MDXEditorComponent({
 								id={`${videoEditorId}-formats`}
 								className="text-sm text-muted-foreground"
 							>
-								MP4, WebM, or QuickTime, up to 500 MB.
+								{i18n._('MP4, WebM, or QuickTime, up to 500 MB.')}
 							</p>
 							{missingVideoFile ? (
 								<p
 									id={`${videoEditorId}-missing-file`}
 									className="break-words text-sm"
 								>
-									Select the file again: {missingVideoFile.fileName}
+									{i18n._('Select the file again: {fileName}', {
+										fileName: missingVideoFile.fileName,
+									})}
 								</p>
 							) : null}
 						</div>
@@ -967,13 +1005,15 @@ export function MDXEditorComponent({
 						/>
 						{libraryVideo ? (
 							<p className="break-words text-sm">
-								Selected {libraryVideo.label}
+								{i18n._('Selected {label}', {
+									label: libraryVideo.label || i18n._('Untitled video'),
+								})}
 							</p>
 						) : null}
 						{pendingVideoFile ? (
 							<div className="space-y-1">
 								<Label htmlFor={`${videoEditorId}-captions`}>
-									Caption file (optional)
+									{i18n._('Caption file (optional)')}
 								</Label>
 								<Input
 									ref={captionInputRef}
@@ -1005,21 +1045,24 @@ export function MDXEditorComponent({
 									id={`${videoEditorId}-caption-help`}
 									className="text-sm text-muted-foreground"
 								>
-									Add a WebVTT (.vtt) file up to 256 KB. Its text fills an empty
-									transcript.
+									{i18n._(
+										'Add a WebVTT (.vtt) file up to 256 KB. Its text fills an empty transcript.',
+									)}
 								</p>
 								{missingCaptionFile ? (
 									<p
 										id={`${videoEditorId}-missing-caption`}
 										className="break-words text-sm"
 									>
-										Select the caption file again: {missingCaptionFile}
+										{i18n._('Select the caption file again: {fileName}', {
+											fileName: missingCaptionFile,
+										})}
 									</p>
 								) : null}
 								{videoDraft.captionFileName || captionFile ? (
 									<>
 										<Label htmlFor={`${videoEditorId}-caption-language`}>
-											Caption language
+											{i18n._('Caption language')}
 										</Label>
 										<Input
 											id={`${videoEditorId}-caption-language`}
@@ -1046,7 +1089,9 @@ export function MDXEditorComponent({
 											}
 										>
 											{captionLanguageError ??
-												'Enter the language of the caption text as a code, such as en or fr-CA.'}
+												i18n._(
+													'Enter the language of the caption text as a code, such as en or fr-CA.',
+												)}
 										</p>
 										<Button
 											type="button"
@@ -1062,14 +1107,16 @@ export function MDXEditorComponent({
 												captionInputRef.current?.focus()
 											}}
 										>
-											Remove caption file
+											{i18n._('Remove caption file')}
 										</Button>
 									</>
 								) : null}
 							</div>
 						) : null}
 						<div className="space-y-1">
-							<Label htmlFor={`${videoEditorId}-title`}>Video title</Label>
+							<Label htmlFor={`${videoEditorId}-title`}>
+								{i18n._('Video title')}
+							</Label>
 							<Input
 								ref={videoTitleRef}
 								id={`${videoEditorId}-title`}
@@ -1085,7 +1132,7 @@ export function MDXEditorComponent({
 						</div>
 						<div className="space-y-1">
 							<Label htmlFor={`${videoEditorId}-description`}>
-								Video description
+								{i18n._('Video description')}
 							</Label>
 							<Input
 								id={`${videoEditorId}-description`}
@@ -1100,7 +1147,9 @@ export function MDXEditorComponent({
 							/>
 						</div>
 						<div className="space-y-1">
-							<Label htmlFor={`${videoEditorId}-transcript`}>Transcript</Label>
+							<Label htmlFor={`${videoEditorId}-transcript`}>
+								{i18n._('Transcript')}
+							</Label>
 							<Textarea
 								id={`${videoEditorId}-transcript`}
 								aria-describedby={`${videoEditorId}-transcript-help`}
@@ -1117,8 +1166,9 @@ export function MDXEditorComponent({
 								id={`${videoEditorId}-transcript-help`}
 								className="text-sm text-muted-foreground"
 							>
-								Include speech, relevant sounds, and essential visual
-								information. The transcript appears below the video.
+								{i18n._(
+									'Include speech, relevant sounds, and essential visual information. The transcript appears below the video.',
+								)}
 							</p>
 							{libraryCaptions ? (
 								<Button
@@ -1128,8 +1178,8 @@ export function MDXEditorComponent({
 									onClick={() => void readCaptionTranscript(libraryCaptions)}
 								>
 									{videoDraft.transcript.trim()
-										? 'Replace transcript with captions'
-										: 'Use captions as transcript'}
+										? i18n._('Replace transcript with captions')
+										: i18n._('Use captions as transcript')}
 								</Button>
 							) : null}
 						</div>
@@ -1155,10 +1205,10 @@ export function MDXEditorComponent({
 								onClick={() => void insertVideo()}
 							>
 								{videoError
-									? 'Retry upload'
+									? i18n._('Retry upload')
 									: selectedVideoFile || missingVideoFile
-										? 'Upload and insert video'
-										: 'Insert video'}
+										? i18n._('Upload and insert video')
+										: i18n._('Insert video')}
 							</Button>
 							<Button
 								type="button"
@@ -1170,7 +1220,7 @@ export function MDXEditorComponent({
 									closeVideoEditor(videoDraft.range)
 								}}
 							>
-								Cancel
+								{i18n._('Cancel')}
 							</Button>
 						</div>
 					</fieldset>
@@ -1182,7 +1232,7 @@ export function MDXEditorComponent({
 						id={textareaId}
 						lang={contentLanguage}
 						dir={contentDirection}
-						aria-label={textareaId ? undefined : 'Content'}
+						aria-label={textareaId ? undefined : i18n._('Content')}
 						value={markdown}
 						onChange={(event) => onChange(event.currentTarget.value)}
 						onDragOver={(event) => {
@@ -1213,7 +1263,7 @@ export function MDXEditorComponent({
 					<div className={cn('min-h-[400px] bg-background p-4', className)}>
 						{previewFetcher.state !== 'idle' ? (
 							<p className="text-sm text-muted-foreground">
-								Rendering preview...
+								{i18n._('Rendering preview...')}
 							</p>
 						) : previewError ? (
 							<pre className="whitespace-pre-wrap rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
@@ -1228,7 +1278,9 @@ export function MDXEditorComponent({
 								<MDXPreview code={previewCode} />
 							</div>
 						) : (
-							<p className="text-sm text-muted-foreground">No preview yet.</p>
+							<p className="text-sm text-muted-foreground">
+								{i18n._('No preview yet.')}
+							</p>
 						)}
 					</div>
 				)}

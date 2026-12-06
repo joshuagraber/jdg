@@ -11,6 +11,11 @@ import getPort, { portNumbers } from 'get-port'
 import helmet from 'helmet'
 import morgan from 'morgan'
 import { type ServerBuild } from 'react-router'
+import {
+	allowsPseudoUi,
+	wantsPseudoUi,
+	withPseudoUi,
+} from '#app/i18n/request.server.ts'
 import { decodeUrlForLog } from '#app/utils/url.ts'
 
 const MODE = process.env.NODE_ENV ?? 'development'
@@ -37,7 +42,13 @@ const viteDevServer = IS_PROD
 	? undefined
 	: await import('vite').then((vite) =>
 			vite.createServer({
-				server: { middlewareMode: true },
+				cacheDir: process.env.VITE_CACHE_DIR,
+				server: {
+					middlewareMode: true,
+					ws: process.env.PLAYWRIGHT_TEST_BASE_URL
+						? { port: Number(process.env.PORT || 3000) + 1000 }
+						: undefined,
+				},
 			}),
 		)
 
@@ -246,6 +257,15 @@ app.use(
 
 app.all(
 	'*',
+	(req, res, next) => {
+		if (!allowsPseudoUi(MODE)) return next()
+		res.vary('Cookie')
+		if (!wantsPseudoUi(MODE, req.get('Cookie'))) return next()
+
+		res.set('Cache-Control', 'private, no-store')
+		res.set('X-Robots-Tag', 'noindex, nofollow')
+		void withPseudoUi(next).catch(next)
+	},
 	createRequestHandler({
 		getLoadContext: (_: any, res: any) => ({
 			cspNonce: res.locals.cspNonce,

@@ -1,5 +1,6 @@
 import { Link, type LoaderFunctionArgs, useLoaderData } from 'react-router'
 import { Time } from '#app/components/time.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server.ts'
 
 type WheelPoemRecord = {
@@ -84,24 +85,28 @@ export default function AdminUserCreatedIndexRoute() {
 		<div className="container flex flex-col gap-8 pb-16 pt-8">
 			<div className="space-y-2">
 				<h1 className="text-3xl font-semibold text-foreground">
-					Records created by user interactivity
+					{i18n._('Records created by user interactivity')}
 				</h1>
 				<p className="text-muted-foreground">
-					View data captured from interactive experiments.
+					{i18n._('View data captured from interactive experiments.')}
 				</p>
 			</div>
 
 			<section className="space-y-4">
 				<div>
-					<h2 className="text-xl font-semibold text-foreground">Wheel poems</h2>
+					<h2 className="text-xl font-semibold text-foreground">
+						{i18n._('Wheel poems')}
+					</h2>
 					<p className="text-sm text-muted-foreground">
-						Most recent sessions saved from the Wheel Poem experiment.
+						{i18n._(
+							'Most recent sessions saved from the Wheel Poem experiment.',
+						)}
 					</p>
 				</div>
 
 				{wheelPoems.length === 0 ? (
 					<p className="text-muted-foreground">
-						No wheel poem sessions have been recorded yet.
+						{i18n._('No wheel poem sessions have been recorded yet.')}
 					</p>
 				) : (
 					<ul className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border/60 bg-card">
@@ -116,18 +121,26 @@ export default function AdminUserCreatedIndexRoute() {
 											{record.text
 												? record.text.slice(0, 80) +
 													(record.text.length > 80 ? '…' : '')
-												: '(empty)'}
+												: i18n._('(empty)')}
 										</span>
-											<Time
-												time={record.sessionUpdatedAt}
-												formatStyle="dateTime"
-												className="text-xs text-muted-foreground"
-											/>
+										<Time
+											time={record.sessionUpdatedAt}
+											formatStyle="dateTime"
+											className="text-xs text-muted-foreground"
+										/>
 									</div>
 									<div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-										<span>Session: {record.sessionId}</span>
+										<span>
+											{i18n._('Session: {sessionId}', {
+												sessionId: record.sessionId,
+											})}
+										</span>
 										{typeof record.wheelSize === 'number' ? (
-											<span>Wheel size: {record.wheelSize.toFixed(2)}</span>
+											<span>
+												{i18n._('Wheel size: {size}', {
+													size: record.wheelSize.toFixed(2),
+												})}
+											</span>
 										) : null}
 									</div>
 								</Link>
@@ -140,17 +153,18 @@ export default function AdminUserCreatedIndexRoute() {
 			<section className="space-y-4">
 				<div>
 					<h2 className="text-xl font-semibold text-foreground">
-						Mathews&apos; Algorithm
+						{i18n._("Mathews' Algorithm")}
 					</h2>
 					<p className="text-sm text-muted-foreground">
-						Most recent sessions saved from the Mathews&apos; Algorithm
-						experiment.
+						{i18n._(
+							"Most recent sessions saved from the Mathews' Algorithm experiment.",
+						)}
 					</p>
 				</div>
 
 				{mathewsAlgorithms.length === 0 ? (
 					<p className="text-muted-foreground">
-						No Mathews&apos; Algorithm sessions have been recorded yet.
+						{i18n._("No Mathews' Algorithm sessions have been recorded yet.")}
 					</p>
 				) : (
 					<ul className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border/60 bg-card">
@@ -162,18 +176,28 @@ export default function AdminUserCreatedIndexRoute() {
 								>
 									<div className="flex items-center justify-between gap-3">
 										<span className="text-sm font-medium text-foreground group-hover:text-primary">
-											{record.size}×{record.size} table, {record.filledCells}{' '}
-											filled cells
+											{i18n._(
+												'{size}\u00d7{size} table, {filledCells} filled cells',
+												{ size: record.size, filledCells: record.filledCells },
+											)}
 										</span>
-											<Time
-												time={record.sessionUpdatedAt}
-												formatStyle="dateTime"
-												className="text-xs text-muted-foreground"
-											/>
+										<Time
+											time={record.sessionUpdatedAt}
+											formatStyle="dateTime"
+											className="text-xs text-muted-foreground"
+										/>
 									</div>
 									<div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-										<span>Session: {record.sessionId}</span>
-										<span>Shift passes: {record.shiftPasses}</span>
+										<span>
+											{i18n._('Session: {sessionId}', {
+												sessionId: record.sessionId,
+											})}
+										</span>
+										<span>
+											{i18n._('Shift passes: {passes}', {
+												passes: record.shiftPasses,
+											})}
+										</span>
 									</div>
 								</Link>
 							</li>

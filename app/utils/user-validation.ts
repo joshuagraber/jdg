@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { i18n } from '#app/i18n/index.ts'
 
 export const USERNAME_MIN_LENGTH = 3
 export const USERNAME_MAX_LENGTH = 20
@@ -6,12 +7,13 @@ export const USERNAME_MAX_LENGTH = 20
 export const UsernameSchema = z
 	.string({
 		error: (issue) =>
-			issue.input === undefined ? 'Username is required' : undefined,
+			issue.input === undefined ? i18n._('Username is required') : undefined,
 	})
-	.min(USERNAME_MIN_LENGTH, { message: 'Username is too short' })
-	.max(USERNAME_MAX_LENGTH, { message: 'Username is too long' })
+	.min(USERNAME_MIN_LENGTH, { error: () => i18n._('Username is too short') })
+	.max(USERNAME_MAX_LENGTH, { error: () => i18n._('Username is too long') })
 	.regex(/^[a-zA-Z0-9_]+$/, {
-		message: 'Username can only include letters, numbers, and underscores',
+		error: () =>
+			i18n._('Username can only include letters, numbers, and underscores'),
 	})
 	// users can type the username in any case, but we store it in lowercase
 	.transform((value) => value.toLowerCase())
@@ -19,25 +21,25 @@ export const UsernameSchema = z
 export const PasswordSchema = z
 	.string({
 		error: (issue) =>
-			issue.input === undefined ? 'Password is required' : undefined,
+			issue.input === undefined ? i18n._('Password is required') : undefined,
 	})
-	.min(6, { message: 'Password is too short' })
-	.max(100, { message: 'Password is too long' })
+	.min(6, { error: () => i18n._('Password is too short') })
+	.max(100, { error: () => i18n._('Password is too long') })
 export const NameSchema = z
 	.string({
 		error: (issue) =>
-			issue.input === undefined ? 'Name is required' : undefined,
+			issue.input === undefined ? i18n._('Name is required') : undefined,
 	})
-	.min(3, { message: 'Name is too short' })
-	.max(40, { message: 'Name is too long' })
+	.min(3, { error: () => i18n._('Name is too short') })
+	.max(40, { error: () => i18n._('Name is too long') })
 export const EmailSchema = z
 	.string({
 		error: (issue) =>
-			issue.input === undefined ? 'Email is required' : undefined,
+			issue.input === undefined ? i18n._('Email is required') : undefined,
 	})
-	.email({ message: 'Email is invalid' })
-	.min(3, { message: 'Email is too short' })
-	.max(100, { message: 'Email is too long' })
+	.email({ error: () => i18n._('Email is invalid') })
+	.min(3, { error: () => i18n._('Email is too short') })
+	.max(100, { error: () => i18n._('Email is too long') })
 	// users can type the email in any case, but we store it in lowercase
 	.transform((value) => value.toLowerCase())
 
@@ -48,7 +50,21 @@ export const PasswordAndConfirmPasswordSchema = z
 			ctx.addIssue({
 				path: ['confirmPassword'],
 				code: 'custom',
-				message: 'The passwords must match',
+				message: i18n._('The passwords must match'),
 			})
 		}
+	})
+
+export const VerificationCodeSchema = z
+	.string({
+		error: (issue) =>
+			issue.input === undefined
+				? i18n._('Invalid input: expected string, received undefined')
+				: undefined,
+	})
+	.min(6, {
+		error: () => i18n._('Too small: expected string to have >=6 characters'),
+	})
+	.max(6, {
+		error: () => i18n._('Too big: expected string to have <=6 characters'),
 	})

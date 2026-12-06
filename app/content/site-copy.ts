@@ -1,131 +1,264 @@
+import { i18n } from '#app/i18n/index.ts'
+
 /**
  * App-owned copy lives here so the route components stay structural.
- * This is the first seam for the future locale catalog; post and publication
- * content remains data-backed until the fragments i18n spike.
+ * Post and publication content remains data-backed.
  */
 export const siteCopy = {
 	site: {
 		name: 'Joshua D. Graber',
 		shortName: 'JDG',
-		description: 'writing | programming | editing',
+		get description() {
+			return i18n._('writing | programming | editing')
+		},
 		footer: '© Joshua D. Graber',
 	},
 	nav: {
-		writing: 'Writing',
-		fragments: 'Fragments',
-		experiments: 'Experiments',
-		software: 'Software',
-		editing: 'Editing',
-		contact: 'Contact',
-		admin: 'Admin',
+		get writing() {
+			return i18n._('Writing')
+		},
+		get fragments() {
+			return i18n._('Fragments')
+		},
+		get experiments() {
+			return i18n._('Experiments')
+		},
+		get software() {
+			return i18n._('Software')
+		},
+		get editing() {
+			return i18n._('Editing')
+		},
+		get contact() {
+			return i18n._('Contact')
+		},
+		get admin() {
+			return i18n._('Admin')
+		},
 	},
 	theme: {
-		change: 'Change theme',
-		light: 'Light',
-		dark: 'Dark',
-		system: 'System',
+		get change() {
+			return i18n._('Change theme')
+		},
+		get light() {
+			return i18n._('Light')
+		},
+		get dark() {
+			return i18n._('Dark')
+		},
+		get system() {
+			return i18n._('System')
+		},
 	},
 	pagination: {
-		navigation: 'Pagination',
-		first: 'First page',
-		previous: 'Previous page',
-		next: 'Next page',
-		last: 'Last page',
-		current: 'current page',
+		get navigation() {
+			return i18n._('Pagination')
+		},
+		get first() {
+			return i18n._('First page')
+		},
+		get previous() {
+			return i18n._('Previous page')
+		},
+		get next() {
+			return i18n._('Next page')
+		},
+		get last() {
+			return i18n._('Last page')
+		},
 	},
 	home: {
-		greeting: 'Hi, I’m Joshua.',
-		intro: 'I create writing, collage art, and software. I have done a lot of jobs.',
-		aside:
-			'This is a home for sharing creative work I’m playing with and thinking through, and sharing projects I\'m proud of.',
-		writingLabel: 'Writing',
-		writingHeading: 'Essays, stories, and audio work',
-		writingDescription:
-			'Fiction, poetry, essays, and genre-bending work, alongside audio documentary and other collaborations.',
-		publicationHeading: 'Recent publications',
-		exploreWriting: 'Explore the writing →',
-		fragmentsLabel: 'Fragments',
-		fragmentsHeading: 'Short pieces, notes, and observations',
-		allFragments: 'All fragments →',
-		experimentsLabel: 'Experiments',
-		experimentsHeading: 'Small projects at the edge of language and code',
-		experimentsDescription:
-			'Experiments in digital poetics, programming, and whatever happens between the two.',
-		workLabel: 'Elsewhere',
-		workHeading: 'Editing and software',
-		workDescription:
-			'I work with writers, teams, and organizations on words, interfaces, and systems.',
-		otherWork: 'Other work',
-		sayHello: 'Say hello',
+		get greeting() {
+			return i18n._('Hi, I’m Joshua.')
+		},
+		get intro() {
+			return i18n._(
+				'I create writing, collage art, and software. I have done a lot of jobs.',
+			)
+		},
+		get aside() {
+			return i18n._(
+				"This is a home for sharing creative work I’m playing with and thinking through, and sharing projects I'm proud of.",
+			)
+		},
+		get writingLabel() {
+			return i18n._('Writing')
+		},
+		get writingHeading() {
+			return i18n._('Essays, stories, and audio work')
+		},
+		get writingDescription() {
+			return i18n._(
+				'Fiction, poetry, essays, and genre-bending work, alongside audio documentary and other collaborations.',
+			)
+		},
+		get publicationHeading() {
+			return i18n._('Recent publications')
+		},
+		get exploreWriting() {
+			return i18n._('Explore the writing →')
+		},
+		get fragmentsLabel() {
+			return i18n._('Fragments')
+		},
+		get fragmentsHeading() {
+			return i18n._('Short pieces, notes, and observations')
+		},
+		get allFragments() {
+			return i18n._('All fragments →')
+		},
+		get experimentsLabel() {
+			return i18n._('Experiments')
+		},
+		get experimentsHeading() {
+			return i18n._('Small projects at the edge of language and code')
+		},
+		get experimentsDescription() {
+			return i18n._(
+				'Experiments in digital poetics, programming, and whatever happens between the two.',
+			)
+		},
+		get workLabel() {
+			return i18n._('Elsewhere')
+		},
+		get workHeading() {
+			return i18n._('Editing and software')
+		},
+		get workDescription() {
+			return i18n._(
+				'I work with writers, teams, and organizations on words, interfaces, and systems.',
+			)
+		},
+		get otherWork() {
+			return i18n._('Other work')
+		},
+		get sayHello() {
+			return i18n._('Say hello')
+		},
 	},
 	writing: {
-		title: 'Writing',
-		introBeforeUniversity: 'I’m trained as a fiction writer (M.F.A., ',
-		introAfterUniversity:
-			') and have published fiction, poetry, essays, and genre-bending work in journals and publications including Guernica, diagram, Glimmer Train, The New Guard Review’s BANG!, the Pittsburgh Post-Gazette, Adroit Journal, and Art Review.',
-		audioBeforeCoolMolecules:
-			'I also write and produce audio documentary, and I’m a founder of the storytelling collective ',
-		audioAfterCoolMolecules: '.',
-		publications: 'Recent publications',
-		fragments: 'Recent fragments',
-		viewFragments: 'View all fragments →',
+		get title() {
+			return i18n._('Writing')
+		},
+		get publications() {
+			return i18n._('Recent publications')
+		},
+		get fragments() {
+			return i18n._('Recent fragments')
+		},
+		get viewFragments() {
+			return i18n._('View all fragments →')
+		},
 	},
 	editing: {
-		title: 'Editing',
-		intro:
-			'For nearly 15 years, I’ve worked as a literary editor of prose and poetry.',
-		experienceBeforeHotMetal:
-			'As an undergraduate, I became the founding executive editor of The Quaker. In graduate school, I served as fiction editor for ',
-		experienceBetweenHotMetalAsterix: ' and managing editor for ',
-		experienceBetweenAsterixWordWest:
-			'. After earning my degree, I became the founding fiction editor of ',
-		experienceAfterWordWest:
-			', working on an array of remarkable books across styles and genres.',
-		pressBeforeReedsy: 'or check out ',
-		reedsyLink: 'my profile on Reedsy',
-		availability: 'I’m available for freelance editorial work—',
-		sayHello: 'Say hello',
+		get title() {
+			return i18n._('Editing')
+		},
+		get intro() {
+			return i18n._(
+				'For nearly 15 years, I’ve worked as a literary editor of prose and poetry.',
+			)
+		},
 	},
 	software: {
-		title: 'Software',
-		intro:
-			'I build software that helps people find, understand, and use information.',
-		current:
-			'I currently work as a software engineer for Aura, a consumer digital safety company. I also maintain open-source client applications for the Police Data Accessibility Project, dedicated to making police data accessible to researchers, journalists, and communities impacted by policing.',
-		projects: 'Selected projects',
-		previewLabel: 'Project preview',
-		openLabel: 'Open project',
-		availability:
-			'I’m occasionally available for engineering projects on a freelance basis.',
-		sayHello: 'Get in touch',
+		get title() {
+			return i18n._('Software')
+		},
+		get intro() {
+			return i18n._(
+				'I build software that helps people find, understand, and use information.',
+			)
+		},
+		get current() {
+			return i18n._(
+				'I currently work as a software engineer for Aura, a consumer digital safety company. I also maintain open-source client applications for the Police Data Accessibility Project, dedicated to making police data accessible to researchers, journalists, and communities impacted by policing.',
+			)
+		},
+		get projects() {
+			return i18n._('Selected projects')
+		},
+		get previewLabel() {
+			return i18n._('Project preview')
+		},
+		get openLabel() {
+			return i18n._('Open project')
+		},
+		get availability() {
+			return i18n._(
+				'I’m occasionally available for engineering projects on a freelance basis.',
+			)
+		},
+		get sayHello() {
+			return i18n._('Get in touch')
+		},
 	},
 	contact: {
-		title: 'Say hello',
-		intro:
-			'For editorial, software, or other work, send a note. I’ll get back to you as soon as I can.',
-		name: 'What is your name?',
-		email: 'What is your email address?',
-		message: 'What is your comment or question?',
-		submit: 'Send message',
-		validation: {
-			nameRequired: 'Name is required',
-			emailInvalid: 'Invalid email address',
-			messageRequired: 'Message is required',
+		get title() {
+			return i18n._('Say hello')
 		},
-		sentTitle: 'Message sent',
-		sentDescription:
-			"Thank you for saying hello. I'll get back to you as quickly as possible.",
-		sendError: 'Unable to send your message right now. Please try again.',
+		get intro() {
+			return i18n._(
+				'For editorial, software, or other work, send a note. I’ll get back to you as soon as I can.',
+			)
+		},
+		get name() {
+			return i18n._('What is your name?')
+		},
+		get email() {
+			return i18n._('What is your email address?')
+		},
+		get message() {
+			return i18n._('What is your comment or question?')
+		},
+		get submit() {
+			return i18n._('Send message')
+		},
+		validation: {
+			get nameRequired() {
+				return i18n._('Name is required')
+			},
+			get emailInvalid() {
+				return i18n._('Invalid email address')
+			},
+			get messageRequired() {
+				return i18n._('Message is required')
+			},
+		},
+		get sentTitle() {
+			return i18n._('Message sent')
+		},
+		get sentDescription() {
+			return i18n._(
+				"Thank you for saying hello. I'll get back to you as quickly as possible.",
+			)
+		},
+		get sendError() {
+			return i18n._('Unable to send your message right now. Please try again.')
+		},
 	},
 	fragments: {
-		title: 'Fragments',
-		intro: "The closest I'll ever come to blogging.",
-		readPost: 'Read fragment',
+		get title() {
+			return i18n._('Fragments')
+		},
+		get intro() {
+			return i18n._("The closest I'll ever come to blogging.")
+		},
+		get readPost() {
+			return i18n._('Read fragment')
+		},
 	},
 	experiments: {
-		title: 'Experiments',
-		intro: 'Experiments in digital poetics and programming.',
-		category: 'Digital poetics',
-		enter: 'Try experiment',
+		get title() {
+			return i18n._('Experiments')
+		},
+		get intro() {
+			return i18n._('Experiments in digital poetics and programming.')
+		},
+		get category() {
+			return i18n._('Digital poetics')
+		},
+		get enter() {
+			return i18n._('Try experiment')
+		},
 	},
 } as const

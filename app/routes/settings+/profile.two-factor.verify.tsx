@@ -15,6 +15,7 @@ import { z } from 'zod'
 import { ErrorList, OTPField } from '#app/components/forms.tsx'
 import { Icon } from '#app/components/ui/icon.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { isCodeValid } from '#app/routes/_auth+/verify.server.ts'
 import { requireUserId } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
@@ -22,18 +23,19 @@ import { getDomainUrl, useIsPending } from '#app/utils/misc.tsx'
 import { type SEOHandle } from '#app/utils/seo.ts'
 import { redirectWithToast } from '#app/utils/toast.server.ts'
 import { getTOTPAuthUri } from '#app/utils/totp.server.ts'
+import { VerificationCodeSchema } from '#app/utils/user-validation.ts'
 import { type BreadcrumbHandle } from './profile.tsx'
 import { twoFAVerificationType } from './profile.two-factor.tsx'
 
 export const handle: BreadcrumbHandle & SEOHandle = {
-	breadcrumb: <Icon name="check">Verify</Icon>,
+	breadcrumb: () => <Icon name="check">{i18n._('Verify')}</Icon>,
 	getSitemapEntries: () => null,
 }
 
 const CancelSchema = z.object({ intent: z.literal('cancel') })
 const VerifySchema = z.object({
 	intent: z.literal('verify'),
-	code: z.string().min(6).max(6),
+	code: VerificationCodeSchema,
 })
 
 const ActionSchema = z.discriminatedUnion('intent', [
@@ -93,7 +95,7 @@ export async function action({ request }: ActionFunctionArgs) {
 					ctx.addIssue({
 						path: ['code'],
 						code: z.ZodIssueCode.custom,
-						message: `Invalid code`,
+						message: i18n._('Invalid code'),
 					})
 					return z.NEVER
 				}
@@ -124,8 +126,8 @@ export async function action({ request }: ActionFunctionArgs) {
 			})
 			return redirectWithToast('/settings/profile/two-factor', {
 				type: 'success',
-				title: 'Enabled',
-				description: 'Two-factor authentication has been enabled.',
+				title: i18n._('Enabled'),
+				description: i18n._('Two-factor authentication has been enabled.'),
 			})
 		}
 	}
@@ -152,26 +154,25 @@ export default function TwoFactorRoute() {
 	return (
 		<div>
 			<div className="flex flex-col items-center gap-4">
-				<img alt="qr code" src={data.qrCode} className="h-56 w-56" />
-				<p>Scan this QR code with your authenticator app.</p>
+				<img alt={i18n._('qr code')} src={data.qrCode} className="h-56 w-56" />
+				<p>{i18n._('Scan this QR code with your authenticator app.')}</p>
 				<p className="text-sm">
-					If you cannot scan the QR code, you can manually add this account to
-					your authenticator app using this code:
+					{i18n._(
+						'If you cannot scan the QR code, you can manually add this account to your authenticator app using this code:',
+					)}
 				</p>
 				<div className="p-3">
 					<pre
 						className="whitespace-pre-wrap break-all text-sm"
-						aria-label="One-time Password URI"
+						aria-label={i18n._('One-time Password URI')}
 					>
 						{data.otpUri}
 					</pre>
 				</div>
 				<p className="text-sm">
-					Once you've added the account, enter the code from your authenticator
-					app below. Once you enable 2FA, you will need to enter a code from
-					your authenticator app every time you log in or perform important
-					actions. Do not lose access to your authenticator app, or you will
-					lose access to your account.
+					{i18n._(
+						"Once you've added the account, enter the code from your authenticator app below. Once you enable 2FA, you will need to enter a code from your authenticator app every time you log in or perform important actions. Do not lose access to your authenticator app, or you will lose access to your account.",
+					)}
 				</p>
 				<div className="flex w-full max-w-xs flex-col justify-center gap-4">
 					<Form method="POST" {...getFormProps(form)} className="flex-1">
@@ -179,7 +180,7 @@ export default function TwoFactorRoute() {
 							<OTPField
 								labelProps={{
 									htmlFor: fields.code.id,
-									children: 'Code',
+									children: i18n._('Code'),
 								}}
 								inputProps={{
 									...getInputProps(fields.code, { type: 'text' }),
@@ -208,7 +209,7 @@ export default function TwoFactorRoute() {
 								name="intent"
 								value="verify"
 							>
-								Submit
+								{i18n._('Submit')}
 							</StatusButton>
 							<StatusButton
 								className="w-full"
@@ -225,7 +226,7 @@ export default function TwoFactorRoute() {
 								value="cancel"
 								disabled={isPending}
 							>
-								Cancel
+								{i18n._('Cancel')}
 							</StatusButton>
 						</div>
 					</Form>

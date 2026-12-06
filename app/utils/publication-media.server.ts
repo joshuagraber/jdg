@@ -6,6 +6,7 @@ import remarkDirective from 'remark-directive'
 import remarkGfm from 'remark-gfm'
 import type { Node } from 'unist'
 import { visit } from 'unist-util-visit'
+import { i18n } from '#app/i18n/index.ts'
 
 type MediaAsset = {
 	id: string
@@ -207,15 +208,29 @@ export function resolveMediaManifest(
 		const assets = type === 'image' ? images : videos
 		const matches = assets.filter((asset) => asset[field] === value)
 		if (matches.length === 0)
-			issues.add(`The ${type} "${value}" was not found.`)
+			issues.add(
+				type === 'image'
+					? i18n._('The image "{value}" was not found.', { value })
+					: i18n._('The video "{value}" was not found.', { value }),
+			)
 		for (const asset of matches) {
 			if (requiresCaptions && !asset.captions) {
-				issues.add(`The captions for video "${value}" were not found.`)
+				issues.add(
+					i18n._('The captions for video "{value}" were not found.', { value }),
+				)
 				continue
 			}
 			if (unavailable(asset, type)) {
 				issues.add(
-					`The ${type} "${value}" is unavailable. Replace it in the content.`,
+					type === 'image'
+						? i18n._(
+								'The image "{value}" is unavailable. Replace it in the content.',
+								{ value },
+							)
+						: i18n._(
+								'The video "{value}" is unavailable. Replace it in the content.',
+								{ value },
+							),
 				)
 				continue
 			}
@@ -227,7 +242,9 @@ export function resolveMediaManifest(
 	if (previewImageId) {
 		const preview = images.find((image) => image.id === previewImageId)
 		if (!preview || unavailable(preview, 'image')) {
-			issues.add('The link preview image is unavailable. Select another image.')
+			issues.add(
+				i18n._('The link preview image is unavailable. Select another image.'),
+			)
 		} else {
 			imageEntries.push({ imageId: previewImageId, kind: 'preview' })
 		}
