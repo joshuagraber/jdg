@@ -132,6 +132,9 @@ type MediaCatalog = Awaited<ReturnType<typeof loadMediaCatalog>>
 
 const db = prisma as any
 
+// LiteFS writes can exceed Prisma's default five-second transaction timeout.
+const transactionOptions = { timeout: 300_000 }
+
 function translationId(postId: string) {
 	return `translation-en-${postId}`
 }
@@ -805,7 +808,7 @@ async function reconcile() {
 			mediaIssues: expected.mediaIssues,
 			...verification,
 		}
-	})
+	}, transactionOptions)
 
 	console.log(JSON.stringify({ ok: true, ...result }, null, 2))
 }
@@ -852,7 +855,7 @@ async function backfillRevisionMedia() {
 			videoReferences: revisionVideos.length,
 			mediaIssues,
 		}
-	})
+	}, transactionOptions)
 	console.log(JSON.stringify({ ok: true, ...result }, null, 2))
 }
 
