@@ -35,8 +35,7 @@ export const siteCopy = {
 	},
 	home: {
 		greeting: 'Hi, I’m Joshua.',
-		intro:
-			'I write, edit, and build software for those who remain mystified.',
+		intro: 'I create writing, collage art, and software. I have done a lot of jobs.',
 		aside:
 			'This is a home for sharing creative work I’m playing with and thinking through, and sharing projects I\'m proud of.',
 		writingLabel: 'Writing',

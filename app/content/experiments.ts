@@ -13,7 +13,7 @@ export type ExperimentPreviewConfig = {
 export const WHEEL_POEM_LINK_PREVIEW = {
 	to: '/experiments/wheel-poem',
 	url: '/experiments/wheel-poem',
-	title: 'Wheel Poem Experiment',
+	title: 'Wheel Poem Generator',
 	description:
 		'Generate aleatory poetry by distributing any text across spinning concentric wheels.',
 	imageAlt: 'Wheel Poem experiment interface preview',
@@ -26,7 +26,7 @@ export const WHEEL_POEM_LINK_PREVIEW = {
 export const MATHEWS_ALGORITHM_LINK_PREVIEW = {
 	to: '/experiments/mathews-algorithm',
 	url: '/experiments/mathews-algorithm',
-	title: "Mathews's Algorithm Experiment",
+	title: "Mathews's Algorithm Playground",
 	description:
 		'Build equivalent sets, apply Harry Mathews-inspired cyclic shifts, and read the generated combinations.',
 	imageAlt: "Mathews's Algorithm experiment interface preview",
