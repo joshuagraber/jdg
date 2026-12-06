@@ -1,7 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import { getHomeLinkUrls } from '#app/utils/home-links.server.ts'
 import { refreshLinkPreview } from '#app/utils/link-preview.server.ts'
-import { openReadWrite } from './cache/sqlite.ts'
+import { openReadWrite } from './cache/sqlite.js'
 
 const DEFAULT_LOOP_DELAY_MS = 1000 * 60 * 5
 const DEFAULT_STARTUP_STAGGER_MS = 750
