@@ -31,6 +31,48 @@ test('turns timed, formatted cues into readable text with speaker and sound info
 	)
 })
 
+test('extracts annotations according to their cue tag boundaries', () => {
+	const source = [
+		'WEBVTT\n\n00:00.000 --> 00:02.000',
+		'<v.cast.first   Sam\t<3>Hello</v>',
+		'<ruby.first>字<rt.pronunciation><i>じ</i></rt></ruby>',
+		'<ruby>茶<rt>ちゃ</ruby> and <rt>ordinary text</rt>.',
+	].join('\n')
+	expect(webVttToTranscript(source)).toBe(
+		'Sam <3: Hello\n字\n茶 and ordinary text.',
+	)
+})
+
+test('decodes entities as text without combining tokens or interpreting decoded markup', () => {
+	const source = [
+		'WEBVTT\n\n00:00.000 --> 00:02.000',
+		'<v Jo &amp; Lee>&lt;b&gt;literal&#60;/b&#62;</v>',
+		'&am<i>p;</i> &lt;3 &amp;amp;',
+		'<unknown<rt>visible</rt>',
+		'The estimate is < 10 minutes.',
+	].join('\n')
+	expect(webVttToTranscript(source)).toBe(
+		'Jo & Lee: <b>literal</b>\n&amp; <3 &amp;\nvisible\nThe estimate is < 10 minutes.',
+	)
+})
+
+test.each([
+	['<v.', '>Caption text', 'Caption text'],
+	['<ruby>Base<rt.', '>unfinished ruby text', 'Base'],
+])(
+	'extracts text from a maximum-size cue starting with %s',
+	async (start, end, expected) => {
+		const header = 'WEBVTT\n\n00:00.000 --> 00:02.000\n'
+		const classes = '.'.repeat(
+			MAX_CAPTION_UPLOAD_SIZE - header.length - start.length - end.length,
+		)
+		const source = await readWebVtt(
+			new File([header, start, classes, end], 'long.vtt'),
+		)
+		expect(webVttToTranscript(source)).toBe(expected)
+	},
+)
+
 test.each([
 	'1\n00:00:00,000 --> 00:00:02,000\nSRT',
 	'WEBVTT\n\nNOTE no timed text',

@@ -96,18 +96,52 @@ export async function readWebVtt(file: Blob) {
 	return parseWebVtt(source).vtt
 }
 
-export function webVttToTranscript(source: string) {
-	return parseWebVtt(source)
-		.cues.map((cue) =>
-			decodeHTMLStrict(
-				cue
-					.replace(/<rt(?:\.[^> \t]+)*>[\s\S]*?(?:<\/rt>|(?=<\/ruby>))/g, '')
-					.replace(/<v(?:\.[^> \t]+)*[ \t]+([^>]+)>/g, '$1: ')
-					.replace(/<[^>]*>/g, ''),
+function cueToText(cue: string) {
+	const text: string[] = []
+	const openTags: string[] = []
+	let rubyTextDepth = 0
+	let position = 0
+	while (position < cue.length) {
+		const start = cue.indexOf('<', position)
+		const end = start === -1 ? -1 : cue.indexOf('>', start + 1)
+		// Decode each text token separately so tags cannot join fragments of an entity.
+		if (rubyTextDepth === 0) {
+			text.push(
+				decodeHTMLStrict(cue.slice(position, end === -1 ? undefined : start)),
 			)
-				.replaceAll('\u00a0', ' ')
-				.trim(),
-		)
-		.filter(Boolean)
-		.join('\n\n')
+		}
+		if (end === -1) break
+		const tag = cue.slice(start + 1, end)
+		position = end + 1
+		const current = openTags.at(-1)
+		if (tag.startsWith('/')) {
+			if (current && tag === `/${current}`) {
+				openTags.pop()
+				if (current === 'rt') rubyTextDepth--
+			} else if (current === 'rt' && tag === '/ruby') {
+				openTags.pop()
+				openTags.pop()
+				rubyTextDepth--
+			}
+			continue
+		}
+
+		const name = /^(c|i|b|u|ruby|rt|v|lang)(?:[. \t\n\f]|$)/.exec(tag)?.[1]
+		if (!name || (name === 'rt' && current !== 'ruby')) continue
+		openTags.push(name)
+		if (name === 'rt') rubyTextDepth++
+		if (name === 'v' && rubyTextDepth === 0) {
+			const annotationStart = tag.search(/[ \t\n\f]/)
+			if (annotationStart === -1) continue
+			const speaker = decodeHTMLStrict(tag.slice(annotationStart))
+				.replace(/[ \t\n\f]+/g, ' ')
+				.trim()
+			if (speaker) text.push(`${speaker}: `)
+		}
+	}
+	return text.join('').replaceAll('\u00a0', ' ').trim()
+}
+
+export function webVttToTranscript(source: string) {
+	return parseWebVtt(source).cues.map(cueToText).filter(Boolean).join('\n\n')
 }
