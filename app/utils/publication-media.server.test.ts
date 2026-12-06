@@ -1,5 +1,8 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { parseManagedMedia } from './publication-media.server.ts'
+import {
+	parseManagedMedia,
+	resolveMediaManifest,
+} from './publication-media.server.ts'
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -48,4 +51,32 @@ test('tracks responsive image candidates and static JSX template literals', () =
 		{ type: 'image', field: 'id', value: 'bare' },
 		{ type: 'image', field: 'id', value: 'fallback' },
 	])
+})
+
+test('retains the related video and validates a managed captions reference', () => {
+	const source =
+		'<video controls src="/resources/post-videos/movie"><track kind="captions" src="/resources/post-video-captions/voice" srcLang="fr" /></video>'
+	const references = parseManagedMedia(source)
+	const movie = {
+		id: 'movie',
+		s3Key: 'videos/movie.mp4',
+		contentType: 'video/mp4',
+		deletedAt: null,
+	}
+	const voice = { ...movie, id: 'voice' }
+	expect(
+		resolveMediaManifest(references, null, [], [movie, voice]).issues,
+	).toEqual(['The captions for video "voice" were not found.'])
+	expect(
+		resolveMediaManifest(
+			references,
+			null,
+			[],
+			[movie, { ...voice, captions: { language: 'fr' } }],
+		),
+	).toEqual({
+		images: [],
+		videos: [{ videoId: 'movie' }, { videoId: 'voice' }],
+		issues: [],
+	})
 })

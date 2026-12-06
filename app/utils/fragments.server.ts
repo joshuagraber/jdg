@@ -1,7 +1,9 @@
+import { redirect } from 'react-router'
 import { cachified, cache } from '#app/utils/cache.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { compileMDX } from '#app/utils/mdx.server.ts'
 import { getPostImageSource } from '#app/utils/misc.tsx'
+import { getPublicFragmentPath } from '#app/utils/public-fragment-seo.ts'
 import {
 	DEFAULT_PUBLICATION_LOCALE,
 	getPublicPublicationVersion,
@@ -108,16 +110,27 @@ function getPublicFragmentsIndexCacheKey({
 	return `${PUBLIC_FRAGMENTS_INDEX_CACHE_PREFIX}:${locale}:top:${top}:skip:${skip}:count:${versionCount}:fingerprint:${versionFingerprint}:updatedAt:${versionUpdatedAt}:nextPublishAt:${nextPublishAt}`
 }
 
-async function getCachedPublicFragmentBySlug({
+export async function getCachedPublicFragmentBySlug({
 	slug,
 	locale = DEFAULT_PUBLICATION_LOCALE,
+	url,
 }: {
 	slug: string
 	locale?: string
+	url?: URL
 }) {
 	const version = await getPublicPublicationVersionForSlug({ slug, locale })
 	const post = version.current
-	if (!post) throw new Response('Not found', { status: 404 })
+	if (post?.slug !== slug) {
+		const headers = { 'Cache-Control': 'no-store' }
+		if (post && url) {
+			throw redirect(getPublicFragmentPath(locale, post.slug) + url.search, {
+				status: 302,
+				headers,
+			})
+		}
+		throw new Response('Not found', { status: 404, headers })
+	}
 
 	return cachified({
 		key: getPublicFragmentSlugCacheKey({

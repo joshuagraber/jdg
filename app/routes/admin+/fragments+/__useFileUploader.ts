@@ -1,6 +1,22 @@
 const IMAGE_TIMEOUT = 1000 * 120
 const VIDEO_TIMEOUT = 1000 * 60 * 30
 const uploadKeys = new WeakMap<File, Map<string, string>>()
+const captionKeys = new WeakMap<File, string>()
+
+export type CaptionedVideoUpload = {
+	url: string
+	captionsUrl: string
+	captionsLanguage: string
+}
+
+function captionKey(file: File) {
+	let key = captionKeys.get(file)
+	if (!key) {
+		key = crypto.randomUUID()
+		captionKeys.set(file, key)
+	}
+	return key
+}
 
 /**
  * Upload an image without revalidating the editor route. The editor needs the
@@ -16,13 +32,33 @@ export function useFileUploader({
 	path: string
 	mediaType?: 'image' | 'video'
 }) {
-	return async (file: File, altText: string, title?: string) => {
+	function upload(file: File, altText: string, title?: string): Promise<string>
+	function upload(
+		file: File,
+		altText: string,
+		title?: string,
+		captions?: File,
+		captionsLanguage?: string,
+	): Promise<string | CaptionedVideoUpload>
+	async function upload(
+		file: File,
+		altText: string,
+		title?: string,
+		captions?: File,
+		captionsLanguage?: string,
+	) {
 		let keys = uploadKeys.get(file)
 		if (!keys) {
 			keys = new Map()
 			uploadKeys.set(file, keys)
 		}
-		const identity = JSON.stringify([path, altText, title ?? ''])
+		const identity = JSON.stringify([
+			path,
+			altText,
+			title ?? '',
+			captions && captionKey(captions),
+			captionsLanguage,
+		])
 		let uploadKey = keys.get(identity)
 		if (!uploadKey) {
 			uploadKey = crypto.randomUUID()
@@ -32,6 +68,11 @@ export function useFileUploader({
 		formData.append('file', file)
 		formData.append('altText', altText)
 		if (title) formData.append('title', title)
+		if (captions) {
+			formData.append('captions', captions)
+			if (captionsLanguage)
+				formData.append('captionsLanguage', captionsLanguage)
+		}
 
 		const controller = new AbortController()
 		const timeout = setTimeout(
@@ -62,16 +103,35 @@ export function useFileUploader({
 						: `${mediaType === 'video' ? 'Video' : 'Image'} upload failed`
 				throw new Error(message)
 			}
-			if (
-				typeof payload !== 'string' ||
-				!payload ||
-				!/^(?:https?:\/\/|\/)/.test(payload)
+			if (captions) {
+				if (
+					payload &&
+					typeof payload === 'object' &&
+					'url' in payload &&
+					typeof payload.url === 'string' &&
+					payload.url.startsWith('/resources/post-videos/') &&
+					'captionsUrl' in payload &&
+					typeof payload.captionsUrl === 'string' &&
+					payload.captionsUrl.startsWith('/resources/post-video-captions/') &&
+					'captionsLanguage' in payload &&
+					typeof payload.captionsLanguage === 'string' &&
+					payload.captionsLanguage
+				) {
+					return {
+						url: payload.url,
+						captionsUrl: payload.captionsUrl,
+						captionsLanguage: payload.captionsLanguage,
+					}
+				}
+			} else if (
+				typeof payload === 'string' &&
+				/^(?:https?:\/\/|\/)/.test(payload)
 			) {
-				throw new Error(
-					`${mediaType === 'video' ? 'Video' : 'Image'} upload returned an invalid response`,
-				)
+				return payload
 			}
-			return payload
+			throw new Error(
+				`${mediaType === 'video' ? 'Video' : 'Image'} upload returned an invalid response`,
+			)
 		} catch (error) {
 			if (error instanceof Error && error.name === 'AbortError') {
 				throw new Error(
@@ -87,4 +147,5 @@ export function useFileUploader({
 			clearTimeout(timeout)
 		}
 	}
+	return upload
 }

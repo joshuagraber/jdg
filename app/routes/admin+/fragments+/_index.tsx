@@ -8,6 +8,7 @@ import {
 import { Button } from '#app/components/ui/button.tsx'
 import { prisma } from '#app/utils/db.server'
 import { requireUserWithRole } from '#app/utils/permissions.server.ts'
+import { getPublicFragmentPath } from '#app/utils/public-fragment-seo.ts'
 import { assertPublicationV2CutoverReady } from '#app/utils/publication-cutover.server.ts'
 import { type SEOHandle } from '#app/utils/seo.ts'
 import { DeletePost } from './__deleters'
@@ -122,7 +123,10 @@ export default function AdminPosts() {
 											{post.status}
 									</span>
 									{post.publicSlug ? <><span>•</span>
-									<Link to={`/fragments/${post.publicSlug}`} prefetch="none">
+									<Link
+										to={getPublicFragmentPath('en', post.publicSlug)}
+										prefetch="none"
+									>
 										View post
 									</Link></> : null}
 								</div>

@@ -8,8 +8,8 @@ import {
 import { internalPreviewCacheKey } from '#app/utils/preview-utils.server.ts'
 import {
 	DEFAULT_PUBLICATION_LOCALE,
-	getPublicFragmentBySlug,
 	isPublicationV2Enabled,
+	resolvePublicFragmentSlug,
 } from '#app/utils/publication-reader.server.ts'
 
 export async function resolveFragmentLinkPreview({
@@ -25,7 +25,7 @@ export async function resolveFragmentLinkPreview({
 	}
 
 	if (isPublicationV2Enabled()) {
-		const post = await getPublicFragmentBySlug({ slug, locale })
+		const post = await resolvePublicFragmentSlug({ slug, locale })
 		return post ? getFragmentPreviewData(post, post.locale) : null
 	}
 

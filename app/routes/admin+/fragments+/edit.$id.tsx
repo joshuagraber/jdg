@@ -10,9 +10,9 @@ import { useEffect, useRef, useState } from 'react'
 import {
 	data,
 	Form,
+	Link,
 	useActionData,
 	useLoaderData,
-	useNavigate,
 	useNavigation,
 } from 'react-router'
 import { Field, ErrorList, TextareaField } from '#app/components/forms'
@@ -59,6 +59,31 @@ import { PostSchemaUpdate as PostSchema } from './__types'
 import { useFileUploader } from './__useFileUploader'
 
 const IMAGES_PAGE_SIZE = 12
+const translationContent = {
+	title: true,
+	slug: true,
+	content: true,
+	description: true,
+	previewTitle: true,
+	previewDescription: true,
+	previewImageId: true,
+} as const
+const translationFields = Object.keys(translationContent) as Array<
+	keyof typeof translationContent
+>
+
+function sameTranslationContent(
+	draft: Record<keyof typeof translationContent, string | null>,
+	revision: Record<keyof typeof translationContent, string | null>,
+) {
+	return translationFields.every((field) => {
+		const draftValue = draft[field] ?? ''
+		const revisionValue = revision[field] ?? ''
+		return field === 'title' || field === 'slug'
+			? draftValue.trim() === revisionValue.trim()
+			: draftValue === revisionValue
+	})
+}
 
 type PostPreviewFields = {
 	previewTitle: string | null
@@ -119,6 +144,18 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
 	if (publicationMode) {
 		const now = new Date()
+		const release = {
+			select: {
+				entries: {
+					select: {
+						locale: true,
+						revision: {
+							select: { sourceVersion: true, ...translationContent },
+						},
+					},
+				},
+			},
+		} as const
 		const requestedLocale =
 			normalizeLocale(
 				new URL(request.url).searchParams.get('locale') || 'en',
@@ -127,64 +164,133 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 			await Promise.all([
 				prisma.postTranslation.findMany({ where: { postId: post.id } }),
 				prisma.language.findMany({
-					where: { enabled: true },
 					orderBy: { locale: 'asc' },
 				}),
 				prisma.postLocale.findMany({ where: { postId: post.id } }),
-				prisma.postPublicationEvent.findFirst({
-					where: {
-						postId: post.id,
-						canceledAt: null,
-						effectiveAt: { gt: now },
-					},
-					orderBy: { effectiveAt: 'asc' },
-				}),
-				prisma.postPublicationEvent.findFirst({
-					where: {
-						postId: post.id,
-						canceledAt: null,
-						effectiveAt: { lte: now },
-					},
-					orderBy: [
-						{ effectiveAt: 'desc' },
-						{ releaseId: 'asc' },
-						{ createdAt: 'desc' },
-						{ id: 'desc' },
-					],
-				}),
+				post.archivedAt
+					? null
+					: prisma.postPublicationEvent.findFirst({
+							where: {
+								postId: post.id,
+								canceledAt: null,
+								effectiveAt: { gt: now },
+							},
+							orderBy: { effectiveAt: 'asc' },
+							include: { release },
+						}),
+				post.archivedAt
+					? null
+					: prisma.postPublicationEvent.findFirst({
+							where: {
+								postId: post.id,
+								canceledAt: null,
+								effectiveAt: { lte: now },
+							},
+							orderBy: [
+								{ effectiveAt: 'desc' },
+								{ releaseId: 'asc' },
+								{ createdAt: 'desc' },
+								{ id: 'desc' },
+							],
+							include: { release },
+						}),
 			])
 		const locale = languages.some(
-			(language) => normalizeLocale(language.locale) === requestedLocale,
+			(language) =>
+				language.enabled &&
+				normalizeLocale(language.locale) === requestedLocale,
 		)
 			? requestedLocale
 			: 'en'
-		const translation =
-			translations.find((item) => normalizeLocale(item.locale) === locale) ??
-			null
+		const translationsByLocale = new Map(
+			translations.map((item) => [normalizeLocale(item.locale), item]),
+		)
+		const translation = translationsByLocale.get(locale) ?? null
+		const englishDraft = translationsByLocale.get('en')
+		const english = englishDraft ?? post
+		const sourceEnglish =
+			locale === 'en'
+				? null
+				: {
+						title: english.title,
+						content: english.content,
+						saved: Boolean(englishDraft),
+					}
 		const requiredLocales = requiredLocalesFromPolicy(languages, postLocales)
-		const otherRequiredVersions = requiredLocales.includes(locale)
-			? requiredLocales
-					.filter((requiredLocale) => requiredLocale !== locale)
-					.map((requiredLocale) => ({
-						locale: requiredLocale,
-						version:
-							translations.find((item) => item.locale === requiredLocale)
-								?.version ?? 0,
-					}))
-			: []
+		const optedIn = new Set(
+			postLocales.map((item) => normalizeLocale(item.locale)),
+		)
+		const publishedRevisions = new Map(
+			activeEvent?.release?.entries.map((entry) => [
+				normalizeLocale(entry.locale),
+				entry.revision,
+			]),
+		)
+		const scheduledRevisions = new Map(
+			scheduledEvent?.release?.entries.map((entry) => [
+				normalizeLocale(entry.locale),
+				entry.revision,
+			]),
+		)
+		const postLanguages = languages
+			.map((language) => {
+				const code = normalizeLocale(language.locale)
+				const draft = translationsByLocale.get(code)
+				const published = publishedRevisions.get(code)
+				const scheduled = scheduledRevisions.get(code)
+				const latestRevision = scheduled ?? published
+				const statuses: string[] = []
+				if (published) statuses.push('Published')
+				if (scheduled && scheduled.sourceVersion !== published?.sourceVersion)
+					statuses.push('Scheduled')
+				if (
+					draft &&
+					(!latestRevision || !sameTranslationContent(draft, latestRevision))
+				) {
+					statuses.push(statuses.length ? 'Draft changes' : 'Draft')
+				}
+				return {
+					locale: code,
+					label: language.label,
+					direction:
+						language.direction === 'rtl' ? ('rtl' as const) : ('ltr' as const),
+					enabled: language.enabled,
+					added: statuses.length > 0,
+					published: Boolean(published),
+					required: requiredLocales.includes(code),
+					status: statuses.join(' · ') || 'No saved draft',
+				}
+			})
+			.filter(
+				(language) =>
+					language.enabled || language.added || optedIn.has(language.locale),
+			)
+		const otherRequiredVersions = requiredLocales
+			.filter((requiredLocale) => requiredLocale !== locale)
+			.map((requiredLocale) => ({
+				locale: requiredLocale,
+				version: translationsByLocale.get(requiredLocale)?.version ?? 0,
+			}))
 		return {
 			post: postWithPreview,
 			userId,
 			canUploadVideo: Boolean(admin),
 			publicationMode: true as const,
 			translation,
-			languages,
-			postLocales,
+			postLanguages,
+			sourceEnglish,
 			locale,
 			requiredLocales,
 			otherRequiredVersions,
-			scheduledEvent,
-			activeEvent,
+			archived: Boolean(post.archivedAt),
+			scheduledEvent: scheduledEvent && {
+				id: scheduledEvent.id,
+				effectiveAt: scheduledEvent.effectiveAt,
+			},
+			activeEvent: activeEvent && {
+				releaseId: activeEvent.releaseId,
+				effectiveAt: activeEvent.effectiveAt,
+			},
 		}
 	}
 
@@ -433,6 +539,7 @@ export async function clientAction({
 				{
 					error:
 						'The connection failed before the save was confirmed. Your changes are still in this editor.',
+					locale: form.get('locale'),
 				},
 				{ status: 503 },
 			)
@@ -450,15 +557,16 @@ function V2EditPost({
 	userId,
 	translation,
 	canUploadVideo,
-	languages,
-	postLocales,
+	postLanguages,
+	sourceEnglish,
 	locale,
 	requiredLocales,
 	otherRequiredVersions,
+	archived,
 	scheduledEvent,
 	activeEvent,
 }: Extract<Awaited<ReturnType<typeof loader>>, { publicationMode: true }>) {
-	const actionData = useActionData<typeof clientAction>() as
+	const result = useActionData<typeof clientAction>() as
 		| {
 				error?: string
 				success?: string
@@ -467,8 +575,8 @@ function V2EditPost({
 				revision?: string
 		  }
 		| undefined
+	const actionData = result?.locale === locale ? result : undefined
 	const navigation = useNavigation()
-	const navigate = useNavigate()
 	const isPending =
 		navigation.state !== 'idle' && navigation.formMethod === 'POST'
 	const { timeZone } = useHints()
@@ -523,61 +631,62 @@ function V2EditPost({
 	const selectedImage =
 		previewImage?.id === draft.values.previewImageId ? previewImage : null
 	const dateFormat = publicationDateFormat(timeZone)
+	const currentLanguage = postLanguages.find(
+		(language) => language.locale === locale,
+	)
+	const languageLabel = currentLanguage?.label ?? 'English'
+	const direction = currentLanguage?.direction ?? 'ltr'
+	const requiresOtherDrafts = postLanguages.some(
+		(language) =>
+			language.required &&
+			language.locale !== locale &&
+			(requiredLocales.includes(locale) || !language.published),
+	)
 	return (
 		<div className="min-h-screen bg-background">
-			<div className="container mx-auto max-w-4xl space-y-8 p-6">
+			<div
+				className={`container mx-auto space-y-8 p-6 ${sourceEnglish ? 'max-w-6xl' : 'max-w-4xl'}`}
+			>
 				<div className="space-y-2">
-					<h1 className="text-3xl font-bold">Edit Post</h1>
+					<h1 className="text-3xl font-bold">
+						Edit Post{' '}
+						<span className="text-muted-foreground">· {languageLabel}</span>
+					</h1>
 					<p className="text-muted-foreground">
-						{requiredLocales.length > 1 && requiredLocales.includes(locale)
-							? 'Publishing or scheduling here releases the saved drafts for all required languages together.'
-							: 'Saving a draft leaves the public version unchanged.'}
+						Saving a draft leaves the public version unchanged.
+						{currentLanguage &&
+						!currentLanguage.added &&
+						!currentLanguage.required
+							? ` Saving your first draft adds ${languageLabel} to this post.`
+							: null}
 					</p>
 					<p className="text-sm">
-						{activeEvent?.releaseId ? (
+						{archived ? (
+							'Post archived'
+						) : activeEvent?.releaseId ? (
 							<>
-								Published{' '}
+								Post published{' '}
 								<time dateTime={activeEvent.effectiveAt.toISOString()}>
 									{dateFormat.format(activeEvent.effectiveAt)}
 								</time>
 							</>
 						) : activeEvent ? (
-							'Unpublished'
+							'Post unpublished'
 						) : (
-							'Draft'
+							'Post draft'
 						)}
 					</p>
 					{scheduledEvent ? (
 						<p className="text-sm">
-							Scheduled for{' '}
+							Post scheduled for{' '}
 							<time dateTime={scheduledEvent.effectiveAt.toISOString()}>
 								{dateFormat.format(scheduledEvent.effectiveAt)}
 							</time>
 						</p>
 					) : null}
-				</div>
-				<div className="flex flex-wrap items-center gap-3 rounded-md border p-4">
-					<Label htmlFor="locale">Editing language</Label>
-					<select
-						id="locale"
-						className="min-h-11 rounded-md border bg-background px-3"
-						value={locale}
-						disabled={isPending}
-						onChange={(event) => {
-							void navigate(`?locale=${encodeURIComponent(event.target.value)}`)
-						}}
-					>
-						{languages.map((language) => (
-							<option key={language.locale} value={language.locale}>
-								{language.label} ({language.locale})
-							</option>
-						))}
-					</select>
-					<span className="text-sm text-muted-foreground">
-						{postLocales.some((item) => item.locale === locale)
-							? 'Opted in for this post'
-							: 'Saving will opt this language in'}
-					</span>
+					<Button asChild variant="outline" className="min-h-11">
+						<a href="#post-languages">Languages</a>
+					</Button>
 				</div>
 				<Form
 					method="post"
@@ -601,41 +710,89 @@ function V2EditPost({
 							name="eventId"
 							value={scheduledEvent?.id ?? ''}
 						/>
-						<Field
-							labelProps={{ htmlFor: 'v2-title', children: 'Title' }}
-							inputProps={{
-								id: 'v2-title',
-								className: 'h-11',
-								...draft.field('title'),
-							}}
-						/>
-						<div className="space-y-3">
-							<Label className="block" htmlFor="v2-content">
-								Content
-							</Label>
-							<div className="rounded-lg border border-input bg-background shadow-sm">
-								<MDXEditorComponent
-									textareaId="v2-content"
-									imageUploadHandler={handleImageUpload}
-									videoUploadHandler={
-										canUploadVideo ? handleVideoUpload : undefined
-									}
-									onUploadingChange={setIsMediaUploading}
-									videoRecovery={{
-										value: draft.pendingVideo,
-										onChange: draft.setPendingVideo,
-										onInsert: draft.insertPendingVideo,
+						<div
+							className={
+								sourceEnglish
+									? 'grid min-w-0 items-start gap-6 lg:has-[>details[open]]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
+									: undefined
+							}
+						>
+							{sourceEnglish ? (
+								<details
+									className="min-w-0 rounded-lg border px-4"
+									lang="en"
+									dir="ltr"
+								>
+									<summary className="cursor-pointer py-3 font-medium">
+										English source
+									</summary>
+									<div
+										className="max-h-[50vh] space-y-3 overflow-y-auto pb-4 lg:max-h-[70vh]"
+										tabIndex={0}
+										role="region"
+										aria-label={
+											sourceEnglish.saved
+												? 'Saved English draft'
+												: 'Original English post'
+										}
+									>
+										<p className="text-sm text-muted-foreground">
+											{sourceEnglish.saved
+												? 'Saved English draft'
+												: 'Original English post'}
+										</p>
+										<p className="break-words font-medium">
+											{sourceEnglish.title}
+										</p>
+										<p className="whitespace-pre-wrap break-words text-sm">
+											{sourceEnglish.content || 'No English content yet.'}
+										</p>
+									</div>
+								</details>
+							) : null}
+							<div className="min-w-0 space-y-6">
+								<Field
+									labelProps={{ htmlFor: 'v2-title', children: 'Title' }}
+									inputProps={{
+										id: 'v2-title',
+										className: 'h-11',
+										lang: locale,
+										dir: direction,
+										...draft.field('title'),
 									}}
-									markdown={draft.values.content}
-									onChange={(content) => draft.setField('content', content)}
-									className="min-h-[500px]"
 								/>
+								<div className="space-y-3">
+									<Label className="block" htmlFor="v2-content">
+										Content
+									</Label>
+									<div className="rounded-lg border border-input bg-background shadow-sm">
+										<MDXEditorComponent
+											textareaId="v2-content"
+											contentLanguage={locale}
+											contentDirection={direction}
+											imageUploadHandler={handleImageUpload}
+											videoLanguage={locale}
+											videoUploadHandler={
+												canUploadVideo ? handleVideoUpload : undefined
+											}
+											onUploadingChange={setIsMediaUploading}
+											videoRecovery={{
+												value: draft.pendingVideo,
+												onChange: draft.setPendingVideo,
+												onInsert: draft.insertPendingVideo,
+											}}
+											markdown={draft.values.content}
+											onChange={(content) => draft.setField('content', content)}
+											className="min-h-[500px]"
+										/>
+									</div>
+									<input
+										type="hidden"
+										name="content"
+										value={draft.values.content}
+									/>
+								</div>
 							</div>
-							<input
-								type="hidden"
-								name="content"
-								value={draft.values.content}
-							/>
 						</div>
 						<details className="rounded-lg border px-4">
 							<summary className="cursor-pointer py-3 font-medium">
@@ -733,20 +890,34 @@ function V2EditPost({
 								</div>
 							</div>
 						</details>
-						<Field
-							labelProps={{
-								htmlFor: 'v2-publish-at',
-								children: scheduledEvent
-									? 'New schedule date (your local time)'
-									: 'Schedule date (your local time)',
-							}}
-							inputProps={{
-								id: 'v2-publish-at',
-								type: 'datetime-local',
-								className: 'h-11 min-w-0',
-								...draft.field('publishAt'),
-							}}
-						/>
+						<p id="publication-scope" className="text-sm text-muted-foreground">
+							{archived
+								? 'This archived post is available for editing drafts.'
+								: requiresOtherDrafts
+									? requiredLocales.includes(locale)
+										? 'Publishing or scheduling releases all required languages together, using the saved drafts for the other required languages.'
+										: 'Publishing or scheduling this translation also includes saved drafts for required languages that aren’t published yet.'
+									: `Publishing or scheduling updates ${languageLabel}. Other languages keep their published versions.`}
+							{scheduledEvent
+								? ' Publishing now or scheduling again replaces the current schedule for this post.'
+								: null}
+						</p>
+						{archived ? null : (
+							<Field
+								labelProps={{
+									htmlFor: 'v2-publish-at',
+									children: scheduledEvent
+										? 'New schedule date (your local time)'
+										: 'Schedule date (your local time)',
+								}}
+								inputProps={{
+									id: 'v2-publish-at',
+									type: 'datetime-local',
+									className: 'h-11 min-w-0',
+									...draft.field('publishAt'),
+								}}
+							/>
+						)}
 						{actionData?.error ? (
 							<p className="text-sm text-destructive">{actionData.error}</p>
 						) : null}
@@ -766,24 +937,34 @@ function V2EditPost({
 							>
 								Save draft
 							</StatusButton>
-							<Button
-								name="intent"
-								value="publish"
-								type="submit"
-								className="h-11"
-								disabled={isPending || draft.isMediaUploading || draft.stale}
-							>
-								Publish now
-							</Button>
-							<Button
-								name="intent"
-								value="schedule"
-								type="submit"
-								className="h-11"
-								disabled={isPending || draft.isMediaUploading || draft.stale}
-							>
-								Schedule
-							</Button>
+							{archived ? null : (
+								<>
+									<Button
+										name="intent"
+										value="publish"
+										type="submit"
+										className="h-11"
+										aria-describedby="publication-scope"
+										disabled={
+											isPending || draft.isMediaUploading || draft.stale
+										}
+									>
+										Publish now
+									</Button>
+									<Button
+										name="intent"
+										value="schedule"
+										type="submit"
+										className="h-11"
+										aria-describedby="publication-scope"
+										disabled={
+											isPending || draft.isMediaUploading || draft.stale
+										}
+									>
+										Schedule
+									</Button>
+								</>
+							)}
 							{scheduledEvent ? (
 								<Button
 									name="intent"
@@ -793,7 +974,7 @@ function V2EditPost({
 									variant="outline"
 									disabled={isPending || draft.isMediaUploading}
 								>
-									Cancel schedule
+									Cancel post schedule
 								</Button>
 							) : null}
 							{activeEvent?.releaseId ? (
@@ -805,12 +986,66 @@ function V2EditPost({
 									variant="outline"
 									disabled={isPending || draft.isMediaUploading}
 								>
-									Unpublish
+									Unpublish post
 								</Button>
 							) : null}
 						</div>
 					</fieldset>
 				</Form>
+				<section
+					id="post-languages"
+					aria-labelledby="post-languages-heading"
+					className="scroll-mt-4 space-y-3 rounded-lg border p-4"
+				>
+					<h2 id="post-languages-heading" className="text-xl font-semibold">
+						Languages
+					</h2>
+					<p className="text-sm text-muted-foreground">
+						Statuses reflect saved drafts and releases.
+					</p>
+					<ul className="divide-y">
+						{postLanguages.map((language) => {
+							const editing = language.locale === locale
+							return (
+								<li
+									key={language.locale}
+									className="flex flex-wrap items-center justify-between gap-2 py-3"
+								>
+									<div className="min-w-0 break-words">
+										<p className="font-medium">
+											{language.label}{' '}
+											<span className="text-muted-foreground">
+												({language.locale})
+											</span>
+										</p>
+										<p className="text-sm text-muted-foreground">
+											{language.required ? 'Required' : 'Optional'} ·{' '}
+											{language.status}
+											{language.enabled ? null : ' · Disabled in settings'}
+										</p>
+									</div>
+									{editing ? (
+										<span className="text-sm">Editing</span>
+									) : language.enabled ? (
+										isPending ? (
+											<Button variant="outline" className="min-h-11" disabled>
+												{language.added ? 'Edit' : 'Add'} {language.label}
+											</Button>
+										) : (
+											<Button asChild variant="outline" className="min-h-11">
+												<Link
+													to={`?locale=${encodeURIComponent(language.locale)}`}
+												>
+													{language.added ? 'Edit' : 'Add'} {language.label}
+												</Link>
+											</Button>
+										)
+									) : null}
+								</li>
+							)
+						})}
+					</ul>
+				</section>
 			</div>
 		</div>
 	)

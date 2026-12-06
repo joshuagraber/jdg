@@ -148,7 +148,6 @@ export default function WritingRoute() {
 				</div>
 				<ul className="mt-6 grid gap-4 md:grid-cols-2">
 					{data.fragments.map((fragment) => {
-						const path = `/fragments/${fragment.slug}`
 						const preview = getFragmentPreviewData(fragment)
 						const publishMeta = fragment.publishAt ? (
 							<Time time={fragment.publishAt} />
@@ -156,7 +155,7 @@ export default function WritingRoute() {
 						return (
 							<li key={fragment.title + fragment.slug}>
 								<InternalLinkPreview
-									to={path}
+									to={preview.url}
 									data={preview}
 									className="w-full"
 									meta={publishMeta}

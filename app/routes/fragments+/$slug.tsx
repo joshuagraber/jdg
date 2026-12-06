@@ -5,11 +5,17 @@ import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
 import { mdxComponents } from '#app/components/mdx/index.tsx'
 import { useMDXComponent } from '#app/components/mdx/runtime.ts'
 import { prisma } from '#app/utils/db.server'
-import { getCachedFragmentBySlug } from '#app/utils/fragments.server.ts'
+import {
+	getCachedFragmentBySlug,
+	getCachedPublicFragmentBySlug,
+} from '#app/utils/fragments.server.ts'
 import { type LinkPreviewHandle } from '#app/utils/link-preview'
 import { mergeMeta } from '#app/utils/merge-meta.ts'
 import { toAbsoluteUrl } from '#app/utils/misc.tsx'
-import { getPublicFragmentPath, getPublicFragmentSeoLinks } from '#app/utils/public-fragment-seo.ts'
+import {
+	getPublicFragmentPath,
+	getPublicFragmentSeoLinks,
+} from '#app/utils/public-fragment-seo.ts'
 import {
 	getPublicFragmentAlternates,
 	isPublicationV2Enabled,
@@ -27,9 +33,10 @@ export const handle: SEOHandle & LinkPreviewHandle = {
 			where: { publishAt: { not: null, lte: new Date() } },
 			select: { slug: true },
 		})
-		return fragments.map((post) => {
-			return { route: `/fragments/${post.slug}`, priority: 0.7 }
-		})
+		return fragments.map((post) => ({
+			route: getPublicFragmentPath('en', post.slug),
+			priority: 0.7,
+		}))
 	}),
 	linkPreview: serverOnly$(async (context) => {
 		const { resolveFragmentLinkPreview } = await import(
@@ -44,14 +51,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 	const url = new URL(request.url)
 	if (isPublicationV2Enabled()) {
 		const cached = await time(
-			() => getCachedFragmentBySlug({ slug: params.slug! }),
+			() => getCachedPublicFragmentBySlug({ slug: params.slug!, url }),
 			{ timings, type: 'cache:fragment-slug' },
 		)
-		const releaseId =
-			'releaseId' in cached.post ? cached.post.releaseId : undefined
-		const alternates = releaseId
-			? await getPublicFragmentAlternates({ releaseId })
-			: []
+		const alternates = await getPublicFragmentAlternates({
+			releaseId: cached.post.releaseId,
+		})
 
 		return data(
 			{
@@ -104,9 +109,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 	)
 }
 
-export const headers: HeadersFunction = ({ loaderHeaders }) => {
+export const headers: HeadersFunction = ({ loaderHeaders, errorHeaders }) => {
+	const cacheControl = errorHeaders?.get('Cache-Control')
 	return {
 		'Server-Timing': loaderHeaders.get('Server-Timing') ?? '',
+		...(cacheControl ? { 'Cache-Control': cacheControl } : {}),
 	}
 }
 

@@ -116,6 +116,7 @@ test('backfills legacy body media including hidden assets and reports missing re
 			{
 				id: 'video-1',
 				s3Key: 'videos/sample.mp4',
+				captions: null,
 				contentType: 'video/mp4',
 				deletedAt: null,
 			},

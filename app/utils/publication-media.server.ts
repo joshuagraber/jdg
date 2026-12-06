@@ -14,6 +14,7 @@ type MediaAsset = {
 	s3Key: string
 	contentType: string
 	deletedAt: Date | null
+	captions?: { language: string } | null
 }
 
 export const mediaAssetSelect = {
@@ -23,10 +24,16 @@ export const mediaAssetSelect = {
 	deletedAt: true,
 } as const
 
+export const mediaVideoAssetSelect = {
+	...mediaAssetSelect,
+	captions: { select: { language: true } },
+} as const
+
 type MediaReference = {
 	type: 'image' | 'video'
 	field: 'id' | 's3Key'
 	value: string
+	requiresCaptions?: true
 }
 
 const siteOrigin = 'https://www.joshuadgraber.com'
@@ -45,9 +52,10 @@ export function getManagedMediaReference(value: string): MediaReference | null {
 	const url = parseUrl(input, input.startsWith('/') ? siteOrigin : undefined)
 	if (!url) return null
 
-	const route = /^\/resources\/post-(images|videos)\/([^/]+)\/?$/.exec(
-		url.pathname,
-	)
+	const route =
+		/^\/resources\/post-(images|videos|video-captions)\/([^/]+)\/?$/.exec(
+			url.pathname,
+		)
 	const site = process.env.SITE_URL && parseUrl(process.env.SITE_URL)
 	try {
 		if (
@@ -60,6 +68,9 @@ export function getManagedMediaReference(value: string): MediaReference | null {
 				type: route[1] === 'images' ? 'image' : 'video',
 				field: 'id',
 				value: decodeURIComponent(route[2]),
+				...(route[1] === 'video-captions' && {
+					requiresCaptions: true as const,
+				}),
 			}
 		}
 
@@ -194,12 +205,16 @@ export function resolveMediaManifest(
 		)
 	}
 
-	for (const { field, value, type } of references) {
+	for (const { field, value, type, requiresCaptions } of references) {
 		const assets = type === 'image' ? images : videos
 		const matches = assets.filter((asset) => asset[field] === value)
 		if (matches.length === 0)
 			issues.add(`The ${type} "${value}" was not found.`)
 		for (const asset of matches) {
+			if (requiresCaptions && !asset.captions) {
+				issues.add(`The captions for video "${value}" were not found.`)
+				continue
+			}
 			if (unavailable(asset, type)) {
 				issues.add(
 					`The ${type} "${value}" is unavailable. Replace it in the content.`,

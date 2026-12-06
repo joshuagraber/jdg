@@ -92,6 +92,15 @@ model PostVideo {
   updatedAt DateTime @updatedAt
 
   revisionVideos PostRevisionVideo[]
+  captions PostVideoCaption?
+}
+
+model PostVideoCaption {
+  videoId String @id
+  language String
+  vtt String
+
+  video PostVideo @relation(fields: [videoId], references: [id], onDelete: Cascade)
 }
 
 model Language {

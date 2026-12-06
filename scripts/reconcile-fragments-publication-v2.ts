@@ -6,6 +6,7 @@ import { type Prisma } from '@prisma/client'
 import { prisma } from '#app/utils/db.server.ts'
 import {
 	mediaAssetSelect,
+	mediaVideoAssetSelect,
 	parseManagedMedia,
 	resolveMediaManifest,
 } from '#app/utils/publication-media.server.ts'
@@ -197,7 +198,7 @@ function buildRevisionMedia(
 async function loadMediaCatalog(tx: Prisma.TransactionClient) {
 	const [images, videos] = await Promise.all([
 		tx.postImage.findMany({ select: mediaAssetSelect }),
-		tx.postVideo.findMany({ select: mediaAssetSelect }),
+		tx.postVideo.findMany({ select: mediaVideoAssetSelect }),
 	])
 	return { images, videos }
 }

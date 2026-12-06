@@ -5,7 +5,7 @@ import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
 import { mdxComponents } from '#app/components/mdx/index.tsx'
 import { useMDXComponent } from '#app/components/mdx/runtime.ts'
 import { prisma } from '#app/utils/db.server.ts'
-import { getCachedFragmentBySlug } from '#app/utils/fragments.server.ts'
+import { getCachedPublicFragmentBySlug } from '#app/utils/fragments.server.ts'
 import { type LinkPreviewHandle } from '#app/utils/link-preview'
 import { mergeMeta } from '#app/utils/merge-meta.ts'
 import { toAbsoluteUrl } from '#app/utils/misc.tsx'
@@ -57,6 +57,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 	}
 	const locale = params.locale.trim()
 	const slug = params.slug.trim()
+	const url = new URL(request.url)
 	if (!locale || !slug) throw new Response('Not found', { status: 404 })
 	if (locale === 'en') throw new Response('Not found', { status: 404 })
 
@@ -64,12 +65,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 	invariantResponse(language, 'Not found', { status: 404 })
 
 	const timings = makeTimings('localized fragment loader')
-	const cached = await time(() => getCachedFragmentBySlug({ slug, locale }), {
-		timings,
-		type: 'cache:localized-fragment-slug',
-	})
-	if (!('releaseId' in cached.post))
-		throw new Response('Not found', { status: 404 })
+	const cached = await time(
+		() => getCachedPublicFragmentBySlug({ slug, locale, url }),
+		{ timings, type: 'cache:localized-fragment-slug' },
+	)
 	const alternates = await getPublicFragmentAlternates({
 		releaseId: cached.post.releaseId,
 	})
@@ -77,7 +76,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 		{
 			post: cached.post,
 			code: cached.code,
-			ogURL: new URL(request.url),
+			ogURL: url,
 			previewImageUrl: cached.previewImageUrl,
 			locale: language.locale,
 			documentLocale: language.locale,
@@ -102,10 +101,14 @@ async function prismaLanguage(locale: string) {
 	})
 }
 
-export const headers: HeadersFunction = ({ loaderHeaders }) => ({
-	'Content-Language': loaderHeaders.get('Content-Language') ?? '',
-	'Server-Timing': loaderHeaders.get('Server-Timing') ?? '',
-})
+export const headers: HeadersFunction = ({ loaderHeaders, errorHeaders }) => {
+	const cacheControl = errorHeaders?.get('Cache-Control')
+	return {
+		'Content-Language': loaderHeaders.get('Content-Language') ?? '',
+		'Server-Timing': loaderHeaders.get('Server-Timing') ?? '',
+		...(cacheControl ? { 'Cache-Control': cacheControl } : {}),
+	}
+}
 
 export const meta: Route.MetaFunction = ({ data, matches }) => {
 	const parentMeta = matches[matches.length - 2]?.meta ?? []

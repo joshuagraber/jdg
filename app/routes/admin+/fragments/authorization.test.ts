@@ -1,6 +1,10 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { getSessionExpirationDate, sessionKey } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
+import {
+	publishPost,
+	saveWorkingTranslation,
+} from '#app/utils/publication.server.ts'
 import { authSessionStorage } from '#app/utils/session.server.ts'
 import { loader as listImages } from '../../resources+/post-images'
 import { loader as listPosts } from '../fragments+/_index'
@@ -121,4 +125,166 @@ test('an administrator can browse the media picker', async () => {
 	await expect(pickMedia({ request } as never)).resolves.toMatchObject({
 		items: [],
 	})
+})
+
+test('the post language list distinguishes live, scheduled, and working content', async () => {
+	vi.stubEnv('FRAGMENTS_PUBLICATION_V2', 'true')
+	try {
+		const cookie = await createSessionCookie('admin')
+		const admin = await prisma.user.findUniqueOrThrow({
+			where: { username: 'admin' },
+		})
+		const post = await prisma.post.create({
+			data: {
+				authorId: admin.id,
+				title: 'Legacy title',
+				content: 'Legacy body',
+				slug: 'test-legacy',
+			},
+		})
+		await prisma.publicationCutover.upsert({
+			where: { id: 1 },
+			create: { isReconciled: true, reconciledAt: new Date() },
+			update: { isReconciled: true, reconciledAt: new Date() },
+		})
+		await prisma.language.createMany({
+			data: [
+				{ locale: 'fr', label: 'French', enabled: true },
+				{ locale: 'de', label: 'German', enabled: true },
+				{ locale: 'it', label: 'Italian', enabled: false },
+			],
+		})
+		await prisma.postLocale.create({ data: { postId: post.id, locale: 'it' } })
+		const request = new Request(
+			`https://example.com/admin/fragments/edit/${post.id}?locale=fr`,
+			{ headers: { cookie } },
+		)
+		const loadFrench = () =>
+			loadEdit({ request, params: { id: post.id } } as never)
+		await expect(loadFrench()).resolves.toMatchObject({
+			sourceEnglish: {
+				title: 'Legacy title',
+				content: 'Legacy body',
+				saved: false,
+			},
+		})
+		await saveWorkingTranslation({
+			postId: post.id,
+			locale: 'en',
+			expectedVersion: 0,
+			data: { title: 'Live title', slug: 'test-en', content: 'Live body' },
+		})
+		await publishPost({
+			postId: post.id,
+			createdById: admin.id,
+			locales: ['en'],
+		})
+		await saveWorkingTranslation({
+			postId: post.id,
+			locale: 'fr',
+			expectedVersion: 0,
+			data: {
+				title: 'Titre français',
+				slug: 'test-fr',
+				content: 'Corps français',
+			},
+		})
+		await publishPost({
+			postId: post.id,
+			createdById: admin.id,
+			locales: ['fr'],
+			effectiveAt: new Date(Date.now() + 86_400_000),
+		})
+		await saveWorkingTranslation({
+			postId: post.id,
+			locale: 'fr',
+			expectedVersion: 1,
+			data: {
+				title: 'Titre français',
+				slug: 'test-fr',
+				content: 'Corps français',
+				previewDescription: '',
+			},
+		})
+		await expect(loadFrench()).resolves.toMatchObject({
+			postLanguages: expect.arrayContaining([
+				expect.objectContaining({ locale: 'fr', status: 'Scheduled' }),
+			]),
+		})
+		await saveWorkingTranslation({
+			postId: post.id,
+			locale: 'en',
+			expectedVersion: 1,
+			data: {
+				title: 'English draft title',
+				slug: 'test-en',
+				content: 'English draft body',
+			},
+		})
+		await saveWorkingTranslation({
+			postId: post.id,
+			locale: 'fr',
+			expectedVersion: 2,
+			data: {
+				title: 'Titre français',
+				slug: 'test-fr',
+				content: 'Corps français',
+				previewDescription: 'Nouveau résumé',
+			},
+		})
+
+		await expect(loadFrench()).resolves.toMatchObject({
+			locale: 'fr',
+			otherRequiredVersions: [{ locale: 'en', version: 2 }],
+			sourceEnglish: {
+				title: 'English draft title',
+				content: 'English draft body',
+				saved: true,
+			},
+			postLanguages: [
+				{
+					locale: 'de',
+					added: false,
+					required: false,
+					status: 'No saved draft',
+				},
+				{
+					locale: 'en',
+					added: true,
+					required: true,
+					status: 'Published · Draft changes',
+				},
+				{
+					locale: 'fr',
+					added: true,
+					required: false,
+					status: 'Scheduled · Draft changes',
+				},
+				{ locale: 'it', added: false, enabled: false },
+			],
+		})
+		await prisma.post.update({
+			where: { id: post.id },
+			data: { archivedAt: new Date() },
+		})
+		await expect(loadFrench()).resolves.toMatchObject({
+			archived: true,
+			activeEvent: null,
+			scheduledEvent: null,
+			postLanguages: expect.arrayContaining([
+				expect.objectContaining({
+					locale: 'en',
+					status: 'Draft',
+					published: false,
+				}),
+				expect.objectContaining({
+					locale: 'fr',
+					status: 'Draft',
+					published: false,
+				}),
+			]),
+		})
+	} finally {
+		vi.unstubAllEnvs()
+	}
 })

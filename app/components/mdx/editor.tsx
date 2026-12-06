@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { useFetcher } from 'react-router'
+import { toast } from 'sonner'
 import { mdxComponents } from '#app/components/mdx/index.tsx'
 import { useMDXComponent } from '#app/components/mdx/runtime.ts'
 import { Button } from '#app/components/ui/button.tsx'
@@ -15,14 +16,19 @@ import {
 import {
 	ImagePicker,
 	type PickedImage,
+	type PickedVideo,
 	VideoPicker,
 } from '#app/routes/admin+/fragments+/__media-picker.tsx'
+import { type CaptionedVideoUpload } from '#app/routes/admin+/fragments+/__useFileUploader.ts'
 import { cn } from '#app/utils/misc.tsx'
+import { readWebVtt, webVttToTranscript } from '#app/utils/webvtt.ts'
 
 type MDXEditorProps = {
 	markdown: string
 	onChange: (value: string) => void
 	textareaId?: string
+	contentLanguage?: string
+	contentDirection?: 'ltr' | 'rtl'
 	className?: string
 	diffSource?: string
 	imageUploadHandler: (file: File, altText: string) => Promise<string>
@@ -30,7 +36,10 @@ type MDXEditorProps = {
 		file: File,
 		altText: string,
 		title?: string,
-	) => Promise<string>
+		captions?: File,
+		captionsLanguage?: string,
+	) => Promise<string | CaptionedVideoUpload>
+	videoLanguage?: string
 	onUploadingChange?: (isUploading: boolean) => void
 	videoRecovery?: {
 		value: PendingVideo | null
@@ -53,9 +62,17 @@ type ImageUploadBatch = {
 	uploadingIndex?: number
 }
 
+type VideoCaptions = { url: string; language: string }
+
 export type PendingVideo = {
 	range: SelectionRange
-	source: { fileName: string } | { url: string; label: string } | null
+	source:
+		| { fileName: string }
+		| { url: string; label: string; captions?: VideoCaptions }
+		| null
+	captionFileName?: string
+	captionLanguage?: string
+	transcriptFromCaptions?: boolean
 	title: string
 	description: string
 	transcript: string
@@ -92,13 +109,41 @@ export function escapeMdxVideoText(value: string) {
 		.replaceAll('}', '&#125;')
 }
 
+const languageNames = new Intl.DisplayNames('en', { type: 'language' })
+
+function canonicalLanguage(value: string) {
+	try {
+		return Intl.getCanonicalLocales(value.trim().replaceAll('_', '-'))[0]
+	} catch {
+		return undefined
+	}
+}
+
 function videoMarkdown(
 	url: string,
-	{ title, description, transcript }: PendingVideo,
+	{
+		title,
+		description,
+		transcript,
+		transcriptFromCaptions,
+		captionLanguage,
+	}: PendingVideo,
+	captions?: VideoCaptions,
 ) {
 	const caption = description.trim()
 	const text = transcript.trim()
-	const video = `<video controls playsInline src="${escapeMdxVideoText(url)}" title="${escapeMdxVideoText(title.trim())}" className="h-auto w-full" />`
+	const video = `<video controls playsInline src="${escapeMdxVideoText(url)}" title="${escapeMdxVideoText(title.trim())}" className="h-auto w-full"`
+	const language = captions && canonicalLanguage(captions.language)
+	const transcriptLanguage =
+		transcriptFromCaptions &&
+		(language ?? canonicalLanguage(captionLanguage ?? ''))
+	const transcriptLanguageAttr = transcriptLanguage
+		? ` lang="${escapeMdxVideoText(transcriptLanguage)}" dir="auto"`
+		: ''
+	const track =
+		captions && language
+			? `>\n    <track kind="captions" src="${escapeMdxVideoText(captions.url)}" srcLang="${escapeMdxVideoText(language)}" label="${escapeMdxVideoText(languageNames.of(language) ?? language)}" />\n  </video>`
+			: ' />'
 	const figcaption = caption
 		? `
   <figcaption>{${JSON.stringify(caption)}}</figcaption>`
@@ -107,11 +152,11 @@ function videoMarkdown(
 		? `
 <details>
   <summary>Transcript</summary>
-  <div className="whitespace-pre-wrap">{${JSON.stringify(text)}}</div>
+  <div className="whitespace-pre-wrap"${transcriptLanguageAttr}>{${JSON.stringify(text)}}</div>
 </details>`
 		: ''
 	return `<figure>
-  ${video}${figcaption}
+  ${video}${track}${figcaption}
 </figure>${transcriptBlock}`
 }
 
@@ -119,9 +164,12 @@ export function MDXEditorComponent({
 	markdown,
 	onChange,
 	textareaId,
+	contentLanguage,
+	contentDirection,
 	className,
 	imageUploadHandler,
 	videoUploadHandler,
+	videoLanguage = 'en',
 	onUploadingChange,
 	videoRecovery,
 }: MDXEditorProps) {
@@ -134,6 +182,7 @@ export function MDXEditorComponent({
 	const videoButtonRef = useRef<HTMLButtonElement>(null)
 	const videoTitleRef = useRef<HTMLInputElement>(null)
 	const videoUploadInputRef = useRef<HTMLInputElement>(null)
+	const captionInputRef = useRef<HTMLInputElement>(null)
 	const firstAltRef = useRef<HTMLInputElement>(null)
 	const imageQueueHeadingRef = useRef<HTMLHeadingElement>(null)
 	const previewFetcher = useFetcher<PreviewResponse>()
@@ -147,6 +196,9 @@ export function MDXEditorComponent({
 	)
 	const [videoFile, setVideoFile] = useState<File | null>(null)
 	const [videoError, setVideoError] = useState<string | null>(null)
+	const [captionFile, setCaptionFile] = useState<File | null>(null)
+	const [captionError, setCaptionError] = useState<string | null>(null)
+	const [readingCaptions, setReadingCaptions] = useState(false)
 	const videoDraft = videoRecovery ? videoRecovery.value : localVideoDraft
 	const setVideoDraft = videoRecovery?.onChange ?? setLocalVideoDraft
 	const videoOpen = videoDraft !== null
@@ -156,14 +208,31 @@ export function MDXEditorComponent({
 	const editorLocked = isUploading || imageBatch !== null || videoOpen
 	const libraryVideo =
 		videoDraft?.source && 'url' in videoDraft.source ? videoDraft.source : null
-	const selectedVideoFile =
-		videoDraft?.source &&
-		'fileName' in videoDraft.source &&
-		videoDraft.source.fileName === videoFile?.name
-			? videoFile
+	const libraryCaptions = libraryVideo?.captions
+	const pendingVideoFile =
+		videoDraft?.source && 'fileName' in videoDraft.source
+			? videoDraft.source
 			: null
-	const missingVideoFile =
-		videoDraft?.source && 'fileName' in videoDraft.source && !selectedVideoFile
+	const selectedVideoFile =
+		pendingVideoFile?.fileName === videoFile?.name ? videoFile : null
+	const missingVideoFile = selectedVideoFile ? null : pendingVideoFile
+	const missingCaptionFile =
+		videoDraft?.captionFileName &&
+		videoDraft.captionFileName !== captionFile?.name
+			? videoDraft.captionFileName
+			: null
+	const captionLanguage = videoDraft?.captionLanguage ?? videoLanguage
+	const trackLanguage = canonicalLanguage(captionLanguage)
+	const captionLanguageError =
+		captionFile && !trackLanguage
+			? 'Enter a valid caption language code, such as en or fr-CA.'
+			: null
+	const canInsertVideo = Boolean(
+		(libraryVideo || selectedVideoFile) &&
+			!missingCaptionFile &&
+			!captionLanguageError &&
+			!(captionFile && captionError),
+	)
 	useEffect(() => {
 		if (videoOpen !== wasVideoOpen.current) onUploadingChange?.(videoOpen)
 		wasVideoOpen.current = videoOpen
@@ -311,6 +380,7 @@ export function MDXEditorComponent({
 		if (!imageBatch || isUploading) return
 		const entries = [...imageBatch.entries]
 		let range = imageBatch.range
+		let inserted = 0
 		setIsUploading(true)
 		for (const [index, entry] of entries.entries()) {
 			if (retryIndex === undefined ? entry.result : index !== retryIndex)
@@ -338,18 +408,20 @@ export function MDXEditorComponent({
 			)
 			// Replace the batch's Markdown so retries keep the selected file order.
 			range = insertAtRange(uploaded.join('\n\n'), range)
+			inserted += 1
 		}
 
 		setIsUploading(false)
+		if (inserted) {
+			toast.success(
+				inserted === 1 ? 'Image inserted.' : `${inserted} images inserted.`,
+			)
+		}
 		const failed = entries.filter(
 			({ result }) => result && 'error' in result,
 		).length
 		if (failed === 0) {
-			setMediaStatus(
-				entries.length === 1
-					? 'Image inserted.'
-					: `${entries.length} images inserted.`,
-			)
+			setMediaStatus('')
 			closeImageBatch({ start: range.end, end: range.end })
 		} else {
 			setImageBatch({ entries, range })
@@ -378,6 +450,7 @@ export function MDXEditorComponent({
 	function closeVideoEditor(range: SelectionRange) {
 		setVideoFile(null)
 		setVideoError(null)
+		clearCaptionFile()
 		if (textareaRef.current) {
 			focusAfterUpload(range)
 		} else {
@@ -385,20 +458,118 @@ export function MDXEditorComponent({
 		}
 	}
 
+	function clearCaptionFile() {
+		if (captionInputRef.current) captionInputRef.current.value = ''
+		setCaptionFile(null)
+		setCaptionError(null)
+	}
+
+	async function readCaptionTranscript(source: File | VideoCaptions) {
+		if (!videoDraft || readingCaptions) return
+		const file = source instanceof File ? source : null
+		if (file) {
+			setCaptionFile(file)
+			setVideoDraft({
+				...videoDraft,
+				captionFileName: file.name,
+				captionLanguage,
+			})
+		}
+		setReadingCaptions(true)
+		setCaptionError(null)
+		setMediaStatus('Reading captions…')
+		try {
+			let text: string
+			if (source instanceof File) {
+				text = await readWebVtt(source)
+			} else {
+				const response = await fetch(source.url, {
+					signal: AbortSignal.timeout(10_000),
+				})
+				if (!response.ok) throw new Error('Unable to load the video captions.')
+				text = await response.text()
+			}
+			const transcript = webVttToTranscript(text)
+			const useTranscript =
+				!file ||
+				!videoDraft.transcript.trim() ||
+				videoDraft.transcriptFromCaptions
+			setVideoDraft({
+				...videoDraft,
+				captionFileName: file?.name,
+				captionLanguage: file ? captionLanguage : undefined,
+				transcript: useTranscript ? transcript : videoDraft.transcript,
+				transcriptFromCaptions: Boolean(useTranscript),
+			})
+		} catch (error) {
+			setCaptionError(
+				error instanceof Error ? error.message : 'Unable to read captions.',
+			)
+		} finally {
+			setMediaStatus('')
+			setReadingCaptions(false)
+		}
+	}
+
+	function selectLibraryVideo(video: PickedVideo) {
+		if (!videoDraft) return
+		if (videoUploadInputRef.current) videoUploadInputRef.current.value = ''
+		setVideoFile(null)
+		setVideoError(null)
+		clearCaptionFile()
+		const keepTranscript =
+			libraryVideo?.url === video.url || !videoDraft.transcriptFromCaptions
+		setVideoDraft({
+			...videoDraft,
+			captionFileName: undefined,
+			captionLanguage: undefined,
+			source: {
+				url: video.url,
+				label: video.title || video.altText || 'Untitled video',
+				captions:
+					video.captionsUrl && video.captionsLanguage
+						? { url: video.captionsUrl, language: video.captionsLanguage }
+						: undefined,
+			},
+			title: videoDraft.title || video.title || '',
+			description: videoDraft.description || video.altText || '',
+			transcript: keepTranscript ? videoDraft.transcript : '',
+			transcriptFromCaptions:
+				keepTranscript && videoDraft.transcriptFromCaptions,
+		})
+		window.requestAnimationFrame(() => videoTitleRef.current?.focus())
+	}
+
 	async function insertVideo() {
-		if (!videoDraft || isUploading) return
+		if (!videoDraft || isUploading || readingCaptions || !canInsertVideo) return
 		const { range } = videoDraft
 		setVideoError(null)
 		try {
 			let url = libraryVideo?.url
+			let captions = libraryVideo?.captions
 			if (selectedVideoFile && videoUploadHandler) {
 				setIsUploading(true)
 				setMediaStatus(`Uploading ${selectedVideoFile.name}.`)
-				url = await videoUploadHandler(
-					selectedVideoFile,
-					videoDraft.description.trim(),
-					videoDraft.title.trim(),
-				)
+				const description = videoDraft.description.trim()
+				const title = videoDraft.title.trim()
+				const result = captionFile
+					? await videoUploadHandler(
+							selectedVideoFile,
+							description,
+							title,
+							captionFile,
+							trackLanguage,
+						)
+					: await videoUploadHandler(selectedVideoFile, description, title)
+				if (typeof result === 'string') {
+					url = result
+				} else {
+					url = result.url
+					captions = {
+						url: result.captionsUrl,
+						language: result.captionsLanguage,
+					}
+				}
 			}
 			if (!url) return
 			const before = markdownRef.current.slice(0, range.start)
@@ -406,12 +577,13 @@ export function MDXEditorComponent({
 			const prefix = before && !before.endsWith('\n\n') ? '\n\n' : ''
 			const suffix = after && !after.startsWith('\n\n') ? '\n\n' : ''
 			const { end } = insertAtRange(
-				prefix + videoMarkdown(url, videoDraft) + suffix,
+				prefix + videoMarkdown(url, videoDraft, captions) + suffix,
 				range,
 				videoRecovery?.onInsert,
 			)
 			if (!videoRecovery) setVideoDraft(null)
-			setMediaStatus('Video inserted.')
+			setMediaStatus('')
+			toast.success('Video inserted.')
 			closeVideoEditor({ start: end, end })
 		} catch (error) {
 			setMediaStatus('')
@@ -432,6 +604,7 @@ export function MDXEditorComponent({
 			}),
 			getSelectionRange(),
 		)
+		toast.success('Image inserted.')
 		focusAfterUpload({ start: end, end })
 	}
 
@@ -711,7 +884,7 @@ export function MDXEditorComponent({
 				) : null}
 				{videoDraft && videoUploadHandler ? (
 					<fieldset
-						disabled={isUploading}
+						disabled={isUploading || readingCaptions}
 						aria-labelledby={videoEditorId}
 						aria-describedby={`${videoEditorId}-recovery`}
 						className="min-w-0 space-y-3 border-b border-input p-3"
@@ -724,7 +897,7 @@ export function MDXEditorComponent({
 							className="text-sm text-muted-foreground"
 						>
 							{videoRecovery
-								? 'Video text is included in draft recovery. After reopening the editor, select your upload file again.'
+								? 'Video text is included in draft recovery. After reopening the editor, select your video and caption files again.'
 								: 'Insert the video before leaving or reloading to keep its title, description, and transcript in the post.'}
 						</p>
 						<div className="space-y-1">
@@ -735,17 +908,41 @@ export function MDXEditorComponent({
 								type="file"
 								accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov"
 								className="h-auto min-h-11"
-								aria-describedby={`${videoEditorId}-formats`}
+								aria-describedby={
+									missingVideoFile
+										? `${videoEditorId}-missing-file ${videoEditorId}-formats`
+										: `${videoEditorId}-formats`
+								}
 								onChange={(event) => {
 									const file = event.currentTarget.files?.[0]
-									if (!file) return
-									event.currentTarget.value = ''
-									setVideoFile(file)
+									if (!file && !selectedVideoFile) return
+									const keepCaptions = Boolean(
+										file &&
+											(selectedVideoFile
+												? file === selectedVideoFile
+												: file.name === missingVideoFile?.fileName),
+									)
+									if (!keepCaptions) clearCaptionFile()
+									setVideoFile(file ?? null)
 									setVideoError(null)
 									setVideoDraft({
 										...videoDraft,
-										source: { fileName: file.name },
-										title: videoDraft.title || imageAltFromFilename(file),
+										source: file ? { fileName: file.name } : null,
+										captionFileName: keepCaptions
+											? videoDraft.captionFileName
+											: undefined,
+										captionLanguage: keepCaptions
+											? videoDraft.captionLanguage
+											: undefined,
+										transcript:
+											!keepCaptions && videoDraft.transcriptFromCaptions
+												? ''
+												: videoDraft.transcript,
+										transcriptFromCaptions:
+											keepCaptions && videoDraft.transcriptFromCaptions,
+										title:
+											videoDraft.title ||
+											(file ? imageAltFromFilename(file) : ''),
 									})
 								}}
 							/>
@@ -755,33 +952,121 @@ export function MDXEditorComponent({
 							>
 								MP4, WebM, or QuickTime, up to 500 MB.
 							</p>
+							{missingVideoFile ? (
+								<p
+									id={`${videoEditorId}-missing-file`}
+									className="break-words text-sm"
+								>
+									Select the file again: {missingVideoFile.fileName}
+								</p>
+							) : null}
 						</div>
 						<VideoPicker
-							disabled={isUploading}
-							onSelect={(video) => {
-								setVideoFile(null)
-								setVideoError(null)
-								setVideoDraft({
-									...videoDraft,
-									source: {
-										url: video.url,
-										label: video.title || video.altText || 'Untitled video',
-									},
-									title: videoDraft.title || video.title || '',
-									description: videoDraft.description || video.altText || '',
-								})
-								window.requestAnimationFrame(() =>
-									videoTitleRef.current?.focus(),
-								)
-							}}
+							disabled={isUploading || readingCaptions}
+							onSelect={selectLibraryVideo}
 						/>
-						{videoDraft.source ? (
+						{libraryVideo ? (
 							<p className="break-words text-sm">
-								{missingVideoFile ? 'Select the file again: ' : 'Selected '}
-								{'fileName' in videoDraft.source
-									? videoDraft.source.fileName
-									: videoDraft.source.label}
+								Selected {libraryVideo.label}
 							</p>
+						) : null}
+						{pendingVideoFile ? (
+							<div className="space-y-1">
+								<Label htmlFor={`${videoEditorId}-captions`}>
+									Caption file (optional)
+								</Label>
+								<Input
+									ref={captionInputRef}
+									id={`${videoEditorId}-captions`}
+									type="file"
+									accept=".vtt,text/vtt"
+									className="h-auto min-h-11"
+									aria-invalid={Boolean(captionError)}
+									aria-describedby={cn(
+										`${videoEditorId}-caption-help`,
+										missingCaptionFile && `${videoEditorId}-missing-caption`,
+										captionError && `${videoEditorId}-caption-error`,
+									)}
+									onChange={(event) => {
+										const file = event.currentTarget.files?.[0]
+										setVideoError(null)
+										if (file) {
+											void readCaptionTranscript(file)
+										} else if (captionFile) {
+											clearCaptionFile()
+											setVideoDraft({
+												...videoDraft,
+												captionFileName: undefined,
+											})
+										}
+									}}
+								/>
+								<p
+									id={`${videoEditorId}-caption-help`}
+									className="text-sm text-muted-foreground"
+								>
+									Add a WebVTT (.vtt) file up to 256 KB. Its text fills an empty
+									transcript.
+								</p>
+								{missingCaptionFile ? (
+									<p
+										id={`${videoEditorId}-missing-caption`}
+										className="break-words text-sm"
+									>
+										Select the caption file again: {missingCaptionFile}
+									</p>
+								) : null}
+								{videoDraft.captionFileName || captionFile ? (
+									<>
+										<Label htmlFor={`${videoEditorId}-caption-language`}>
+											Caption language
+										</Label>
+										<Input
+											id={`${videoEditorId}-caption-language`}
+											className="min-h-11"
+											autoCapitalize="none"
+											spellCheck={false}
+											value={captionLanguage}
+											aria-invalid={Boolean(captionLanguageError)}
+											aria-describedby={`${videoEditorId}-caption-language-help`}
+											onChange={(event) => {
+												setVideoError(null)
+												setVideoDraft({
+													...videoDraft,
+													captionLanguage: event.currentTarget.value,
+												})
+											}}
+										/>
+										<p
+											id={`${videoEditorId}-caption-language-help`}
+											className={
+												captionLanguageError
+													? 'text-sm text-destructive'
+													: 'text-sm text-muted-foreground'
+											}
+										>
+											{captionLanguageError ??
+												'Enter the language of the caption text as a code, such as en or fr-CA.'}
+										</p>
+										<Button
+											type="button"
+											variant="outline"
+											className="min-h-11"
+											onClick={() => {
+												clearCaptionFile()
+												setVideoError(null)
+												setVideoDraft({
+													...videoDraft,
+													captionFileName: undefined,
+												})
+												captionInputRef.current?.focus()
+											}}
+										>
+											Remove caption file
+										</Button>
+									</>
+								) : null}
+							</div>
 						) : null}
 						<div className="space-y-1">
 							<Label htmlFor={`${videoEditorId}-title`}>Video title</Label>
@@ -824,6 +1109,7 @@ export function MDXEditorComponent({
 									setVideoDraft({
 										...videoDraft,
 										transcript: event.currentTarget.value,
+										transcriptFromCaptions: false,
 									})
 								}
 							/>
@@ -834,7 +1120,28 @@ export function MDXEditorComponent({
 								Include speech, relevant sounds, and essential visual
 								information. The transcript appears below the video.
 							</p>
+							{libraryCaptions ? (
+								<Button
+									type="button"
+									variant="outline"
+									className="min-h-11"
+									onClick={() => void readCaptionTranscript(libraryCaptions)}
+								>
+									{videoDraft.transcript.trim()
+										? 'Replace transcript with captions'
+										: 'Use captions as transcript'}
+								</Button>
+							) : null}
 						</div>
+						{captionError ? (
+							<p
+								id={`${videoEditorId}-caption-error`}
+								role="alert"
+								className="text-sm text-destructive"
+							>
+								{captionError}
+							</p>
+						) : null}
 						{videoError ? (
 							<p role="alert" className="text-sm text-destructive">
 								{videoError}
@@ -844,7 +1151,7 @@ export function MDXEditorComponent({
 							<Button
 								type="button"
 								className="min-h-11"
-								disabled={!libraryVideo && !selectedVideoFile}
+								disabled={!canInsertVideo}
 								onClick={() => void insertVideo()}
 							>
 								{videoError
@@ -873,6 +1180,8 @@ export function MDXEditorComponent({
 					<Textarea
 						ref={textareaRef}
 						id={textareaId}
+						lang={contentLanguage}
+						dir={contentDirection}
 						aria-label={textareaId ? undefined : 'Content'}
 						value={markdown}
 						onChange={(event) => onChange(event.currentTarget.value)}
@@ -911,7 +1220,11 @@ export function MDXEditorComponent({
 								{previewError}
 							</pre>
 						) : previewCode ? (
-							<div className="jdg_typography max-w-none">
+							<div
+								className="jdg_typography max-w-none"
+								lang={contentLanguage}
+								dir={contentDirection}
+							>
 								<MDXPreview code={previewCode} />
 							</div>
 						) : (

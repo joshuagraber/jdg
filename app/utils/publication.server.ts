@@ -1,4 +1,5 @@
 import { compile } from '@mdx-js/mdx'
+import { type Prisma } from '@prisma/client'
 import { type Program } from 'estree'
 import matter from 'gray-matter'
 import remarkDirective from 'remark-directive'
@@ -9,6 +10,7 @@ import { assertPublicationV2CutoverReady } from '#app/utils/publication-cutover.
 import {
 	collectManagedMedia,
 	mediaAssetSelect,
+	mediaVideoAssetSelect,
 	resolveMediaManifest,
 } from '#app/utils/publication-media.server.ts'
 import { getScheduleInstants } from '#app/utils/publication-time.ts'
@@ -37,7 +39,7 @@ export type CreatePublicationArgs = {
 	effectiveAt?: Date
 	/** Optional explicit set. Required locales are always added to this set. */
 	locales?: string[]
-	/** Versions saved immediately before publishing; checked in the same transaction. */
+	/** If provided, every working copy included in the release must have a matching version. */
 	expectedVersions?: Record<string, number>
 	/** A stable receipt for a retried first publication from the Create form. */
 	creationReceipt?: { id: string; requestedAt: Date }
@@ -237,6 +239,26 @@ async function assertCompleteTranslation(
 // this local alias lets this service be typechecked during that transition.
 const db = prisma as any
 
+export async function assertPublicationSlugAvailable(
+	tx: Pick<Prisma.TransactionClient, 'postRevision'>,
+	{
+		locale,
+		slug,
+		postId,
+	}: { locale: string; slug: string | null; postId: string },
+) {
+	if (!slug) return
+	const reserved = await tx.postRevision.findFirst({
+		where: { locale, slug, postId: { not: postId } },
+		select: { id: true },
+	})
+	if (reserved) {
+		throw new PublicationValidationError(
+			`The ${locale} URL is already reserved by another post. Choose a different slug.`,
+		)
+	}
+}
+
 /** Save only the working copy. It never changes a revision or the live release. */
 export async function saveWorkingTranslation({
 	postId,
@@ -263,14 +285,18 @@ export async function saveWorkingTranslation({
 		const existing = await tx.postTranslation.findUnique({
 			where: { postId_locale: { postId, locale } },
 		})
+		if ((existing?.version ?? 0) !== expectedVersion)
+			throw new PublicationConflictError()
+		await assertPublicationSlugAvailable(tx, {
+			locale,
+			slug: translation.slug,
+			postId,
+		})
 		if (!existing) {
-			if (expectedVersion !== 0) throw new PublicationConflictError()
 			return tx.postTranslation.create({
 				data: { postId, locale, version: 1, ...translation },
 			})
 		}
-		if (existing.version !== expectedVersion)
-			throw new PublicationConflictError()
 
 		const updated = await tx.postTranslation.updateMany({
 			where: { id: existing.id, version: expectedVersion },
@@ -436,27 +462,20 @@ export async function publishPost({
 			ReturnType<typeof resolveMediaManifest>
 		>()
 		for (const locale of selected) {
+			if (inheritedRevisions.has(locale) && !snapshotLocales.has(locale)) {
+				// Keep the existing public revision for locales outside this update.
+				continue
+			}
 			const translation = byLocale.get(locale)
 			if (!translation) {
-				if (inheritedRevisions.has(locale) && !snapshotLocales.has(locale)) {
-					continue
-				}
 				throw new PublicationValidationError(
 					`Translation ${locale} is required before publishing.`,
 				)
 			}
-			const expectedVersion = versions.get(locale)
-			if (
-				expectedVersion !== undefined &&
-				translation.version !== expectedVersion
-			) {
+			if (expectedVersions && translation.version !== versions.get(locale)) {
 				throw new PublicationConflictError(
 					`The ${locale} translation changed before it could be published.`,
 				)
-			}
-			if (inheritedRevisions.has(locale) && !snapshotLocales.has(locale)) {
-				// Keep the existing public revision for locales outside this update.
-				continue
 			}
 			const references = await assertCompleteTranslation(translation, locale)
 			const imageWhere = references
@@ -477,7 +496,7 @@ export async function publishPost({
 				videoWhere.length
 					? tx.postVideo.findMany({
 							where: { OR: videoWhere },
-							select: mediaAssetSelect,
+							select: mediaVideoAssetSelect,
 						})
 					: [],
 			])
@@ -493,32 +512,11 @@ export async function publishPost({
 				)
 			}
 			mediaByLocale.set(locale, manifest)
-			const ownPublished = await tx.postRevision.findFirst({
-				where: { locale, postId, slug: { not: translation.slug } },
-				select: { slug: true },
+			await assertPublicationSlugAvailable(tx, {
+				locale,
+				slug: translation.slug,
+				postId,
 			})
-			if (ownPublished) {
-				throw new PublicationValidationError(
-					`The published slug for ${locale} cannot change.`,
-				)
-			}
-			const reserved = await tx.postRevision.findFirst({
-				where: { locale, slug: translation.slug, postId: { not: postId } },
-				select: { id: true },
-			})
-			if (reserved) {
-				throw new PublicationValidationError(
-					`The ${locale} URL is already reserved by another post.`,
-				)
-			}
-			const liveEntry = liveEvent?.release?.entries?.find(
-				(entry: any) => normalizeLocale(entry.locale) === locale,
-			)
-			if (liveEntry && liveEntry.revision.slug !== translation.slug) {
-				throw new PublicationValidationError(
-					`The published slug for ${locale} cannot change. Create a redirect before changing it.`,
-				)
-			}
 		}
 		if (!selected.size) {
 			throw new PublicationValidationError(

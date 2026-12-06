@@ -37,6 +37,7 @@ import {
 } from '#app/utils/publication-cutover.server.ts'
 import { getScheduleInstants } from '#app/utils/publication-time.ts'
 import {
+	assertPublicationSlugAvailable,
 	normalizeLocale,
 	parseScheduleTime,
 	PublicationConflictError,
@@ -143,18 +144,25 @@ async function createPublicationDraft({
 	let post = await findPost()
 	if (!post) {
 		try {
-			post = await prisma.post.create({
-				data: {
-					id: postId,
-					...working,
-					// V2 reserves public URLs on publication, independently of the legacy slug.
-					slug: `draft-${postId.slice(-32)}`,
-					title: values.title.trim() || 'Untitled draft',
-					authorId,
-					locales: { create: { locale: values.locale } },
-					translations: { create: { ...working, locale: values.locale } },
-				},
-				include,
+			post = await prisma.$transaction(async (tx) => {
+				await assertPublicationSlugAvailable(tx, {
+					locale: values.locale,
+					slug: working.slug,
+					postId,
+				})
+				return tx.post.create({
+					data: {
+						id: postId,
+						...working,
+						// The legacy row needs a slug independently of the public URL.
+						slug: `draft-${postId.slice(-32)}`,
+						title: values.title.trim() || 'Untitled draft',
+						authorId,
+						locales: { create: { locale: values.locale } },
+						translations: { create: { ...working, locale: values.locale } },
+					},
+					include,
+				})
 			})
 		} catch (error) {
 			// A concurrent request may have committed the same draft.
@@ -470,6 +478,7 @@ function V2NewPost({
 									videoUploadHandler={
 										canUploadVideo ? handleVideoUpload : undefined
 									}
+									videoLanguage="en"
 									onUploadingChange={setIsMediaUploading}
 									videoRecovery={{
 										value: draft.pendingVideo,
@@ -786,6 +795,7 @@ function LegacyNewPost({
 								videoUploadHandler={
 									canUploadVideo ? handleVideoUpload : undefined
 								}
+								videoLanguage="en"
 								onUploadingChange={setIsMediaUploading}
 								markdown={content}
 								onChange={setContent}

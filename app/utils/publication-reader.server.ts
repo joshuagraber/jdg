@@ -92,22 +92,32 @@ const activeEventOrder = [
 async function findCurrentPosts({
 	now,
 	locale,
+	slug,
 }: {
 	now: Date
 	locale: string
+	slug?: string
 }) {
 	await assertPublicationV2CutoverReady()
+	const effectiveEvents = { effectiveAt: { lte: now }, canceledAt: null }
 	return prisma.post.findMany({
 		where: {
 			archivedAt: null,
 			publicationEvents: {
-				some: { effectiveAt: { lte: now }, canceledAt: null },
+				some: {
+					...effectiveEvents,
+					...(slug === undefined
+						? {}
+						: {
+								release: { entries: { some: { locale, revision: { slug } } } },
+							}),
+				},
 			},
 		},
 		select: {
 			id: true,
 			publicationEvents: {
-				where: { effectiveAt: { lte: now }, canceledAt: null },
+				where: effectiveEvents,
 				orderBy: activeEventOrder,
 				take: 1,
 				select: {
@@ -188,8 +198,26 @@ export async function getPublicFragmentBySlug({
 	locale?: string
 	now?: Date
 }) {
-	const fragments = await getPublicFragments({ locale, now })
-	return fragments.find((fragment) => fragment.slug === slug) ?? null
+	const fragment = await resolvePublicFragmentSlug({ slug, locale, now })
+	return fragment?.slug === slug ? fragment : null
+}
+
+/** Resolve a current slug or one used by a past, non-canceled publication. */
+export async function resolvePublicFragmentSlug({
+	slug,
+	locale = DEFAULT_PUBLICATION_LOCALE,
+	now = new Date(),
+}: {
+	slug: string
+	locale?: string
+	now?: Date
+}) {
+	const posts = await findCurrentPosts({ slug, locale, now })
+	const fragments = posts.map(toPublicFragment).filter((post) => post !== null)
+	return (
+		fragments.find((fragment) => fragment.slug === slug) ??
+		(fragments.length === 1 ? fragments[0]! : null)
+	)
 }
 
 /**
@@ -273,9 +301,9 @@ export async function getPublicPublicationVersionForSlug({
 	locale?: string
 	now?: Date
 }) {
-	const current = await getPublicFragmentBySlug({ slug, locale, now })
-	if (!current)
-		return { current: null, nextEventId: null, nextEffectiveAt: null }
+	const current = await resolvePublicFragmentSlug({ slug, locale, now })
+	if (current?.slug !== slug)
+		return { current, nextEventId: null, nextEffectiveAt: null }
 
 	const nextEvent = await prisma.postPublicationEvent.findFirst({
 		where: {

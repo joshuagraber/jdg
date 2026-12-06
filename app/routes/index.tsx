@@ -155,7 +155,6 @@ export default function Index() {
 				</h2>
 				<ul className="mt-8 grid gap-4">
 					{data.fragments.slice(0, 2).map((fragment) => {
-						const path = `/fragments/${fragment.slug}`
 						const preview = getFragmentPreviewData(fragment)
 						const publishMeta = fragment.publishAt ? (
 							<Time time={fragment.publishAt} />
@@ -164,7 +163,7 @@ export default function Index() {
 						return (
 							<li key={fragment.title + fragment.slug}>
 								<InternalLinkPreview
-									to={path}
+									to={preview.url}
 									data={preview}
 									className="w-full"
 									meta={publishMeta}

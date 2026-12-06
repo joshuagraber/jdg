@@ -284,12 +284,16 @@ test('publishing cannot claim another post’s previously published slug', async
 		},
 	])
 	mocks.tx.postPublicationEvent.findFirst.mockResolvedValue(null)
-	mocks.tx.postRevision.findFirst
-		.mockResolvedValueOnce(null)
-		.mockResolvedValueOnce({ id: 'other-revision' })
+	mocks.tx.postRevision.findFirst.mockResolvedValueOnce({
+		id: 'other-revision',
+	})
 	await expect(
 		publishPost({ postId: 'post-2', createdById: 'user-1', locales: ['en'] }),
 	).rejects.toThrow('already reserved')
+	expect(mocks.tx.postRevision.findFirst).toHaveBeenCalledWith({
+		where: { locale: 'en', slug: 'reserved', postId: { not: 'post-2' } },
+		select: { id: true },
+	})
 	expect(mocks.tx.postRelease.create).not.toHaveBeenCalled()
 })
 

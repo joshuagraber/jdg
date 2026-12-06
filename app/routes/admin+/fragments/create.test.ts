@@ -126,6 +126,25 @@ test('creating a post with a duplicate slug reports an actionable conflict', asy
 	expect(posts[0]?.publicationEvents).toHaveLength(1)
 })
 
+test('creating a draft cannot claim a slug from another post’s publication history', async () => {
+	const { authorId, submit } = await creator()
+	expect(await submit('publish')).toMatchObject({ status: 302 })
+	const post = await prisma.post.findFirstOrThrow({ where: { authorId } })
+	await saveWorkingTranslation({
+		postId: post.id,
+		locale: 'en',
+		expectedVersion: 1,
+		data: { title: 'Renamed', slug: 'renamed', content: 'Original body' },
+	})
+	expect(
+		await submit('save-draft', 'Other body', undefined, randomUUID()),
+	).toMatchObject({
+		data: { error: expect.stringContaining('Choose a different slug') },
+		init: { status: 409 },
+	})
+	expect(await prisma.post.count({ where: { authorId } })).toBe(1)
+})
+
 test('publishing required translations rejects another language changed after loading the editor', async () => {
 	const { authorId, request, submit } = await creator()
 	await prisma.language.upsert({

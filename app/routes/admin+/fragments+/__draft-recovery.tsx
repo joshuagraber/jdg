@@ -82,7 +82,16 @@ function parsePendingVideo(
 	contentLength: number,
 ) {
 	if (!value || typeof value !== 'object') return undefined
-	const { range, source, title, description, transcript } = value
+	const {
+		range,
+		source,
+		title,
+		description,
+		transcript,
+		captionFileName,
+		captionLanguage,
+		transcriptFromCaptions,
+	} = value
 	if (
 		!range ||
 		!Number.isSafeInteger(range.start) ||
@@ -92,11 +101,15 @@ function parsePendingVideo(
 		range.end > contentLength ||
 		typeof title !== 'string' ||
 		typeof description !== 'string' ||
-		typeof transcript !== 'string'
+		typeof transcript !== 'string' ||
+		(captionFileName !== undefined && typeof captionFileName !== 'string') ||
+		(captionLanguage !== undefined && typeof captionLanguage !== 'string') ||
+		(transcriptFromCaptions !== undefined &&
+			typeof transcriptFromCaptions !== 'boolean')
 	)
 		return undefined
 
-	if (source === null) return value
+	if (source === null) return { ...value, captionFileName: undefined }
 	if (!source || typeof source !== 'object') return undefined
 	if ('fileName' in source && typeof source.fileName === 'string') return value
 	if (
@@ -104,8 +117,26 @@ function parsePendingVideo(
 		typeof source.url === 'string' &&
 		/^\/resources\/post-videos\/[a-z0-9_-]+$/i.test(source.url) &&
 		typeof source.label === 'string'
-	)
-		return value
+	) {
+		const { captions } = source
+		return {
+			...value,
+			captionFileName: undefined,
+			source: {
+				url: source.url,
+				label: source.label,
+				captions:
+					captions &&
+					typeof captions.url === 'string' &&
+					/^\/resources\/post-video-captions\/[a-z0-9_-]+$/i.test(
+						captions.url,
+					) &&
+					typeof captions.language === 'string'
+						? { url: captions.url, language: captions.language }
+						: undefined,
+			},
+		}
+	}
 	return undefined
 }
 

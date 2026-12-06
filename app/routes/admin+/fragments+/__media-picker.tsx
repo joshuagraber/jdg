@@ -12,9 +12,13 @@ type PickedMedia = {
 }
 
 export type PickedImage = PickedMedia
+export type PickedVideo = PickedMedia & {
+	captionsUrl?: string | null
+	captionsLanguage?: string | null
+}
 
 type MediaPickerProps = {
-	onSelect: (item: PickedMedia) => void
+	onSelect: (item: PickedVideo) => void
 	triggerLabel?: string
 	disabled?: boolean
 }

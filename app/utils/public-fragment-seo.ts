@@ -1,9 +1,11 @@
 type Alternate = { locale: string; slug: string }
 
 export function getPublicFragmentPath(locale: string, slug: string) {
+	// React Router reserves the literal .data suffix for loader requests.
+	const segment = encodeURIComponent(slug).replace(/\.data$/, '%2Edata')
 	return locale === 'en'
-		? `/fragments/${encodeURIComponent(slug)}`
-		: `/fragments/${encodeURIComponent(locale)}/${encodeURIComponent(slug)}`
+		? `/fragments/${segment}`
+		: `/fragments/${encodeURIComponent(locale)}/${segment}`
 }
 
 export function getPublicFragmentSeoLinks({
