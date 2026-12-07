@@ -106,21 +106,25 @@ const remarkInlinePreviewData: Plugin = () => {
 			if (!url || typeof url !== 'string') return
 
 			tasks.push(async () => {
+				const useDynamicPreview = () => {
+					const attributes: MdxJsxFlowElement['attributes'] = [
+						{ type: 'mdxJsxAttribute', name: 'url', value: url },
+						...['title', 'description', 'image', 'domain'].flatMap((name) => {
+							const value = node.attributes?.[name]
+							return value
+								? [{ type: 'mdxJsxAttribute' as const, name, value }]
+								: []
+						}),
+					]
+					const previewNode = node as unknown as MdxJsxFlowElement
+					previewNode.type = 'mdxJsxFlowElement'
+					previewNode.name = 'LinkPreview'
+					previewNode.attributes = attributes
+				}
 				try {
 					if (matchFragmentPreview(url)) {
 						// Fragment metadata can change while this compiled MDX stays cached.
-						const previewNode = node as unknown as MdxJsxFlowElement
-						previewNode.type = 'mdxJsxFlowElement'
-						previewNode.name = 'LinkPreview'
-						previewNode.attributes = [
-							{ type: 'mdxJsxAttribute', name: 'url', value: url },
-							...['title', 'description', 'image', 'domain'].flatMap((name) => {
-								const value = node.attributes?.[name]
-								return value
-									? [{ type: 'mdxJsxAttribute' as const, name, value }]
-									: []
-							}),
-						]
+						useDynamicPreview()
 						return
 					}
 
@@ -131,12 +135,7 @@ const remarkInlinePreviewData: Plugin = () => {
 						maxWaitMs: 0,
 					})
 					if (!og) {
-						const previewNode = node as unknown as MdxJsxFlowElement
-						previewNode.type = 'mdxJsxFlowElement'
-						previewNode.name = 'LinkPreview'
-						previewNode.attributes = [
-							{ type: 'mdxJsxAttribute', name: 'url', value: String(url) },
-						]
+						useDynamicPreview()
 						return
 					}
 
@@ -189,12 +188,7 @@ const remarkInlinePreviewData: Plugin = () => {
 							: undefined,
 					].filter(Boolean) as MdxJsxFlowElement['attributes']
 				} catch {
-					const previewNode = node as unknown as MdxJsxFlowElement
-					previewNode.type = 'mdxJsxFlowElement'
-					previewNode.name = 'LinkPreview'
-					previewNode.attributes = [
-						{ type: 'mdxJsxAttribute', name: 'url', value: String(url) },
-					]
+					useDynamicPreview()
 				}
 			})
 		})
