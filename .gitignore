@@ -28,6 +28,7 @@ other/cache.db*
 
 # generated files
 /app/components/ui/icons
+/app/i18n/locales/*.ts
 
 # react router v7 generated types
 .react-router

@@ -337,7 +337,9 @@ test('leaves the previous recovery copy intact when a later write fails', () => 
 		target: { value: 'More recent title' },
 	})
 	expect(screen.getByLabelText('Title')).toHaveValue('More recent title')
-	expect(screen.getByRole('status')).toHaveTextContent('could not store')
+	expect(screen.getByRole('status')).toHaveTextContent(
+		'Your changes may be lost if you close or reload this page.',
+	)
 	expect(localStorage.getItem(recordKey)).toContain('Stored title')
 
 	clearSubmittedDraft(submittedDraft())

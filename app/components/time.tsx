@@ -1,5 +1,6 @@
 import { format } from 'date-fns'
 import { ClientOnly } from 'remix-utils/client-only'
+import { getUiFormatLocale } from '#app/i18n/index.ts'
 
 type TimeFormat = 'date' | 'dateTime'
 
@@ -16,14 +17,20 @@ function getDateTimeValue(time: string | Date) {
 
 function formatTime(date: Date, formatStyle: TimeFormat, locale?: string) {
 	if (formatStyle === 'dateTime') {
-		return new Intl.DateTimeFormat(locale, {
+		return new Intl.DateTimeFormat(locale ?? getUiFormatLocale(), {
 			dateStyle: 'medium',
 			timeStyle: 'short',
 		}).format(date)
 	}
 
-	if (locale) {
-		return new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(date)
+	if (locale === 'en') {
+		return format(date, 'd MMMM yyyy')
+	}
+
+	if (locale || getUiFormatLocale() !== 'en-US') {
+		return new Intl.DateTimeFormat(locale ?? getUiFormatLocale(), {
+			dateStyle: 'long',
+		}).format(date)
 	}
 	return format(date, 'd MMMM yyyy')
 }

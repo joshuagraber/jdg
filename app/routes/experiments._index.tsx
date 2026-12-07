@@ -1,10 +1,11 @@
 import { InternalLinkPreview } from '#app/components/link-preview-internal'
 import { HOME_EXPERIMENT_PREVIEWS } from '#app/content/experiments'
 import { siteCopy } from '#app/content/site-copy'
+import { i18n } from '#app/i18n/index.ts'
 import { type MetaFunction } from 'react-router'
 
 export const meta: MetaFunction = () => [
-	{ title: 'Experiments | Joshua D. Graber' },
+	{ title: i18n._('Experiments | Joshua D. Graber') },
 ]
 
 export default function ExperimentsIndexRoute() {

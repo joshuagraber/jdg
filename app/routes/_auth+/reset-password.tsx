@@ -13,6 +13,7 @@ import {
 import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
 import { ErrorList, Field } from '#app/components/forms.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { requireAnonymous, resetUserPassword } from '#app/utils/auth.server.ts'
 import { useIsPending } from '#app/utils/misc.tsx'
 import { type SEOHandle } from '#app/utils/seo.ts'
@@ -70,7 +71,7 @@ export async function action({ request }: ActionFunctionArgs) {
 }
 
 export const meta: MetaFunction = () => {
-	return [{ title: 'Reset Password | JDG' }]
+	return [{ title: i18n._('Reset Password | JDG') }]
 }
 
 export default function ResetPasswordPage() {
@@ -91,9 +92,11 @@ export default function ResetPasswordPage() {
 	return (
 		<div className="container flex flex-col justify-center pb-32 pt-20">
 			<div className="text-center">
-				<h1 className="text-h1">Password Reset</h1>
+				<h1 className="text-h1">{i18n._('Password Reset')}</h1>
 				<p className="mt-3 text-body-md text-muted-foreground">
-					Hi, {data.resetPasswordUsername}. No worries. It happens all the time.
+					{i18n._('Hi, {username}. Choose a new password.', {
+						username: data.resetPasswordUsername,
+					})}
 				</p>
 			</div>
 			<div className="mx-auto mt-16 min-w-full max-w-sm sm:min-w-[368px]">
@@ -101,7 +104,7 @@ export default function ResetPasswordPage() {
 					<Field
 						labelProps={{
 							htmlFor: fields.password.id,
-							children: 'New Password',
+							children: i18n._('New Password'),
 						}}
 						inputProps={{
 							...getInputProps(fields.password, { type: 'password' }),
@@ -113,7 +116,7 @@ export default function ResetPasswordPage() {
 					<Field
 						labelProps={{
 							htmlFor: fields.confirmPassword.id,
-							children: 'Confirm Password',
+							children: i18n._('Confirm Password'),
 						}}
 						inputProps={{
 							...getInputProps(fields.confirmPassword, { type: 'password' }),
@@ -130,7 +133,7 @@ export default function ResetPasswordPage() {
 						type="submit"
 						disabled={isPending}
 					>
-						Reset password
+						{i18n._('Reset password')}
 					</StatusButton>
 				</Form>
 			</div>

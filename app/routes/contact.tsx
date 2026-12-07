@@ -5,13 +5,14 @@ import {
 	useForm,
 } from '@conform-to/react'
 import { getZodConstraint, parseWithZod } from '@conform-to/zod/v4'
-import * as E from '@react-email/components'
 import { useActionData, Form, data, type MetaFunction } from 'react-router'
 import { HoneypotInputs } from 'remix-utils/honeypot/react'
 import { z } from 'zod'
 import { ErrorList, TextareaField, Field } from '#app/components/forms'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
 import { siteCopy } from '#app/content/site-copy'
+import { i18n } from '#app/i18n/index.ts'
+import { ContactEmail } from '#app/utils/contact-email.server.tsx'
 import { sendEmail } from '#app/utils/email.server.ts'
 import { checkHoneypot } from '#app/utils/honeypot.server.ts'
 import { useIsPending } from '#app/utils/misc.tsx'
@@ -24,11 +25,25 @@ export const meta: MetaFunction = () => [
 	{ title: `${siteCopy.contact.title} | ${siteCopy.site.name}` },
 ]
 
-const ContactFormSchema = z.object({
-	name: z.string().min(1, siteCopy.contact.validation.nameRequired),
-	email: z.string().email(siteCopy.contact.validation.emailInvalid),
-	message: z.string().min(1, siteCopy.contact.validation.messageRequired),
-})
+const requiredString = (message: string) =>
+	z.string({
+		error: (issue) => (issue.input === undefined ? message : undefined),
+	})
+
+const getContactFormSchema = () =>
+	z.object({
+		name: requiredString(siteCopy.contact.validation.nameRequired).min(
+			1,
+			siteCopy.contact.validation.nameRequired,
+		),
+		email: requiredString(siteCopy.contact.validation.emailRequired).email(
+			siteCopy.contact.validation.emailInvalid,
+		),
+		message: requiredString(siteCopy.contact.validation.messageRequired).min(
+			1,
+			siteCopy.contact.validation.messageRequired,
+		),
+	})
 
 export async function action({ request }: Route.ActionArgs) {
 	const formData = await request.formData()
@@ -45,7 +60,7 @@ export async function action({ request }: Route.ActionArgs) {
 			windowMs: windowMinutes > 0 ? windowMinutes * 60 * 1000 : undefined,
 		})
 	}
-	const submission = parseWithZod(formData, { schema: ContactFormSchema })
+	const submission = parseWithZod(formData, { schema: getContactFormSchema() })
 
 	if (submission.status !== 'success') {
 		return data(
@@ -56,7 +71,7 @@ export async function action({ request }: Route.ActionArgs) {
 
 	const { name, email, message } = submission.value
 	if (containsSuspiciousContent(message)) {
-		throw new Response('Message rejected', { status: 400 })
+		throw new Response(i18n._('Message rejected'), { status: 400 })
 	}
 	const to = process.env.JDG_CONTACT_SEND_TO
 
@@ -66,7 +81,7 @@ export async function action({ request }: Route.ActionArgs) {
 
 	const sendResult = await sendEmail({
 		to,
-		subject: `New Contact Form Submission from ${name}`,
+		subject: i18n._('New Contact Form Submission from {name}', { name }),
 		react: <ContactEmail name={name} email={email} message={message} />,
 	})
 	if (!sendResult || sendResult.status !== 'success') {
@@ -107,10 +122,10 @@ export default function ContactRoute() {
 	const isPending = useIsPending()
 	const [form, fields] = useForm({
 		id: 'verify-form',
-		constraint: getZodConstraint(ContactFormSchema),
+		constraint: getZodConstraint(getContactFormSchema()),
 		lastResult: actionData?.result,
 		onValidate({ formData }) {
-			return parseWithZod(formData, { schema: ContactFormSchema })
+			return parseWithZod(formData, { schema: getContactFormSchema() })
 		},
 	})
 
@@ -181,33 +196,5 @@ export default function ContactRoute() {
 				</StatusButton>
 			</Form>
 		</main>
-	)
-}
-
-function ContactEmail({
-	name,
-	email,
-	message,
-}: {
-	name: string
-	email: string
-	message: string
-}) {
-	return (
-		<E.Html lang="en" dir="ltr">
-			<E.Container>
-				<E.Heading as="h1">New message from joshuadgraber.com</E.Heading>
-				<E.Text>
-					<strong>Name:</strong> {name}
-				</E.Text>
-				<E.Text>
-					<strong>Email:</strong> {email}
-				</E.Text>
-				<E.Text>
-					<strong>Message:</strong>
-				</E.Text>
-				<E.Text>{message}</E.Text>
-			</E.Container>
-		</E.Html>
 	)
 }

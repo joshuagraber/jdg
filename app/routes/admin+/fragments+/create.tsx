@@ -22,6 +22,7 @@ import { MDXEditorComponent } from '#app/components/mdx/editor.tsx'
 import { Button } from '#app/components/ui/button'
 import { Label } from '#app/components/ui/label'
 import { StatusButton } from '#app/components/ui/status-button'
+import { i18n } from '#app/i18n/index.ts'
 import { getHints } from '#app/utils/client-hints.tsx'
 import { prisma } from '#app/utils/db.server'
 import {
@@ -55,7 +56,7 @@ import {
 	useDraftRecovery,
 } from './__draft-recovery'
 import { ImagePicker, type PickedImage } from './__media-picker'
-import { PostSchemaCreate as PostSchema } from './__types'
+import { PostSchemaCreate as PostSchema, postFormError } from './__types'
 import { useFileUploader } from './__useFileUploader'
 
 const IMAGES_PAGE_SIZE = 12
@@ -175,7 +176,9 @@ async function createPublicationDraft({
 					error.meta.target.includes('slug')
 				) {
 					throw new PublicationValidationError(
-						'Another post already uses this slug. Choose a different slug in Details and sharing.',
+						i18n._(
+							'Another post already uses this slug. Choose a different slug in Details and sharing.',
+						),
 					)
 				}
 				throw error
@@ -207,7 +210,9 @@ export async function action({ request }: Route.ActionArgs) {
 		const creationKey = String(formData.get('_creationKey') ?? '')
 		if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(creationKey)) {
 			return data(
-				{ error: 'Reload the editor before trying to create this post.' },
+				{
+					error: i18n._('Reload the editor before trying to create this post.'),
+				},
 				{ status: 400 },
 			)
 		}
@@ -223,8 +228,9 @@ export async function action({ request }: Route.ActionArgs) {
 			if (!matches) {
 				return data(
 					{
-						error:
+						error: i18n._(
 							'This creation request already saved a different version. Copy any changes you want to keep before opening the saved draft.',
+						),
 						editUrl,
 					},
 					{ status: 409 },
@@ -247,12 +253,16 @@ export async function action({ request }: Route.ActionArgs) {
 					: intent === 'publish'
 				if (!matches) {
 					throw new PublicationConflictError(
-						'This creation request already saved a different publication. Open the saved post to change its publication.',
+						i18n._(
+							'This creation request already saved a different publication. Open the saved post to change its publication.',
+						),
 					)
 				}
 				return redirectWithToast('/admin/fragments', {
-					title: 'Publication already saved',
-					description: 'Open the post to make further publication changes.',
+					title: i18n._('Publication already saved'),
+					description: i18n._(
+						'Open the post to make further publication changes.',
+					),
 				})
 			}
 			if (intent === 'publish' || intent === 'schedule') {
@@ -270,13 +280,18 @@ export async function action({ request }: Route.ActionArgs) {
 					expectedVersions: { [values.locale]: 1 },
 				})
 				return redirectWithToast('/admin/fragments', {
-					title: intent === 'schedule' ? 'Post scheduled' : 'Post published',
-					description: `Post "${values.title || 'Untitled draft'}" is ready.`,
+					title:
+						intent === 'schedule'
+							? i18n._('Post scheduled')
+							: i18n._('Post published'),
+					description: i18n._('Post "{title}" is ready.', {
+						title: values.title || i18n._('Untitled draft'),
+					}),
 				})
 			}
 			return redirectWithToast(editUrl, {
-				title: 'Draft saved',
-				description: 'Continue editing the working draft.',
+				title: i18n._('Draft saved'),
+				description: i18n._('Continue editing the working draft.'),
 			})
 		} catch (error) {
 			if (error instanceof PublicationConflictError) {
@@ -284,17 +299,19 @@ export async function action({ request }: Route.ActionArgs) {
 			}
 			if (draftSaved) {
 				return redirectWithToast(editUrl, {
-					title: 'Draft created',
+					title: i18n._('Draft created'),
 					description:
 						error instanceof PublicationValidationError
 							? error.message
-							: 'The draft was saved, but publishing failed. Please try again.',
+							: i18n._(
+									'The draft was saved, but publishing failed. Please try again.',
+								),
 				})
 			}
 			if (error instanceof PublicationValidationError) {
 				return data({ error: error.message }, { status: 409 })
 			}
-			return data({ error: 'Failed to create post' }, { status: 500 })
+			return data({ error: i18n._('Failed to create post') }, { status: 500 })
 		}
 	}
 	await assertLegacyPublicationWritesAllowed()
@@ -302,6 +319,7 @@ export async function action({ request }: Route.ActionArgs) {
 
 	const submission = await parseWithZod(formData, {
 		schema: PostSchema,
+		error: postFormError,
 		async: true,
 	})
 
@@ -351,12 +369,16 @@ export async function action({ request }: Route.ActionArgs) {
 		void warmFragmentsIndexPages({ top: FRAGMENTS_POSTS_PER_PAGE })
 
 		return redirectWithToast('/admin/fragments', {
-			title: 'Post created',
-			description: `Post "${title}" created successfully.`,
+			title: i18n._('Post created'),
+			description: i18n._('Post "{title}" created successfully.', { title }),
 		})
 	} catch {
 		return data(
-			{ result: submission.reply({ formErrors: ['Failed to create post'] }) },
+			{
+				result: submission.reply({
+					formErrors: [i18n._('Failed to create post')],
+				}),
+			},
 			{ status: 500 },
 		)
 	}
@@ -384,8 +406,9 @@ export async function clientAction({
 		) {
 			return data(
 				{
-					error:
+					error: i18n._(
 						'The connection failed before the save was confirmed. Your changes are still in this editor.',
+					),
 				},
 				{ status: 503 },
 			)
@@ -444,10 +467,11 @@ function V2NewPost({
 		<div className="min-h-screen bg-background">
 			<div className="container mx-auto max-w-4xl space-y-8 p-6">
 				<div className="space-y-2">
-					<h1 className="text-3xl font-bold">New Post</h1>
+					<h1 className="text-3xl font-bold">{i18n._('New Post')}</h1>
 					<p className="text-muted-foreground">
-						Draft the post first, then publish or schedule it when its
-						translations are ready.
+						{i18n._(
+							'Draft the post first, then publish or schedule it when its translations are ready.',
+						)}
 					</p>
 				</div>
 				<Form
@@ -459,7 +483,7 @@ function V2NewPost({
 						<input type="hidden" name="locale" value="en" />
 						<DraftRecoveryFields draft={draft} />
 						<Field
-							labelProps={{ htmlFor: 'v2-title', children: 'Title' }}
+							labelProps={{ htmlFor: 'v2-title', children: i18n._('Title') }}
 							inputProps={{
 								id: 'v2-title',
 								type: 'text',
@@ -469,7 +493,7 @@ function V2NewPost({
 						/>
 						<div className="space-y-3">
 							<Label className="block" htmlFor="v2-content">
-								Content
+								{i18n._('Content')}
 							</Label>
 							<div className="rounded-lg border border-input bg-background shadow-sm">
 								<MDXEditorComponent
@@ -498,13 +522,13 @@ function V2NewPost({
 						</div>
 						<details className="rounded-lg border px-4">
 							<summary className="cursor-pointer py-3 font-medium">
-								Details and sharing
+								{i18n._('Details and sharing')}
 							</summary>
 							<div className="space-y-5 pb-4 pt-1">
 								<Field
 									labelProps={{
 										htmlFor: 'v2-description',
-										children: 'Description',
+										children: i18n._('Description'),
 									}}
 									inputProps={{
 										id: 'v2-description',
@@ -515,7 +539,7 @@ function V2NewPost({
 								<Field
 									labelProps={{
 										htmlFor: 'v2-slug',
-										children: 'Slug (optional)',
+										children: i18n._('Slug (optional)'),
 									}}
 									inputProps={{
 										id: 'v2-slug',
@@ -526,7 +550,7 @@ function V2NewPost({
 								<Field
 									labelProps={{
 										htmlFor: 'v2-preview-title',
-										children: 'Link preview title (optional)',
+										children: i18n._('Link preview title (optional)'),
 									}}
 									inputProps={{
 										id: 'v2-preview-title',
@@ -537,7 +561,7 @@ function V2NewPost({
 								<TextareaField
 									labelProps={{
 										htmlFor: 'v2-preview-description',
-										children: 'Link preview description (optional)',
+										children: i18n._('Link preview description (optional)'),
 									}}
 									textareaProps={{
 										id: 'v2-preview-description',
@@ -546,7 +570,7 @@ function V2NewPost({
 								/>
 								<div className="space-y-2">
 									<p className="text-sm font-medium">
-										Preview image (optional)
+										{i18n._('Preview image (optional)')}
 									</p>
 									<input
 										type="hidden"
@@ -567,8 +591,10 @@ function V2NewPost({
 									) : (
 										<p className="text-sm text-muted-foreground">
 											{draft.values.previewImageId
-												? `Selected image: ${draft.values.previewImageId}`
-												: 'No preview image selected.'}
+												? i18n._('Selected image: {id}', {
+														id: draft.values.previewImageId,
+													})
+												: i18n._('No preview image selected.')}
 										</p>
 									)}
 									<ImagePicker
@@ -578,8 +604,8 @@ function V2NewPost({
 										}}
 										triggerLabel={
 											draft.values.previewImageId
-												? 'Change preview image'
-												: 'Choose preview image'
+												? i18n._('Change preview image')
+												: i18n._('Choose preview image')
 										}
 									/>
 									{draft.values.previewImageId ? (
@@ -592,7 +618,7 @@ function V2NewPost({
 												draft.setField('previewImageId', '')
 											}}
 										>
-											Remove preview image
+											{i18n._('Remove preview image')}
 										</Button>
 									) : null}
 								</div>
@@ -601,7 +627,7 @@ function V2NewPost({
 						<Field
 							labelProps={{
 								htmlFor: 'v2-publish-at',
-								children: 'Schedule (optional)',
+								children: i18n._('Schedule (optional)'),
 							}}
 							inputProps={{
 								id: 'v2-publish-at',
@@ -615,12 +641,14 @@ function V2NewPost({
 						) : null}
 						{actionData?.editUrl ? (
 							<Button asChild variant="outline">
-								<Link to={actionData.editUrl}>Open saved draft</Link>
+								<Link to={actionData.editUrl}>
+									{i18n._('Open saved draft')}
+								</Link>
 							</Button>
 						) : null}
 						{draft.revision ? (
 							<p className="text-sm text-muted-foreground" role="status">
-								Unsaved changes
+								{i18n._('Unsaved changes')}
 							</p>
 						) : null}
 						<div className="sticky bottom-0 z-10 -mx-6 flex flex-wrap gap-3 border-t bg-background/95 px-6 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur sm:static sm:m-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
@@ -632,7 +660,7 @@ function V2NewPost({
 								status={isPending ? 'pending' : 'idle'}
 								disabled={isPending || draft.isMediaUploading}
 							>
-								Save draft
+								{i18n._('Save draft')}
 							</StatusButton>
 							<Button
 								name="intent"
@@ -641,7 +669,7 @@ function V2NewPost({
 								className="h-11"
 								disabled={isPending || draft.isMediaUploading}
 							>
-								Publish now
+								{i18n._('Publish now')}
 							</Button>
 							<Button
 								name="intent"
@@ -650,7 +678,7 @@ function V2NewPost({
 								className="h-11"
 								disabled={isPending || draft.isMediaUploading}
 							>
-								Schedule after saving
+								{i18n._('Schedule after saving')}
 							</Button>
 						</div>
 					</fieldset>
@@ -682,7 +710,10 @@ function LegacyNewPost({
 		lastResult:
 			actionData && 'result' in actionData ? actionData.result : undefined,
 		onValidate({ formData }) {
-			return parseWithZod(formData, { schema: PostSchema })
+			return parseWithZod(formData, {
+				schema: PostSchema,
+				error: postFormError,
+			})
 		},
 		shouldRevalidate: 'onBlur',
 	})
@@ -701,9 +732,9 @@ function LegacyNewPost({
 		<div className="min-h-screen bg-background">
 			<div className="container mx-auto max-w-4xl space-y-8 p-6">
 				<div className="space-y-2">
-					<h1 className="text-3xl font-bold">New Post</h1>
+					<h1 className="text-3xl font-bold">{i18n._('New Post')}</h1>
 					<p className="text-muted-foreground">
-						Create a new blog post or fragment
+						{i18n._('Create a new blog post or fragment')}
 					</p>
 				</div>
 
@@ -711,7 +742,7 @@ function LegacyNewPost({
 					<Field
 						labelProps={{
 							htmlFor: fields.title.id,
-							children: 'Title',
+							children: i18n._('Title'),
 						}}
 						inputProps={{
 							...getInputProps(fields.title, { type: 'text' }),
@@ -721,7 +752,7 @@ function LegacyNewPost({
 					<Field
 						labelProps={{
 							htmlFor: fields.description.id,
-							children: 'Description',
+							children: i18n._('Description'),
 						}}
 						inputProps={{
 							...getInputProps(fields.description, { type: 'text' }),
@@ -731,7 +762,7 @@ function LegacyNewPost({
 					<Field
 						labelProps={{
 							htmlFor: fields.previewTitle.id,
-							children: 'Link preview title (optional)',
+							children: i18n._('Link preview title (optional)'),
 						}}
 						inputProps={{
 							...getInputProps(fields.previewTitle, { type: 'text' }),
@@ -741,7 +772,7 @@ function LegacyNewPost({
 					<TextareaField
 						labelProps={{
 							htmlFor: fields.previewDescription.id,
-							children: 'Link preview description (optional)',
+							children: i18n._('Link preview description (optional)'),
 						}}
 						textareaProps={getTextareaProps(fields.previewDescription)}
 						errors={fields.previewDescription.errors}
@@ -750,7 +781,7 @@ function LegacyNewPost({
 						<Field
 							labelProps={{
 								htmlFor: fields.previewImageId.id,
-								children: 'Link preview image ID (optional)',
+								children: i18n._('Link preview image ID (optional)'),
 							}}
 							inputProps={{
 								...getInputProps(fields.previewImageId, { type: 'text' }),
@@ -769,7 +800,9 @@ function LegacyNewPost({
 					<Field
 						labelProps={{
 							htmlFor: fields.slug.id,
-							children: 'Slug (optional - defaults to kebab-cased title)',
+							children: i18n._(
+								'Slug (optional - defaults to kebab-cased title)',
+							),
 						}}
 						inputProps={{
 							...getInputProps(fields.slug, { type: 'text' }),
@@ -779,7 +812,7 @@ function LegacyNewPost({
 					<Field
 						labelProps={{
 							htmlFor: fields.publishAt.id,
-							children: 'Publish date (leave blank to save as a draft)',
+							children: i18n._('Publish date (leave blank to save as a draft)'),
 						}}
 						inputProps={{
 							...getInputProps(fields.publishAt, { type: 'datetime-local' }),
@@ -788,7 +821,9 @@ function LegacyNewPost({
 					/>
 
 					<div className="space-y-3">
-						<label className="block text-sm font-medium">Content</label>
+						<label className="block text-sm font-medium">
+							{i18n._('Content')}
+						</label>
 						<div className="rounded-lg border border-input bg-background shadow-sm">
 							<MDXEditorComponent
 								imageUploadHandler={handleImageUpload}
@@ -822,7 +857,7 @@ function LegacyNewPost({
 						disabled={isPending || isMediaUploading}
 						className="min-h-11 flex-1"
 					>
-						Create Post
+						{i18n._('Create Post')}
 					</StatusButton>
 				</Form>
 			</div>

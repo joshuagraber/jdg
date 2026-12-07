@@ -14,6 +14,7 @@ import { GeneralErrorBoundary } from '#app/components/error-boundary'
 import { Field } from '#app/components/forms.tsx'
 import { Spacer } from '#app/components/spacer.tsx'
 import { Button } from '#app/components/ui/button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import {
 	cache,
 	getAllCacheKeys,
@@ -66,9 +67,15 @@ export async function action({ request }: ActionFunctionArgs) {
 	const instance = formData.get('instance') ?? currentInstance
 	const type = formData.get('type')
 
-	invariantResponse(typeof key === 'string', 'cacheKey must be a string')
-	invariantResponse(typeof type === 'string', 'type must be a string')
-	invariantResponse(typeof instance === 'string', 'instance must be a string')
+	invariantResponse(
+		typeof key === 'string',
+		i18n._('cacheKey must be a string'),
+	)
+	invariantResponse(typeof type === 'string', i18n._('type must be a string'))
+	invariantResponse(
+		typeof instance === 'string',
+		i18n._('instance must be a string'),
+	)
 	await ensureInstance(instance)
 
 	switch (type) {
@@ -81,7 +88,7 @@ export async function action({ request }: ActionFunctionArgs) {
 			break
 		}
 		default: {
-			throw new Error(`Unknown cache type: ${type}`)
+			throw new Error(i18n._('Unknown cache type: {type}', { type }))
 		}
 	}
 	return { success: true }
@@ -101,7 +108,7 @@ export default function CacheAdminRoute() {
 
 	return (
 		<div className="container">
-			<h1 className="text-h1">Cache Admin</h1>
+			<h1 className="text-h1">{i18n._('Cache Admin')}</h1>
 			<Spacer size="2xs" />
 			<Form
 				method="get"
@@ -118,7 +125,7 @@ export default function CacheAdminRoute() {
 						</button>
 						<Field
 							className="flex-1"
-							labelProps={{ children: 'Search' }}
+							labelProps={{ children: i18n._('Search') }}
 							inputProps={{
 								type: 'search',
 								name: 'query',
@@ -126,7 +133,7 @@ export default function CacheAdminRoute() {
 							}}
 						/>
 						<div className="flex h-16 w-14 items-center text-lg font-medium text-muted-foreground">
-							<span title="Total results shown">
+							<span title={i18n._('Total results shown')}>
 								{data.cacheKeys.sqlite.length + data.cacheKeys.lru.length}
 							</span>
 						</div>
@@ -135,7 +142,7 @@ export default function CacheAdminRoute() {
 				<div className="flex flex-wrap items-center gap-4">
 					<Field
 						labelProps={{
-							children: 'Limit',
+							children: i18n._('Limit'),
 						}}
 						inputProps={{
 							name: 'limit',
@@ -144,7 +151,7 @@ export default function CacheAdminRoute() {
 							step: '1',
 							min: '1',
 							max: '10000',
-							placeholder: 'results limit',
+							placeholder: i18n._('results limit'),
 						}}
 					/>
 					<select name="instance" defaultValue={instance}>
@@ -154,10 +161,10 @@ export default function CacheAdminRoute() {
 									inst,
 									`(${region})`,
 									inst === data.currentInstanceInfo.currentInstance
-										? '(current)'
+										? i18n._('(current)')
 										: '',
 									inst === data.currentInstanceInfo.primaryInstance
-										? ' (primary)'
+										? i18n._(' (primary)')
 										: '',
 								]
 									.filter(Boolean)
@@ -169,7 +176,7 @@ export default function CacheAdminRoute() {
 			</Form>
 			<Spacer size="2xs" />
 			<div className="flex flex-col gap-4">
-				<h2 className="text-h2">LRU Cache:</h2>
+				<h2 className="text-h2">{i18n._('LRU Cache:')}</h2>
 				{data.cacheKeys.lru.map((key) => (
 					<CacheKeyRow
 						key={key}
@@ -181,7 +188,7 @@ export default function CacheAdminRoute() {
 			</div>
 			<Spacer size="3xs" />
 			<div className="flex flex-col gap-4">
-				<h2 className="text-h2">SQLite Cache:</h2>
+				<h2 className="text-h2">{i18n._('SQLite Cache:')}</h2>
 				{data.cacheKeys.sqlite.map((key) => (
 					<CacheKeyRow
 						key={key}
@@ -221,9 +228,9 @@ function CacheKeyRow({
 				>
 					{fetcher.state === 'idle'
 						? dc.doubleCheck
-							? 'You sure?'
-							: 'Delete'
-						: 'Deleting...'}
+							? i18n._('You sure?')
+							: i18n._('Delete')
+						: i18n._('Deleting...')}
 				</Button>
 			</fetcher.Form>
 			<Link reloadDocument to={valuePage}>
@@ -238,7 +245,11 @@ export function ErrorBoundary() {
 		<GeneralErrorBoundary
 			statusHandlers={{
 				403: ({ error }) => (
-					<p>You are not allowed to do that: {error?.data.message}</p>
+					<p>
+						{i18n._('You are not allowed to do that: {message}', {
+							message: error?.data.message ?? '',
+						})}
+					</p>
 				),
 			}}
 		/>

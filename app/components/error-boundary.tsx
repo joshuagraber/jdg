@@ -5,7 +5,7 @@ import {
 	useParams,
 	useRouteError,
 } from 'react-router'
-import { getErrorMessage } from '#app/utils/misc.tsx'
+import { i18n } from '#app/i18n/index.ts'
 
 type StatusHandler = (info: {
 	error: ErrorResponse
@@ -15,11 +15,19 @@ type StatusHandler = (info: {
 export function GeneralErrorBoundary({
 	defaultStatusHandler = ({ error }) => (
 		<p>
-			{error.status} {error.data}
+			{i18n._('{status} {details}', {
+				status: error.status,
+				details:
+					error.status === 404 && error.data === 'Not found'
+						? i18n._('Not found')
+						: typeof error.data === 'string'
+							? error.data
+							: i18n._('Unknown Error'),
+			})}
 		</p>
 	),
 	statusHandlers,
-	unexpectedErrorHandler = (error) => <p>{getErrorMessage(error)}</p>,
+	unexpectedErrorHandler = () => <p>{i18n._('Unknown Error')}</p>,
 }: {
 	defaultStatusHandler?: StatusHandler
 	statusHandlers?: Record<number, StatusHandler>

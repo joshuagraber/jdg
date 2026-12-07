@@ -4,6 +4,7 @@ import { serverOnly$ } from 'vite-env-only/macros'
 import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
 import { mdxComponents } from '#app/components/mdx/index.tsx'
 import { useMDXComponent } from '#app/components/mdx/runtime.ts'
+import { i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { getCachedPublicFragmentBySlug } from '#app/utils/fragments.server.ts'
 import { type LinkPreviewHandle } from '#app/utils/link-preview'
@@ -114,8 +115,8 @@ export const meta: Route.MetaFunction = ({ data, matches }) => {
 	const parentMeta = matches[matches.length - 2]?.meta ?? []
 	if (!data?.post) {
 		return mergeMeta(parentMeta, [
-			{ title: 'Fragment Not Found | Joshua D. Graber' },
-			{ description: 'No fragment found' },
+			{ title: i18n._('Fragment Not Found | Joshua D. Graber') },
+			{ description: i18n._('No fragment found') },
 		])
 	}
 
@@ -170,7 +171,8 @@ export const meta: Route.MetaFunction = ({ data, matches }) => {
 }
 
 export default function LocalizedFragment() {
-	const { post, code, alternates, locale } = useLoaderData<typeof loader>()
+	const { post, code, alternates, locale, direction } =
+		useLoaderData<typeof loader>()
 	const Component = useMDXComponent(code)
 	const otherLanguages = alternates.filter(
 		(alternate) => alternate.locale !== locale,
@@ -178,14 +180,31 @@ export default function LocalizedFragment() {
 
 	return (
 		<div className="jdg_typography mx-auto w-full max-w-screen-md p-8">
-			<h1 className="mb-4">{post.title}</h1>
-			{post.description ? <p>{post.description}</p> : null}
-			<p className="text-sm text-neutral-500">
+			<h1
+				className="mb-4"
+				lang={locale}
+				dir={direction === 'rtl' ? 'rtl' : 'ltr'}
+			>
+				{post.title}
+			</h1>
+			{post.description ? (
+				<p lang={locale} dir={direction === 'rtl' ? 'rtl' : 'ltr'}>
+					{post.description}
+				</p>
+			) : null}
+			<p
+				className="text-sm text-neutral-500"
+				lang={locale}
+				dir={direction === 'rtl' ? 'rtl' : 'ltr'}
+			>
 				{post.publishAt ? <Time time={post.publishAt} locale={locale} /> : null}
 			</p>
 			{otherLanguages.length ? (
-				<nav aria-label="Available translations" className="mt-3 text-sm">
-					<span className="text-neutral-500">Also available: </span>
+				<nav
+					aria-label={i18n._('Available translations')}
+					className="mt-3 text-sm"
+				>
+					<span className="text-neutral-500">{i18n._('Also available:')} </span>
 					{otherLanguages.map((alternate) => (
 						<Link
 							key={alternate.locale}
@@ -197,7 +216,7 @@ export default function LocalizedFragment() {
 					))}
 				</nav>
 			) : null}
-			<div>
+			<div lang={locale} dir={direction === 'rtl' ? 'rtl' : 'ltr'}>
 				<Component components={mdxComponents} />
 			</div>
 		</div>

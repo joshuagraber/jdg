@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { useSpinDelay } from 'spin-delay'
+import { i18n } from '#app/i18n/index.ts'
 import { cn } from '#app/utils/misc.tsx'
 import { Button, type ButtonProps } from './button.tsx'
 import { Icon } from './icon.tsx'
@@ -29,7 +30,7 @@ export const StatusButton = React.forwardRef<
 				role="status"
 				className="inline-flex h-6 w-6 items-center justify-center"
 			>
-				<Icon name="update" className="animate-spin" title="loading" />
+				<Icon name="update" className="animate-spin" title={i18n._('loading')} />
 			</div>
 		) : null,
 		success: (
@@ -37,7 +38,7 @@ export const StatusButton = React.forwardRef<
 				role="status"
 				className="inline-flex h-6 w-6 items-center justify-center"
 			>
-				<Icon name="check" title="success" />
+				<Icon name="check" title={i18n._('success')} />
 			</div>
 		),
 		error: (
@@ -48,7 +49,7 @@ export const StatusButton = React.forwardRef<
 				<Icon
 					name="cross-1"
 					className="text-destructive-foreground"
-					title="error"
+					title={i18n._('error')}
 				/>
 			</div>
 		),

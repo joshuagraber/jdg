@@ -1,5 +1,6 @@
 import { Link, useLoaderData } from 'react-router'
 import { Button } from '#app/components/ui/button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { requireUserWithRole } from '#app/utils/permissions.server.ts'
 import { type Route } from './+types/media'
@@ -39,17 +40,18 @@ export default function MediaLibrary() {
 	return (
 		<div className="container mx-auto max-w-5xl space-y-8 p-6">
 			<div className="flex flex-wrap items-center justify-between gap-4">
-				<h1 className="text-3xl font-bold">Media library</h1>
+				<h1 className="text-3xl font-bold">{i18n._('Media library')}</h1>
 				<Button asChild variant="outline">
-					<Link to="/admin/fragments">Back to posts</Link>
+					<Link to="/admin/fragments">{i18n._('Back to posts')}</Link>
 				</Button>
 			</div>
 			<p className="text-sm text-muted-foreground">
-				Hidden assets stay visible in existing publications. Replace hidden
-				assets before publishing a new revision.
+				{i18n._(
+					'Hidden assets stay visible in existing publications. Replace hidden assets before publishing a new revision.',
+				)}
 			</p>
 			<section>
-				<h2>Images</h2>
+				<h2>{i18n._('Images')}</h2>
 				<PostImageManager
 					images={images}
 					pagination={pagination}
@@ -57,7 +59,7 @@ export default function MediaLibrary() {
 				/>
 			</section>
 			<section>
-				<h2>Videos</h2>
+				<h2>{i18n._('Videos')}</h2>
 				<PostVideoManager videos={videos} />
 			</section>
 		</div>

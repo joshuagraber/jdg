@@ -12,6 +12,7 @@ import {
 	HOME_EXPERIMENT_PREVIEWS,
 	type ExperimentPreviewConfig,
 } from '#app/content/experiments'
+import { getUiLocale, i18n } from '#app/i18n/index.ts'
 import { getHints } from '#app/utils/client-hints.tsx'
 import { prisma } from '#app/utils/db.server'
 import { getFragmentPreviewData } from '#app/utils/fragments.ts'
@@ -33,10 +34,11 @@ function resolveExperimentImage(
 
 export async function loader({ request }: LoaderFunctionArgs) {
 	const timings = makeTimings('index loader')
+	const fragmentLocale = getUiLocale()
 	const fragments = await time(
 		() => {
 			if (isPublicationV2Enabled()) {
-				return getPublicFragments().then((posts) =>
+				return getPublicFragments({ locale: fragmentLocale }).then((posts) =>
 					posts.slice(0, 4).map((post) => ({
 						title: post.title,
 						slug: post.slug,
@@ -49,6 +51,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 					})),
 				)
 			}
+			if (fragmentLocale !== 'en') return []
 			return prisma.post.findMany({
 				where: { publishAt: { not: null, lte: new Date() } },
 				select: {
@@ -89,6 +92,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 	return data(
 		{
 			fragments,
+			fragmentLocale,
 			publicationUrls: publicationUrls.slice(0, 4),
 			experimentPreviews,
 		},
@@ -155,13 +159,19 @@ export default function Index() {
 				</h2>
 				<ul className="mt-8 grid gap-4">
 					{data.fragments.slice(0, 2).map((fragment) => {
-						const preview = getFragmentPreviewData(fragment)
+						const preview = getFragmentPreviewData(
+							fragment,
+							data.fragmentLocale,
+						)
 						const publishMeta = fragment.publishAt ? (
-							<Time time={fragment.publishAt} />
+							<Time time={fragment.publishAt} locale={data.fragmentLocale} />
 						) : null
 
 						return (
-							<li key={fragment.title + fragment.slug}>
+							<li
+								key={fragment.title + fragment.slug}
+								lang={data.fragmentLocale}
+							>
 								<InternalLinkPreview
 									to={preview.url}
 									data={preview}
@@ -172,6 +182,11 @@ export default function Index() {
 						)
 					})}
 				</ul>
+				{data.fragments.length === 0 ? (
+					<p className="mt-8 text-muted-foreground">
+						{i18n._('No fragments have been published in this language yet.')}
+					</p>
+				) : null}
 				<Link
 					className="mt-8 inline-block underline underline-offset-4"
 					to="/fragments"

@@ -6,6 +6,7 @@ import { Field } from '#app/components/forms.tsx'
 import { Button } from '#app/components/ui/button'
 import { Icon } from '#app/components/ui/icon.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { type action as imageCreateAction } from '#app/routes/admin+/fragments+/images.create.tsx'
 import { getPostImageSource } from '#app/utils/misc.tsx'
 import { DeleteImage } from './__deleters'
@@ -68,14 +69,14 @@ export function PostImageManager({
 			}
 
 			if (typeof imageCreateFetcher.data === 'string') {
-				toast.success('Image uploaded successfully!')
+				toast.success(i18n._('Image uploaded successfully!'))
 			}
 		}
 	}, [imageCreateFetcher.data])
 
 	return (
 		<div id={paginationTargetId} className="scroll-mt-8">
-			<h4>Upload new image</h4>
+			<h4>{i18n._('Upload new image')}</h4>
 			<imageCreateFetcher.Form
 				method="POST"
 				action="/admin/fragments/images/create"
@@ -85,7 +86,7 @@ export function PostImageManager({
 				<div className="flex flex-col gap-4">
 					<Field
 						labelProps={{
-							children: 'Image',
+							children: i18n._('Image'),
 						}}
 						inputProps={{
 							type: 'file',
@@ -97,39 +98,39 @@ export function PostImageManager({
 					/>
 
 					<Field
-						labelProps={{ children: 'Alt Text' }}
+						labelProps={{ children: i18n._('Alt Text') }}
 						inputProps={{
 							type: 'text',
 							name: 'altText',
-							placeholder: 'Descriptive alt text for the image',
+							placeholder: i18n._('Descriptive alt text for the image'),
 						}}
 					/>
 
 					<Field
-						labelProps={{ children: 'Title' }}
+						labelProps={{ children: i18n._('Title') }}
 						inputProps={{
 							type: 'text',
 							name: 'title',
-							placeholder: 'Image title',
+							placeholder: i18n._('Image title'),
 						}}
 					/>
 				</div>
 
 				<Button type="submit">
 					{imageCreateFetcher.state === 'submitting'
-						? 'Uploading...'
-						: 'Upload Image'}
+						? i18n._('Uploading...')
+						: i18n._('Upload Image')}
 				</Button>
 			</imageCreateFetcher.Form>
 
 			<div className="grid max-h-[700px] gap-6 overflow-y-scroll sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
 				<h4 className="col-span-1 sm:col-span-2 md:col-span-3 lg:col-span-4">
-					Update current images
+					{i18n._('Update current images')}
 				</h4>
 				{pagination ? (
 					<div className="col-span-1 sm:col-span-2 md:col-span-3 lg:col-span-4">
 						<PaginationControls
-							label="Images"
+							label={i18n._('Images pagination')}
 							pagination={pagination}
 							targetId={paginationTargetId}
 						/>
@@ -151,9 +152,9 @@ export function PostImageManager({
 
 						<p
 							className="font-mono text-xs text-muted-foreground"
-							aria-label={`Resource ID ${image.id}`}
+							aria-label={i18n._('Resource ID {id}', { id: image.id })}
 						>
-							Resource ID: {image.id}
+							{i18n._('Resource ID: {id}', { id: image.id })}
 						</p>
 
 						<ImageMetadataForm image={image} />
@@ -167,12 +168,12 @@ export function PostImageManager({
 						>
 							{copiedId === image.id ? (
 								<>
-									<Icon name="check" /> Copied!
+									<Icon name="check" /> {i18n._('Copied!')}
 								</>
 							) : (
 								<>
 									<Icon name="copy" />
-									Copy markdown
+									{i18n._('Copy markdown')}
 								</>
 							)}
 						</Button>
@@ -181,7 +182,7 @@ export function PostImageManager({
 				{pagination ? (
 					<div className="col-span-1 sm:col-span-2 md:col-span-3 lg:col-span-4">
 						<PaginationControls
-							label="Images"
+							label={i18n._('Images pagination')}
 							pagination={pagination}
 							targetId={paginationTargetId}
 						/>
@@ -198,7 +199,7 @@ function ImageMetadataForm({ image }: { image: Image }) {
 	return (
 		<fetcher.Form method="POST" action="/admin/fragments/images/edit">
 			<Field
-				labelProps={{ children: 'Alt text' }}
+				labelProps={{ children: i18n._('Alt text') }}
 				inputProps={{
 					name: 'altText',
 					defaultValue: image.altText ?? '',
@@ -206,7 +207,7 @@ function ImageMetadataForm({ image }: { image: Image }) {
 				}}
 			/>
 			<Field
-				labelProps={{ children: 'Title' }}
+				labelProps={{ children: i18n._('Title') }}
 				inputProps={{
 					name: 'title',
 					defaultValue: image.title ?? '',
@@ -215,7 +216,7 @@ function ImageMetadataForm({ image }: { image: Image }) {
 			/>
 			<Field
 				className="hidden"
-				labelProps={{ children: 'Image ID' }}
+				labelProps={{ children: i18n._('Image ID') }}
 				inputProps={{
 					name: 'imageId',
 					defaultValue: image.id,
@@ -234,7 +235,7 @@ function ImageMetadataForm({ image }: { image: Image }) {
 							: 'idle'
 				}
 			>
-				Update metadata
+				{i18n._('Update metadata')}
 			</StatusButton>
 		</fetcher.Form>
 	)

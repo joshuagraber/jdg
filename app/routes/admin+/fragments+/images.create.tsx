@@ -3,6 +3,7 @@ import { LocalFileStorage } from '@mjackson/file-storage/local'
 import { type FileUpload, parseFormData } from '@mjackson/form-data-parser'
 import { MaxFileSizeExceededError } from '@mjackson/multipart-parser'
 import { data } from 'react-router'
+import { i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server'
 import {
 	getImageDimensions,
@@ -88,17 +89,17 @@ export async function action({ request }: Route.ActionArgs) {
 		await removeTemporaryFiles()
 		if (error instanceof MaxFileSizeExceededError) {
 			return data(
-				{ error: 'Image upload is too large to process' },
+				{ error: i18n._('Image upload is too large to process') },
 				{ status: 413 },
 			)
 		}
 		if (error instanceof ProcessedImageTooLargeError) {
 			return data(
-				{ error: 'Image is still too large after processing' },
+				{ error: i18n._('Image is still too large after processing') },
 				{ status: 413 },
 			)
 		}
-		return data({ error: 'Error processing image' }, { status: 400 })
+		return data({ error: i18n._('Error processing image') }, { status: 400 })
 	}
 
 	const file = formData.get('file') as File | null
@@ -107,7 +108,7 @@ export async function action({ request }: Route.ActionArgs) {
 
 	if (!(file instanceof File && file.size)) {
 		await removeTemporaryFiles()
-		return data({ error: 'No file to upload' }, { status: 400 })
+		return data({ error: i18n._('No file to upload') }, { status: 400 })
 	}
 	const normalizedAltText = altText?.trim() || null
 
@@ -158,7 +159,7 @@ export async function action({ request }: Route.ActionArgs) {
 			} catch {
 				// The insert may have committed; keep the object until its outcome is known.
 				return data(
-					{ error: 'Upload status is unknown. Retry to check it.' },
+					{ error: i18n._('Upload status is unknown. Retry to check it.') },
 					{ status: 503 },
 				)
 			}
@@ -171,7 +172,7 @@ export async function action({ request }: Route.ActionArgs) {
 				)
 		}
 		if (key && !id) await deleteObject(key).catch(() => undefined)
-		return data({ error: 'Error uploading image' }, { status: 500 })
+		return data({ error: i18n._('Error uploading image') }, { status: 500 })
 	} finally {
 		await removeTemporaryFiles()
 	}

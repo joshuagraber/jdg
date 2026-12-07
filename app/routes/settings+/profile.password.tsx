@@ -14,6 +14,7 @@ import { ErrorList, Field } from '#app/components/forms.tsx'
 import { Button } from '#app/components/ui/button.tsx'
 import { Icon } from '#app/components/ui/icon.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import {
 	getPasswordHash,
 	requireUserId,
@@ -27,7 +28,7 @@ import { PasswordSchema } from '#app/utils/user-validation.ts'
 import { type BreadcrumbHandle } from './profile.tsx'
 
 export const handle: BreadcrumbHandle & SEOHandle = {
-	breadcrumb: <Icon name="dots-horizontal">Password</Icon>,
+	breadcrumb: () => <Icon name="dots-horizontal">{i18n._('Password')}</Icon>,
 	getSitemapEntries: () => null,
 }
 
@@ -42,7 +43,7 @@ const ChangePasswordForm = z
 			ctx.addIssue({
 				path: ['confirmNewPassword'],
 				code: z.ZodIssueCode.custom,
-				message: 'The passwords must match',
+				message: i18n._('The passwords must match'),
 			})
 		}
 	})
@@ -77,7 +78,7 @@ export async function action({ request }: ActionFunctionArgs) {
 						ctx.addIssue({
 							path: ['currentPassword'],
 							code: z.ZodIssueCode.custom,
-							message: 'Incorrect password.',
+							message: i18n._('Incorrect password.'),
 						})
 					}
 				}
@@ -113,8 +114,8 @@ export async function action({ request }: ActionFunctionArgs) {
 		`/settings/profile`,
 		{
 			type: 'success',
-			title: 'Password Changed',
-			description: 'Your password has been changed.',
+			title: i18n._('Password Changed'),
+			description: i18n._('Your password has been changed.'),
 		},
 		{ status: 302 },
 	)
@@ -137,7 +138,7 @@ export default function ChangePasswordRoute() {
 	return (
 		<Form method="POST" {...getFormProps(form)} className="mx-auto max-w-md">
 			<Field
-				labelProps={{ children: 'Current Password' }}
+				labelProps={{ children: i18n._('Current Password') }}
 				inputProps={{
 					...getInputProps(fields.currentPassword, { type: 'password' }),
 					autoComplete: 'current-password',
@@ -145,7 +146,7 @@ export default function ChangePasswordRoute() {
 				errors={fields.currentPassword.errors}
 			/>
 			<Field
-				labelProps={{ children: 'New Password' }}
+				labelProps={{ children: i18n._('New Password') }}
 				inputProps={{
 					...getInputProps(fields.newPassword, { type: 'password' }),
 					autoComplete: 'new-password',
@@ -153,7 +154,7 @@ export default function ChangePasswordRoute() {
 				errors={fields.newPassword.errors}
 			/>
 			<Field
-				labelProps={{ children: 'Confirm New Password' }}
+				labelProps={{ children: i18n._('Confirm New Password') }}
 				inputProps={{
 					...getInputProps(fields.confirmNewPassword, {
 						type: 'password',
@@ -165,13 +166,13 @@ export default function ChangePasswordRoute() {
 			<ErrorList id={form.errorId} errors={form.errors} />
 			<div className="grid w-full grid-cols-2 gap-6">
 				<Button variant="secondary" asChild>
-					<Link to="..">Cancel</Link>
+					<Link to="..">{i18n._('Cancel')}</Link>
 				</Button>
 				<StatusButton
 					type="submit"
 					status={isPending ? 'pending' : (form.status ?? 'idle')}
 				>
-					Change Password
+					{i18n._('Change Password')}
 				</StatusButton>
 			</div>
 		</Form>

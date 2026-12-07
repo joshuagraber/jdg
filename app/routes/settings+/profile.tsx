@@ -3,17 +3,22 @@ import { type LoaderFunctionArgs, Link, Outlet, useMatches } from 'react-router'
 import { z } from 'zod'
 import { Spacer } from '#app/components/spacer.tsx'
 import { Icon } from '#app/components/ui/icon.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { requireUserId } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { cn } from '#app/utils/misc.tsx'
 import { type SEOHandle } from '#app/utils/seo.ts'
 import { useUser } from '#app/utils/user.ts'
 
-export const BreadcrumbHandle = z.object({ breadcrumb: z.any() })
+export const BreadcrumbHandle = z.object({
+	breadcrumb: z.custom<() => React.ReactNode>(
+		(value) => typeof value === 'function',
+	),
+})
 export type BreadcrumbHandle = z.infer<typeof BreadcrumbHandle>
 
 export const handle: BreadcrumbHandle & SEOHandle = {
-	breadcrumb: <Icon name="file-text">Edit Profile</Icon>,
+	breadcrumb: () => <Icon name="file-text">{i18n._('Edit Profile')}</Icon>,
 	getSitemapEntries: () => null,
 }
 
@@ -23,7 +28,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 		where: { id: userId },
 		select: { username: true },
 	})
-	invariantResponse(user, 'User not found', { status: 404 })
+	invariantResponse(user, i18n._('User not found'), { status: 404 })
 	return {}
 }
 
@@ -40,7 +45,7 @@ export default function EditUserProfile() {
 			if (!result.success || !result.data.handle.breadcrumb) return null
 			return (
 				<Link key={m.id} to={m.pathname} className="flex items-center">
-					{result.data.handle.breadcrumb}
+					{result.data.handle.breadcrumb()}
 				</Link>
 			)
 		})
@@ -55,7 +60,7 @@ export default function EditUserProfile() {
 							className="text-muted-foreground"
 							to={`/users/${user.username}`}
 						>
-							Profile
+							{i18n._('Profile')}
 						</Link>
 					</li>
 					{breadcrumbs.map((breadcrumb, i, arr) => (

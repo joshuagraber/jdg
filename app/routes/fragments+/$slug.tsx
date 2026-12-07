@@ -4,6 +4,7 @@ import { serverOnly$ } from 'vite-env-only/macros'
 import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
 import { mdxComponents } from '#app/components/mdx/index.tsx'
 import { useMDXComponent } from '#app/components/mdx/runtime.ts'
+import { i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server'
 import {
 	getCachedFragmentBySlug,
@@ -66,7 +67,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 				previewImageUrl: cached.previewImageUrl,
 				alternates,
 			},
-			{ headers: { 'Server-Timing': timings.toString() } },
+			{
+				headers: {
+					'Server-Timing': timings.toString(),
+					'Content-Language': 'en',
+				},
+			},
 		)
 	}
 
@@ -105,7 +111,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 			previewImageUrl: cached.previewImageUrl,
 			alternates: [] as Array<{ locale: string; slug: string }>,
 		},
-		{ headers: { 'Server-Timing': timings.toString() } },
+		{
+			headers: {
+				'Server-Timing': timings.toString(),
+				'Content-Language': 'en',
+			},
+		},
 	)
 }
 
@@ -113,6 +124,9 @@ export const headers: HeadersFunction = ({ loaderHeaders, errorHeaders }) => {
 	const cacheControl = errorHeaders?.get('Cache-Control')
 	return {
 		'Server-Timing': loaderHeaders.get('Server-Timing') ?? '',
+		...(loaderHeaders.get('Content-Language')
+			? { 'Content-Language': loaderHeaders.get('Content-Language')! }
+			: {}),
 		...(cacheControl ? { 'Cache-Control': cacheControl } : {}),
 	}
 }
@@ -122,8 +136,8 @@ export const meta: Route.MetaFunction = ({ data, matches }) => {
 
 	if (!data?.post) {
 		return mergeMeta(parentMeta, [
-			{ title: 'Fragment Not Found | Joshua D. Graber' },
-			{ description: 'No fragment found' },
+			{ title: i18n._('Fragment Not Found | Joshua D. Graber') },
+			{ description: i18n._('No fragment found') },
 		])
 	}
 
@@ -192,14 +206,19 @@ export default function Fragment() {
 
 	return (
 		<div className="jdg_typography mx-auto w-full max-w-screen-md p-8">
-			<h1 className="mb-4">{post.title}</h1>
-			<p>{post.description}</p>
-			<p className="text-sm text-neutral-500">
-				{post.publishAt ? <Time time={post.publishAt} /> : null}
+			<h1 className="mb-4" lang="en">
+				{post.title}
+			</h1>
+			<p lang="en">{post.description}</p>
+			<p className="text-sm text-neutral-500" lang="en">
+				{post.publishAt ? <Time time={post.publishAt} locale="en" /> : null}
 			</p>
 			{otherLanguages?.length ? (
-				<nav aria-label="Available translations" className="mt-3 text-sm">
-					<span className="text-neutral-500">Also available: </span>
+				<nav
+					aria-label={i18n._('Available translations')}
+					className="mt-3 text-sm"
+				>
+					<span className="text-neutral-500">{i18n._('Also available:')} </span>
 					{otherLanguages.map((alternate) => (
 						<Link
 							key={alternate.locale}
@@ -211,7 +230,7 @@ export default function Fragment() {
 					))}
 				</nav>
 			) : null}
-			<div>
+			<div lang="en">
 				<Component components={mdxComponents} />
 			</div>
 		</div>

@@ -14,6 +14,7 @@ import { ErrorList, Field } from '#app/components/forms.tsx'
 import { Button } from '#app/components/ui/button.tsx'
 import { Icon } from '#app/components/ui/icon.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { requireUserId, sessionKey } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { getUserImgSrc, useDoubleCheck } from '#app/utils/misc.tsx'
@@ -97,7 +98,10 @@ export async function action({ request }: ActionFunctionArgs) {
 			return deleteDataAction({ request, userId, formData })
 		}
 		default: {
-			throw new Response(`Invalid intent "${intent}"`, { status: 400 })
+			throw new Response(
+				i18n._('Invalid intent "{intent}"', { intent: String(intent) }),
+				{ status: 400 },
+			)
 		}
 	}
 }
@@ -122,8 +126,8 @@ export default function EditUserProfile() {
 						<Link
 							preventScrollReset
 							to="photo"
-							title="Change profile photo"
-							aria-label="Change profile photo"
+							title={i18n._('Change profile photo')}
+							aria-label={i18n._('Change profile photo')}
 						>
 							<Icon name="camera" className="h-4 w-4" />
 						</Link>
@@ -137,29 +141,33 @@ export default function EditUserProfile() {
 				<div>
 					<Link to="change-email">
 						<Icon name="envelope-closed">
-							Change email from {loaderData.user.email}
+							{i18n._('Change email from {email}', {
+								email: loaderData.user.email,
+							})}
 						</Icon>
 					</Link>
 				</div>
 				<div>
 					<Link to="two-factor">
 						{loaderData.isTwoFactorEnabled ? (
-							<Icon name="lock-closed">2FA is enabled</Icon>
+							<Icon name="lock-closed">{i18n._('2FA is enabled')}</Icon>
 						) : (
-							<Icon name="lock-open-1">Enable 2FA</Icon>
+							<Icon name="lock-open-1">{i18n._('Enable 2FA')}</Icon>
 						)}
 					</Link>
 				</div>
 				<div>
 					<Link to={loaderData.hasPassword ? 'password' : 'password/create'}>
 						<Icon name="dots-horizontal">
-							{loaderData.hasPassword ? 'Change Password' : 'Create a Password'}
+							{loaderData.hasPassword
+								? i18n._('Change Password')
+								: i18n._('Create a Password')}
 						</Icon>
 					</Link>
 				</div>
 				<div>
 					<Link to="connections">
-						<Icon name="link-2">Manage connections</Icon>
+						<Icon name="link-2">{i18n._('Manage connections')}</Icon>
 					</Link>
 				</div>
 				<div>
@@ -168,7 +176,7 @@ export default function EditUserProfile() {
 						download="my-epic-notes-data.data"
 						to="/resources/download-user-data"
 					>
-						<Icon name="download">Download your data</Icon>
+						<Icon name="download">{i18n._('Download your data')}</Icon>
 					</Link>
 				</div>
 				<SignOutOfSessions />
@@ -190,7 +198,7 @@ async function profileUpdateAction({ userId, formData }: ProfileActionArgs) {
 				ctx.addIssue({
 					path: ['username'],
 					code: z.ZodIssueCode.custom,
-					message: 'A user already exists with this username',
+					message: i18n._('A user already exists with this username'),
 				})
 			}
 		}),
@@ -243,14 +251,14 @@ function UpdateProfile() {
 					className="col-span-3"
 					labelProps={{
 						htmlFor: fields.username.id,
-						children: 'Username',
+						children: i18n._('Username'),
 					}}
 					inputProps={getInputProps(fields.username, { type: 'text' })}
 					errors={fields.username.errors}
 				/>
 				<Field
 					className="col-span-3"
-					labelProps={{ htmlFor: fields.name.id, children: 'Name' }}
+					labelProps={{ htmlFor: fields.name.id, children: i18n._('Name') }}
 					inputProps={getInputProps(fields.name, { type: 'text' })}
 					errors={fields.name.errors}
 				/>
@@ -268,7 +276,7 @@ function UpdateProfile() {
 						fetcher.state !== 'idle' ? 'pending' : (form.status ?? 'idle')
 					}
 				>
-					Save changes
+					{i18n._('Save changes')}
 				</StatusButton>
 			</div>
 		</fetcher.Form>
@@ -282,7 +290,7 @@ async function signOutOfSessionsAction({ request, userId }: ProfileActionArgs) {
 	const sessionId = authSession.get(sessionKey)
 	invariantResponse(
 		sessionId,
-		'You must be authenticated to sign out of other sessions',
+		i18n._('You must be authenticated to sign out of other sessions'),
 	)
 	await prisma.session.deleteMany({
 		where: {
@@ -318,13 +326,16 @@ function SignOutOfSessions() {
 					>
 						<Icon name="avatar">
 							{dc.doubleCheck
-								? `Are you sure?`
-								: `Sign out of ${otherSessionsCount} other sessions`}
+								? i18n._('Are you sure?')
+								: i18n._(
+										'Sign out of {count, plural, one {# other session} other {# other sessions}}',
+										{ count: otherSessionsCount },
+									)}
 						</Icon>
 					</StatusButton>
 				</fetcher.Form>
 			) : (
-				<Icon name="avatar">This is your only session</Icon>
+				<Icon name="avatar">{i18n._('This is your only session')}</Icon>
 			)}
 		</div>
 	)
@@ -334,8 +345,8 @@ async function deleteDataAction({ userId }: ProfileActionArgs) {
 	await prisma.user.delete({ where: { id: userId } })
 	return redirectWithToast('/', {
 		type: 'success',
-		title: 'Data Deleted',
-		description: 'All of your data has been deleted',
+		title: i18n._('Account deleted'),
+		description: i18n._('Your account has been deleted.'),
 	})
 }
 
@@ -356,7 +367,9 @@ function DeleteData() {
 					status={fetcher.state !== 'idle' ? 'pending' : 'idle'}
 				>
 					<Icon name="trash">
-						{dc.doubleCheck ? `Are you sure?` : `Delete all your data`}
+						{dc.doubleCheck
+							? i18n._('Permanently delete account')
+							: i18n._('Delete account')}
 					</Icon>
 				</StatusButton>
 			</fetcher.Form>

@@ -1,3 +1,4 @@
+import { i18n } from '#app/i18n/index.ts'
 import {
 	getFormProps,
 	getInputProps,
@@ -48,7 +49,7 @@ export async function action({ request }: ActionFunctionArgs) {
 	await checkHoneypot(formData)
 
 	const submission = await parseWithZod(formData, {
-		schema: TestSchema,
+		schema: getTestSchema(),
 		async: true,
 	})
 
@@ -74,15 +75,29 @@ export async function action({ request }: ActionFunctionArgs) {
 }
 
 export const meta: MetaFunction = () => {
-	return [{ title: 'Test components | JDG' }]
+	return [{ title: i18n._('Test components | JDG') }]
 }
 
-const TestSchema = z.object({
-	name: z.string().min(2),
-	iceCream: z.enum(['on']).optional(),
-	favorites: z.string(),
-	code: z.string().min(6).max(6),
-})
+const requiredString = () =>
+	z.string({
+		error: (issue) =>
+			issue.input === undefined
+				? i18n._('Invalid input: expected string, received undefined')
+				: undefined,
+	})
+
+const getTestSchema = () =>
+	z.object({
+		name: requiredString().min(
+			2,
+			i18n._('Too small: expected string to have >=2 characters'),
+		),
+		iceCream: z.enum(['on']).optional(),
+		favorites: requiredString(),
+		code: requiredString()
+			.min(6, i18n._('Too small: expected string to have >=6 characters'))
+			.max(6, i18n._('Too big: expected string to have <=6 characters')),
+	})
 
 export default function TestComponents() {
 	const actionData = useActionData<typeof action>()
@@ -92,31 +107,31 @@ export default function TestComponents() {
 
 	const [form, fields] = useForm({
 		id: 'test-form',
-		constraint: getZodConstraint(TestSchema),
+		constraint: getZodConstraint(getTestSchema()),
 		lastResult: actionData?.result,
 		onValidate({ formData }) {
-			const result = parseWithZod(formData, { schema: TestSchema })
+			const result = parseWithZod(formData, { schema: getTestSchema() })
 			return result
 		},
 		shouldRevalidate: 'onBlur',
 	})
 
 	React.useEffect(() => {
-		showToast.success('test success', { duration: 60000 })
-		showToast.info('test into', { duration: 60000 })
-		showToast.error('test error', { duration: 60000 })
+		showToast.success(i18n._('test success'), { duration: 60000 })
+		showToast.info(i18n._('test into'), { duration: 60000 })
+		showToast.error(i18n._('test error'), { duration: 60000 })
 	}, [])
 
 	return (
 		<div className="p-6">
-			<h1>Test and re-style components</h1>
-			<h2>Forms</h2>
+			<h1>{i18n._('Test and re-style components')}</h1>
+			<h2>{i18n._('Forms')}</h2>
 			<Form method="POST" {...getFormProps(form)}>
 				<HoneypotInputs />
 				<Field
 					labelProps={{
 						htmlFor: fields.name.id,
-						children: 'Name',
+						children: i18n._('Name'),
 					}}
 					inputProps={{
 						...getInputProps(fields.name, { type: 'text' }),
@@ -127,7 +142,7 @@ export default function TestComponents() {
 				<CheckboxField
 					labelProps={{
 						htmlFor: fields.iceCream.id,
-						children: 'Do you like ice cream?',
+						children: i18n._('Do you like ice cream?'),
 					}}
 					buttonProps={{
 						...getInputProps(fields.iceCream, { type: 'checkbox' }),
@@ -135,7 +150,7 @@ export default function TestComponents() {
 					errors={fields.iceCream.errors}
 				/>
 				<TextareaField
-					labelProps={{ children: 'Favorite flavors?' }}
+					labelProps={{ children: i18n._('Favorite flavors?') }}
 					textareaProps={{
 						...getTextareaProps(fields.favorites),
 					}}
@@ -144,7 +159,7 @@ export default function TestComponents() {
 				<OTPField
 					labelProps={{
 						htmlFor: fields.code.id,
-						children: 'Code',
+						children: i18n._('Code'),
 					}}
 					inputProps={{
 						...getInputProps(fields.code, { type: 'text' }),
@@ -161,40 +176,40 @@ export default function TestComponents() {
 					type="submit"
 					disabled={isPending}
 				>
-					Submit
+					{i18n._('Submit')}
 				</StatusButton>
 			</Form>
 
 			<Spacer size="2xs" />
 
-			<h2>Buttons</h2>
-			<h3>Status buttons</h3>
+			<h2>{i18n._('Buttons')}</h2>
+			<h3>{i18n._('Status buttons')}</h3>
 			<div className="flex gap-3">
-				<StatusButton status="error">Error</StatusButton>
-				<StatusButton status="pending">Pending</StatusButton>
-				<StatusButton status="idle">Idle</StatusButton>
-				<StatusButton status="success">Success</StatusButton>
+				<StatusButton status="error">{i18n._('Error')}</StatusButton>
+				<StatusButton status="pending">{i18n._('Pending')}</StatusButton>
+				<StatusButton status="idle">{i18n._('Idle')}</StatusButton>
+				<StatusButton status="success">{i18n._('Success')}</StatusButton>
 			</div>
 
 			<Spacer size="2xs" />
 
-			<h3>Variant buttons</h3>
+			<h3>{i18n._('Variant buttons')}</h3>
 			<div className="flex gap-3">
-				<Button variant="default">Default</Button>
-				<Button variant="destructive">Destructive</Button>
-				<Button variant="ghost">Ghost</Button>
-				<Button variant="link">Link</Button>
-				<Button variant="outline">Outline</Button>
-				<Button variant="secondary">Secondary</Button>
+				<Button variant="default">{i18n._('Default')}</Button>
+				<Button variant="destructive">{i18n._('Destructive')}</Button>
+				<Button variant="ghost">{i18n._('Ghost')}</Button>
+				<Button variant="link">{i18n._('Link')}</Button>
+				<Button variant="outline">{i18n._('Outline')}</Button>
+				<Button variant="secondary">{i18n._('Secondary')}</Button>
 			</div>
 
 			<Spacer size="2xs" />
 
-			<h2>Tooltip</h2>
+			<h2>{i18n._('Tooltip')}</h2>
 			<TooltipProvider>
 				<Tooltip>
-					<TooltipTrigger>Tooltip trigger</TooltipTrigger>
-					<TooltipContent>Tooltip content</TooltipContent>
+					<TooltipTrigger>{i18n._('Tooltip trigger')}</TooltipTrigger>
+					<TooltipContent>{i18n._('Tooltip content')}</TooltipContent>
 				</Tooltip>
 			</TooltipProvider>
 
@@ -203,61 +218,71 @@ export default function TestComponents() {
 				<Tooltip>
 					<TooltipTrigger asChild>
 						<span>
-							Tooltip trigger (as child)
+							{i18n._('Tooltip trigger (as child)')}
 							<Icon name="check" />
 						</span>
 					</TooltipTrigger>
-					<TooltipContent>Tooltip content</TooltipContent>
+					<TooltipContent>{i18n._('Tooltip content')}</TooltipContent>
 				</Tooltip>
 			</TooltipProvider>
 
 			<Spacer size="2xs" />
 
-			<h2>Other Colors</h2>
-			<div className="border-2 border-solid">Border</div>
-			<div className="bg-accent text-accent-foreground">Accent</div>
-			<div className="bg-secondary text-secondary-foreground">Secondary</div>
-			<div className="bg-primary text-primary-foreground">Primary</div>
-			<div className="bg-destructive text-destructive-foreground">
-				Destructive
+			<h2>{i18n._('Other Colors')}</h2>
+			<div className="border-2 border-solid">{i18n._('Border')}</div>
+			<div className="bg-accent text-accent-foreground">{i18n._('Accent')}</div>
+			<div className="bg-secondary text-secondary-foreground">
+				{i18n._('Secondary')}
 			</div>
-			<div className="bg-foreground-destructive">Foreground destructive</div>
-			<div className="bg-muted text-muted-foreground">Muted</div>
-			<div className="bg-card text-card-foreground">Card</div>
-			<div className="bg-popover text-popover-foreground">Popover</div>
-			<div className="bg-input">Input</div>
-			<div className="bg-background">Background</div>
-			<div className="bg-primary text-primary-foreground">Primary</div>
+			<div className="bg-primary text-primary-foreground">
+				{i18n._('Primary')}
+			</div>
+			<div className="bg-destructive text-destructive-foreground">
+				{i18n._('Destructive')}
+			</div>
+			<div className="bg-foreground-destructive">
+				{i18n._('Foreground destructive')}
+			</div>
+			<div className="bg-muted text-muted-foreground">{i18n._('Muted')}</div>
+			<div className="bg-card text-card-foreground">{i18n._('Card')}</div>
+			<div className="bg-popover text-popover-foreground">
+				{i18n._('Popover')}
+			</div>
+			<div className="bg-input">{i18n._('Input')}</div>
+			<div className="bg-background">{i18n._('Background')}</div>
+			<div className="bg-primary text-primary-foreground">
+				{i18n._('Primary')}
+			</div>
 
 			<Spacer size="xs" />
 
-			<h2>Miscellaneous</h2>
+			<h2>{i18n._('Miscellaneous')}</h2>
 
 			<div className="flex flex-col">
-				<h3>Headings</h3>
+				<h3>{i18n._('Headings')}</h3>
 
-				<h1>This is an h1 by default</h1>
-				<h2>This is an h2 by default</h2>
-				<h3>This is an h3 by default</h3>
-				<h4>This is an h4 by default</h4>
-				<h5>This is an h5 by default</h5>
-				<h6>This is an h6 by default</h6>
+				<h1>{i18n._('This is an h1 by default')}</h1>
+				<h2>{i18n._('This is an h2 by default')}</h2>
+				<h3>{i18n._('This is an h3 by default')}</h3>
+				<h4>{i18n._('This is an h4 by default')}</h4>
+				<h5>{i18n._('This is an h5 by default')}</h5>
+				<h6>{i18n._('This is an h6 by default')}</h6>
 			</div>
 
 			<div className="mt-6 flex flex-col">
-				<h3>Links</h3>
-				<Link to="/">This is how a link is styled</Link>
-				<Link to="/">Another one for seeing the difference</Link>
+				<h3>{i18n._('Links')}</h3>
+				<Link to="/">{i18n._('This is how a link is styled')}</Link>
+				<Link to="/">{i18n._('Another one for seeing the difference')}</Link>
 			</div>
 
 			<div>
-				<h3>Mono</h3>
+				<h3>{i18n._('Mono')}</h3>
 
 				<pre>{JSON.stringify({ foo: 'bar', baz: 'buzz' }, null, 2)}</pre>
 			</div>
 
 			<div className="mt-6 flex flex-col gap-6 sm:flex-row sm:flex-wrap">
-				<h2 className="w-full">Theme color palate</h2>
+				<h2 className="w-full">{i18n._('Theme color palate')}</h2>
 				<div>
 					{new Array(5).fill(null).map((_, i) => {
 						return (

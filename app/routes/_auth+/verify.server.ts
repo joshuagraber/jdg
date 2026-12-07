@@ -2,6 +2,7 @@ import { type Submission } from '@conform-to/react'
 import { parseWithZod } from '@conform-to/zod/v4'
 import { data } from 'react-router'
 import { z } from 'zod'
+import { i18n } from '#app/i18n/index.ts'
 import { handleVerification as handleChangeEmailVerification } from '#app/routes/settings+/profile.change-email.server.tsx'
 import { twoFAVerificationType } from '#app/routes/settings+/profile.two-factor.tsx'
 import { requireUserId } from '#app/utils/auth.server.ts'
@@ -67,8 +68,8 @@ export async function requireRecentVerification(request: Request) {
 			redirectTo: reqUrl.pathname + reqUrl.search,
 		})
 		throw await redirectWithToast(redirectUrl.toString(), {
-			title: 'Please Reverify',
-			description: 'Please reverify your account before proceeding',
+			title: i18n._('Please Reverify'),
+			description: i18n._('Please reverify your account before proceeding'),
 		})
 	}
 }
@@ -152,7 +153,7 @@ export async function validateRequest(
 				ctx.addIssue({
 					path: ['code'],
 					code: z.ZodIssueCode.custom,
-					message: `Invalid code`,
+					message: i18n._('Invalid code'),
 				})
 				return
 			}

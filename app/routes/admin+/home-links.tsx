@@ -6,6 +6,7 @@ import {
 	type LoaderFunctionArgs,
 	Link,
 } from 'react-router'
+import { i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import {
 	HOME_LINK_SECTIONS,
@@ -41,6 +42,17 @@ function parsePosition(value: FormDataEntryValue | null): number {
 	if (typeof value !== 'string' || value.trim() === '') return 0
 	const n = Number.parseInt(value, 10)
 	return Number.isFinite(n) ? n : 0
+}
+
+function sectionLabel(section: HomeLinkSection) {
+	switch (section) {
+		case 'writing':
+			return i18n._('writing')
+		case 'editing':
+			return i18n._('editing')
+		case 'software':
+			return i18n._('software')
+	}
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -106,39 +118,39 @@ export default function AdminHomeLinksRoute() {
 
 	return (
 		<div className="container py-8">
-			<h1>Manage Home Links</h1>
+			<h1>{i18n._('Manage Home Links')}</h1>
 			<p className="text-muted-foreground">
-				Edit homepage and writing publication links in the database.
+				{i18n._('Edit homepage and writing publication links in the database.')}
 			</p>
 			<p>
-				<Link to="/admin">Back to admin</Link>
+				<Link to="/admin">{i18n._('Back to admin')}</Link>
 			</p>
 
-			<h2 className="mt-8">Add link</h2>
+			<h2 className="mt-8">{i18n._('Add link')}</h2>
 			<Form method="post" className="mb-8 flex flex-wrap items-end gap-3">
 				<input type="hidden" name="intent" value="create" />
 				<label className="flex flex-col gap-1">
-					<span>Section</span>
+					<span>{i18n._('Section')}</span>
 					<select name="section" defaultValue="writing">
 						{sections.map((section) => (
 							<option key={section} value={section}>
-								{section}
+								{sectionLabel(section)}
 							</option>
 						))}
 					</select>
 				</label>
 				<label className="flex min-w-[24rem] flex-col gap-1">
-					<span>URL</span>
+					<span>{i18n._('URL')}</span>
 					<input name="url" type="url" required />
 				</label>
 				<label className="flex w-28 flex-col gap-1">
-					<span>Position</span>
+					<span>{i18n._('Position')}</span>
 					<input name="position" type="number" defaultValue={0} />
 				</label>
-				<button type="submit">Add</button>
+				<button type="submit">{i18n._('Add')}</button>
 			</Form>
 
-			<h2>Existing links</h2>
+			<h2>{i18n._('Existing links')}</h2>
 			<div className="space-y-3">
 				{links.map((link) => (
 					<div key={link.id} className="rounded border p-3">
@@ -146,33 +158,33 @@ export default function AdminHomeLinksRoute() {
 							<input type="hidden" name="intent" value="update" />
 							<input type="hidden" name="id" value={link.id} />
 							<label className="flex flex-col gap-1">
-								<span>Section</span>
+								<span>{i18n._('Section')}</span>
 								<select name="section" defaultValue={link.section}>
 									{sections.map((section) => (
 										<option key={section} value={section}>
-											{section}
+											{sectionLabel(section)}
 										</option>
 									))}
 								</select>
 							</label>
 							<label className="flex min-w-[24rem] flex-col gap-1">
-								<span>URL</span>
+								<span>{i18n._('URL')}</span>
 								<input name="url" type="url" defaultValue={link.url} required />
 							</label>
 							<label className="flex w-28 flex-col gap-1">
-								<span>Position</span>
+								<span>{i18n._('Position')}</span>
 								<input
 									name="position"
 									type="number"
 									defaultValue={link.position}
 								/>
 							</label>
-							<button type="submit">Save</button>
+							<button type="submit">{i18n._('Save')}</button>
 						</Form>
 						<Form method="post" className="mt-2">
 							<input type="hidden" name="intent" value="delete" />
 							<input type="hidden" name="id" value={link.id} />
-							<button type="submit">Delete</button>
+							<button type="submit">{i18n._('Delete')}</button>
 						</Form>
 					</div>
 				))}

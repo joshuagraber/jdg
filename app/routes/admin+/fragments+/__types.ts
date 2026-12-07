@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { i18n } from '#app/i18n/index.ts'
 
 const optionalText = z.preprocess((value) => {
 	if (typeof value !== 'string') return value
@@ -32,6 +33,27 @@ export const PostSchemaUpdate = z.object({
 	previewDescription: optionalText,
 	previewImageId: optionalId,
 })
+
+export const postFormError: z.core.$ZodErrorMap = (issue) => {
+	if (issue.code === 'invalid_type') {
+		const received = Array.isArray(issue.input)
+			? 'array'
+			: issue.input === null
+				? 'null'
+				: typeof issue.input === 'object'
+					? Object.prototype.toString.call(issue.input).slice(8, -1)
+					: typeof issue.input
+		return i18n._('Invalid input: expected {expected}, received {received}', {
+			expected: issue.expected,
+			received,
+		})
+	}
+	if (issue.code === 'too_small' && issue.origin === 'string') {
+		return i18n._('Too small: expected string to have >={minimum} characters', {
+			minimum: issue.minimum,
+		})
+	}
+}
 
 /**
  * V2 keeps publication actions explicit. These values are intentionally

@@ -1,4 +1,5 @@
 import { decodeHTMLStrict } from 'entities'
+import { i18n } from '#app/i18n/index.ts'
 
 export const MAX_CAPTION_UPLOAD_SIZE = 256 * 1024
 
@@ -31,14 +32,23 @@ function milliseconds(parts: string[]) {
 function parseWebVtt(source: string) {
 	const normalized = source.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
 	if (normalized.includes('\0')) {
-		throw new WebVttError('Captions must be a UTF-8 WebVTT file.')
+		throw new WebVttError(
+			i18n._('Captions must be a {encoding} {format} file.', {
+				encoding: 'UTF-8',
+				format: 'WebVTT',
+			}),
+		)
 	}
 	const [header, ...blocks] = normalized.split(/\n{2,}/)
 	if (
 		!/^WEBVTT(?:[ \t][^\n]*)?\n?$/.test(header ?? '') ||
 		header?.includes('-->')
 	) {
-		throw new WebVttError('Captions must begin with WEBVTT and a blank line.')
+		throw new WebVttError(
+			i18n._('Captions must begin with {header} and a blank line.', {
+				header: 'WEBVTT',
+			}),
+		)
 	}
 
 	const cues: string[] = []
@@ -55,35 +65,45 @@ function parseWebVtt(source: string) {
 			continue
 		const hasIdentifier = !first?.includes('-->')
 		const match = cueTiming.exec((hasIdentifier ? second : first) ?? '')
-		if (!match) throw new WebVttError('Captions contain invalid cue timing.')
+		if (!match)
+			throw new WebVttError(i18n._('Captions contain invalid cue timing.'))
 		const start = milliseconds(match.slice(1, 5))
 		const end = milliseconds(match.slice(5, 9))
 		if (!Number.isSafeInteger(end) || start < lastStart || end <= start) {
 			throw new WebVttError(
-				'List caption cues in start-time order and end each cue after it starts.',
+				i18n._(
+					'List caption cues in start-time order and end each cue after it starts.',
+				),
 			)
 		}
 		const cue = (hasIdentifier ? remaining : [second, ...remaining])
 			.join('\n')
 			.trim()
 		if (cue.includes('-->')) {
-			throw new WebVttError('Separate each caption cue with a blank line.')
+			throw new WebVttError(
+				i18n._('Separate each caption cue with a blank line.'),
+			)
 		}
 		lastStart = start
 		cues.push(cue)
 	}
 	if (!cues.some(Boolean)) {
-		throw new WebVttError('Captions need at least one cue with text.')
+		throw new WebVttError(i18n._('Captions need at least one cue with text.'))
 	}
 	return { vtt: normalized, cues }
 }
 
 export async function readWebVtt(file: Blob) {
 	if (file.size > MAX_CAPTION_UPLOAD_SIZE) {
-		throw new WebVttError('Captions must be 256 KB or smaller.', 413)
+		throw new WebVttError(i18n._('Captions must be 256 KB or smaller.'), 413)
 	}
 	if (file instanceof File && !/\.vtt$/i.test(file.name)) {
-		throw new WebVttError('Choose a WebVTT captions file ending in .vtt.')
+		throw new WebVttError(
+			i18n._('Choose a {format} captions file ending in {extension}.', {
+				format: 'WebVTT',
+				extension: '.vtt',
+			}),
+		)
 	}
 	let source: string
 	try {
@@ -91,7 +111,11 @@ export async function readWebVtt(file: Blob) {
 			await file.arrayBuffer(),
 		)
 	} catch {
-		throw new WebVttError('Captions must be saved as UTF-8 text.')
+		throw new WebVttError(
+			i18n._('Captions must be saved as {encoding} text.', {
+				encoding: 'UTF-8',
+			}),
+		)
 	}
 	return parseWebVtt(source).vtt
 }

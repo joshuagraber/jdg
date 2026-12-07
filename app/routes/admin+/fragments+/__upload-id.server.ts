@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { i18n } from '#app/i18n/index.ts'
 
 export function uploadId(request: Request, userId: string, kind: string) {
 	const key = request.headers.get('Idempotency-Key')
@@ -8,7 +9,7 @@ export function uploadId(request: Request, userId: string, kind: string) {
 			key,
 		)
 	) {
-		throw new Response('Invalid upload key', { status: 400 })
+		throw new Response(i18n._('Invalid upload key'), { status: 400 })
 	}
 	return `upload_${createHash('sha256').update(`${kind}:${userId}:${key}`).digest('hex')}`
 }

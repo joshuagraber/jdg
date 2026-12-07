@@ -5,6 +5,7 @@ import {
 } from 'react-router'
 import { Icon } from '#app/components/ui/icon.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { requireRecentVerification } from '#app/routes/_auth+/verify.server.ts'
 import { requireUserId } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
@@ -15,7 +16,7 @@ import { type BreadcrumbHandle } from './profile.tsx'
 import { twoFAVerificationType } from './profile.two-factor.tsx'
 
 export const handle: BreadcrumbHandle & SEOHandle = {
-	breadcrumb: <Icon name="lock-open-1">Disable</Icon>,
+	breadcrumb: () => <Icon name="lock-open-1">{i18n._('Disable')}</Icon>,
 	getSitemapEntries: () => null,
 }
 
@@ -31,8 +32,8 @@ export async function action({ request }: ActionFunctionArgs) {
 		where: { target_type: { target: userId, type: twoFAVerificationType } },
 	})
 	return redirectWithToast('/settings/profile/two-factor', {
-		title: '2FA Disabled',
-		description: 'Two factor authentication has been disabled.',
+		title: i18n._('2FA Disabled'),
+		description: i18n._('Two factor authentication has been disabled.'),
 	})
 }
 
@@ -44,8 +45,9 @@ export default function TwoFactorDisableRoute() {
 		<div className="mx-auto max-w-sm">
 			<disable2FAFetcher.Form method="POST">
 				<p>
-					Disabling two factor authentication is not recommended. However, if
-					you would like to do so, click here:
+					{i18n._(
+						'Disabling two factor authentication is not recommended. However, if you would like to do so, click here:',
+					)}
 				</p>
 				<StatusButton
 					variant="destructive"
@@ -57,7 +59,7 @@ export default function TwoFactorDisableRoute() {
 						type: 'submit',
 					})}
 				>
-					{dc.doubleCheck ? 'Are you sure?' : 'Disable 2FA'}
+					{dc.doubleCheck ? i18n._('Are you sure?') : i18n._('Disable 2FA')}
 				</StatusButton>
 			</disable2FAFetcher.Form>
 		</div>

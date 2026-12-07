@@ -3,6 +3,7 @@ import { LocalFileStorage } from '@mjackson/file-storage/local'
 import { type FileUpload, parseFormData } from '@mjackson/form-data-parser'
 import { MaxFileSizeExceededError } from '@mjackson/multipart-parser'
 import { data } from 'react-router'
+import { i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { getPostVideoSource } from '#app/utils/misc.tsx'
 import { requireUserWithRole } from '#app/utils/permissions.server.ts'
@@ -52,7 +53,7 @@ function captionsLanguageFor(value: FormDataEntryValue | null) {
 	} catch {
 		// Invalid BCP 47 language tag.
 	}
-	throw new WebVttError('Choose a valid language for the captions.')
+	throw new WebVttError(i18n._('Choose a valid language for the captions.'))
 }
 
 async function readCaptionPart(upload: FileUpload) {
@@ -80,7 +81,9 @@ async function readCaptionPart(upload: FileUpload) {
 
 class UnsupportedVideoError extends Error {
 	constructor() {
-		super('Unsupported video format. Use MP4, WebM, or QuickTime video.')
+		super(
+			i18n._('Unsupported video format. Use MP4, WebM, or QuickTime video.'),
+		)
 	}
 }
 
@@ -138,11 +141,14 @@ export async function action({ request }: Route.ActionArgs) {
 		await removeTemporaryFiles()
 		if (error instanceof MaxFileSizeExceededError) {
 			return data(
-				{ error: 'Video is too large to upload (500MB maximum)' },
+				{ error: i18n._('Video is too large to upload (500MB maximum)') },
 				{ status: 413 },
 			)
 		}
-		return data({ error: 'Unable to read video upload' }, { status: 400 })
+		return data(
+			{ error: i18n._('Unable to read video upload') },
+			{ status: 400 },
+		)
 	}
 
 	const file = formData.get('file') as File | null
@@ -150,7 +156,7 @@ export async function action({ request }: Route.ActionArgs) {
 	const title = formData.get('title')
 	if (!(file instanceof File && file.size)) {
 		await removeTemporaryFiles()
-		return data({ error: 'File is required' }, { status: 400 })
+		return data({ error: i18n._('File is required') }, { status: 400 })
 	}
 
 	let key: string | null = null
@@ -163,7 +169,7 @@ export async function action({ request }: Route.ActionArgs) {
 			captionFiles.length > 1 ||
 			(captionFile !== undefined && !(captionFile instanceof File))
 		) {
-			throw new WebVttError('Choose one WebVTT captions file.')
+			throw new WebVttError(i18n._('Choose one WebVTT captions file.'))
 		}
 		const captions = captionFile
 			? {
@@ -218,7 +224,7 @@ export async function action({ request }: Route.ActionArgs) {
 			} catch {
 				key = null // The insert may have committed; preserve the candidate object.
 				return data(
-					{ error: 'Upload status is unknown. Retry to check it.' },
+					{ error: i18n._('Upload status is unknown. Retry to check it.') },
 					{ status: 503 },
 				)
 			}
@@ -227,7 +233,7 @@ export async function action({ request }: Route.ActionArgs) {
 				return uploadResult(existing)
 			}
 		}
-		return data({ error: 'Error uploading video' }, { status: 500 })
+		return data({ error: i18n._('Error uploading video') }, { status: 500 })
 	} finally {
 		await removeTemporaryFiles()
 		if (key && storageAttempted && !committed) {

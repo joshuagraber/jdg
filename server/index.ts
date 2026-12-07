@@ -11,6 +11,7 @@ import getPort, { portNumbers } from 'get-port'
 import helmet from 'helmet'
 import morgan from 'morgan'
 import { type ServerBuild } from 'react-router'
+import { getRequestUiMode, withUiMode } from '#app/i18n/request.server.ts'
 import { decodeUrlForLog } from '#app/utils/url.ts'
 
 const MODE = process.env.NODE_ENV ?? 'development'
@@ -37,7 +38,13 @@ const viteDevServer = IS_PROD
 	? undefined
 	: await import('vite').then((vite) =>
 			vite.createServer({
-				server: { middlewareMode: true },
+				cacheDir: process.env.VITE_CACHE_DIR,
+				server: {
+					middlewareMode: true,
+					ws: process.env.PLAYWRIGHT_TEST_BASE_URL
+						? { port: Number(process.env.PORT || 3000) + 1000 }
+						: undefined,
+				},
 			}),
 		)
 
@@ -246,6 +253,30 @@ app.use(
 
 app.all(
 	'*',
+	(req, res, next) => {
+		const preferredLanguage = req
+			.acceptsLanguages()
+			.find((language) => /^(?:en|es)(?:-[a-z\d]{1,8})*$/i.test(language))
+		const browserLocale =
+			preferredLanguage?.slice(0, 2).toLowerCase() === 'es' ? 'es' : 'en'
+		const uiMode = getRequestUiMode(MODE, req.get('Cookie'), browserLocale)
+		// Published media responses are independent of the UI language.
+		if (
+			!/^\/resources\/(?:post-images|post-videos|post-video-captions|user-images)\//.test(
+				req.path,
+			)
+		) {
+			res.vary('Cookie')
+			res.vary('Accept-Language')
+		}
+		if (uiMode === 'en') return next()
+
+		if (uiMode === 'pseudo') {
+			res.set('Cache-Control', 'private, no-store')
+			res.set('X-Robots-Tag', 'noindex, nofollow')
+		}
+		void withUiMode(uiMode, next).catch(next)
+	},
 	createRequestHandler({
 		getLoadContext: (_: any, res: any) => ({
 			cspNonce: res.locals.cspNonce,

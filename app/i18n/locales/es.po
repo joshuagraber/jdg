@@ -1,0 +1,4196 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-06 16:35-0500\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es\n"
+
+#. js-lingui-explicit-id
+#: app/root.tsx:185
+msgid "{name}: {description}"
+msgstr "{name}: {description}"
+
+#. js-lingui-explicit-id
+#: app/root.tsx:383
+msgid "Site language: {language}"
+msgstr "Idioma del sitio: {language}"
+
+#. js-lingui-explicit-id
+#: app/root.tsx:404
+msgid "Use browser language"
+msgstr "Usar el idioma del navegador"
+
+#. js-lingui-explicit-id
+#: app/root.tsx:591
+msgid "© {name} {year}"
+msgstr "© {name} {year}"
+
+#. js-lingui-explicit-id
+#: app/root.tsx:601
+msgid "Notifications"
+msgstr "Notificaciones"
+
+#. js-lingui-explicit-id
+#: app/utils/connections.tsx:53
+msgid "Connect with {provider}"
+msgstr "Conectar con {provider}"
+
+#. js-lingui-explicit-id
+#: app/utils/connections.tsx:55
+msgid "Log in with {provider}"
+msgstr "Iniciar sesión con {provider}"
+
+#. js-lingui-explicit-id
+#: app/utils/connections.tsx:56
+msgid "Sign up with {provider}"
+msgstr "Registrarse con {provider}"
+
+#. js-lingui-explicit-id
+#: app/utils/contact-email.server.tsx:17
+msgid "New message from {domain}"
+msgstr "Nuevo mensaje de {domain}"
+
+#. js-lingui-explicit-id
+#: app/utils/contact-email.server.tsx:20
+msgid "Name:"
+msgstr "Nombre:"
+
+#. js-lingui-explicit-id
+#: app/utils/contact-email.server.tsx:23
+msgid "Email:"
+msgstr "Correo electrónico:"
+
+#. js-lingui-explicit-id
+#: app/utils/contact-email.server.tsx:26
+msgid "Message:"
+msgstr "Mensaje:"
+
+#. js-lingui-explicit-id
+#: app/utils/honeypot.server.ts:18
+msgid "Form not submitted properly"
+msgstr "El formulario no se envió correctamente"
+
+#. js-lingui-explicit-id
+#: app/utils/publication-media.server.ts:213
+msgid "The image \"{value}\" was not found."
+msgstr "No se encontró la imagen \"{value}\"."
+
+#. js-lingui-explicit-id
+#: app/utils/publication-media.server.ts:214
+msgid "The video \"{value}\" was not found."
+msgstr "No se encontró el video \"{value}\"."
+
+#. js-lingui-explicit-id
+#: app/utils/publication-media.server.ts:219
+msgid "The captions for video \"{value}\" were not found."
+msgstr "No se encontraron los subtítulos del video \"{value}\"."
+
+#. js-lingui-explicit-id
+#: app/utils/publication-media.server.ts:226
+msgid "The image \"{value}\" is unavailable. Replace it in the content."
+msgstr "La imagen \"{value}\" no está disponible. Reemplázala en el contenido."
+
+#. js-lingui-explicit-id
+#: app/utils/publication-media.server.ts:230
+msgid "The video \"{value}\" is unavailable. Replace it in the content."
+msgstr "El video \"{value}\" no está disponible. Reemplázalo en el contenido."
+
+#. js-lingui-explicit-id
+#: app/utils/publication-media.server.ts:246
+msgid "The link preview image is unavailable. Select another image."
+msgstr "La imagen de vista previa del enlace no está disponible. Selecciona otra imagen."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:62
+msgid "The translation changed while you were editing it."
+msgstr "La traducción cambió mientras la editabas."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:98
+msgid "Enter a valid scheduled publication time in your time zone."
+msgstr "Ingresa una hora válida para la publicación programada en tu zona horaria."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:103
+msgid "That time occurs twice in your time zone. Choose a different time."
+msgstr "Esa hora ocurre dos veces en tu zona horaria. Elige otra hora."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:110
+msgid "Scheduled publication must be in the future."
+msgstr "La publicación debe programarse para una fecha futura."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:165
+msgid "The fragment renderer does not support MDX imports."
+msgstr "El visor de fragmentos no admite importaciones de MDX."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:194
+msgid "Unknown component {component}."
+msgstr "Componente desconocido: {component}."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:210
+msgid "A title is required for {locale}."
+msgstr "Se requiere un título para {locale}."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:214
+msgid "A slug is required for {locale}."
+msgstr "Se requiere un slug para {locale}."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:221
+msgid "Use letters, numbers, periods, hyphens, underscores, or tildes in the {locale} slug."
+msgstr "Usa letras, números, puntos, guiones, guiones bajos o virgulillas en el slug de {locale}."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:231
+msgid "Content is required for {locale}."
+msgstr "Se requiere contenido para {locale}."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:251
+msgid "Check the MDX syntax."
+msgstr "Revisa la sintaxis de MDX."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:253
+msgid "Fix the {locale} content before publishing. {reason}"
+msgstr "Corrige el contenido de {locale} antes de publicar. {reason}"
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:280
+msgid "The {locale} URL is already reserved by another post. Choose a different slug."
+msgstr "La URL de {locale} ya está reservada por otra publicación. Elige otro slug."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:298
+msgid "A locale is required."
+msgstr "Se requiere una configuración regional."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:301
+msgid "{field} must be a non-negative integer."
+msgstr "{field} debe ser un número entero no negativo."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:367
+#: app/utils/publication.server.ts:312
+#: app/utils/publication.server.ts:489
+msgid "Locale {locale} is not enabled."
+msgstr "La configuración regional {locale} no está habilitada."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:383
+msgid "Enter a valid publication time."
+msgstr "Ingresa una hora de publicación válida."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:389
+msgid "Enter a valid publication locale."
+msgstr "Ingresa una configuración regional de publicación válida."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:412
+msgid "This publication receipt is unavailable."
+msgstr "Este comprobante de publicación no está disponible."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:423
+msgid "This creation request already saved a different publication."
+msgstr "Esta solicitud de creación ya guardó una publicación diferente."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:439
+msgid "Post was not found."
+msgstr "No se encontró la publicación."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:442
+msgid "Archived posts cannot be published."
+msgstr "Las publicaciones archivadas no se pueden publicar."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:512
+msgid "Translation {locale} is required before publishing."
+msgstr "Se requiere la traducción {locale} antes de publicar."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:519
+msgid "The {locale} translation changed before it could be published."
+msgstr "La traducción de {locale} cambió antes de poder publicarse."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:556
+msgid "Fix the {locale} media before publishing. {issues}"
+msgstr "Corrige los archivos multimedia de {locale} antes de publicar. {issues}"
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:571
+msgid "At least one translation is required before publishing."
+msgstr "Se requiere al menos una traducción antes de publicar."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:595
+msgid "Translation {locale} is missing."
+msgstr "Falta la traducción de {locale}."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:696
+msgid "Publication event was not found."
+msgstr "No se encontró el evento de publicación."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:700
+msgid "Only future publication events can be canceled."
+msgstr "Solo se pueden cancelar eventos de publicación futuros."
+
+#. js-lingui-explicit-id
+#: app/utils/publication.server.ts:709
+msgid "Publication event was already canceled."
+msgstr "El evento de publicación ya se canceló."
+
+#. js-lingui-explicit-id
+#: app/utils/rate-limit.server.ts:27
+msgid "Too many requests. Please try again later."
+msgstr "Demasiadas solicitudes. Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:10
+msgid "Username is required"
+msgstr "Se requiere un nombre de usuario"
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:13
+msgid "Use at least 3 characters."
+msgstr "Usa al menos 3 caracteres."
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:16
+msgid "Use no more than 20 characters."
+msgstr "Usa no más de 20 caracteres."
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:19
+msgid "Use only letters, numbers, or underscores."
+msgstr "Usa solo letras, números o guiones bajos."
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:27
+msgid "Password is required"
+msgstr "Se requiere una contraseña"
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:29
+msgid "Use at least 6 characters."
+msgstr "Usa al menos 6 caracteres."
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:30
+msgid "Use no more than 100 characters."
+msgstr "Usa no más de 100 caracteres."
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:34
+msgid "Name is required"
+msgstr "Se requiere un nombre"
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:36
+msgid "Name is too short"
+msgstr "El nombre es demasiado corto"
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:37
+msgid "Name is too long"
+msgstr "El nombre es demasiado largo"
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:41
+msgid "Email is required"
+msgstr "Se requiere un correo electrónico"
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:43
+msgid "Email is invalid"
+msgstr "El correo electrónico no es válido"
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:44
+msgid "Email is too short"
+msgstr "El correo electrónico es demasiado corto"
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:45
+msgid "Email is too long"
+msgstr "El correo electrónico es demasiado largo"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.password.tsx:46
+#: app/utils/user-validation.ts:56
+msgid "The passwords must match"
+msgstr "Las contraseñas deben coincidir"
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:65
+#: app/utils/user-validation.ts:69
+#: app/utils/user-validation.ts:72
+msgid "Enter the six-character code."
+msgstr "Ingresa el código de seis caracteres."
+
+#. js-lingui-explicit-id
+#: app/utils/webvtt.ts:36
+msgid "Captions must be a {encoding} {format} file."
+msgstr "Los subtítulos deben ser un archivo {format} en {encoding}."
+
+#. js-lingui-explicit-id
+#: app/utils/webvtt.ts:48
+msgid "Captions must begin with {header} and a blank line."
+msgstr "Los subtítulos deben comenzar con {header} y una línea en blanco."
+
+#. js-lingui-explicit-id
+#: app/utils/webvtt.ts:69
+msgid "Captions contain invalid cue timing."
+msgstr "Los subtítulos contienen una marca de tiempo no válida."
+
+#. js-lingui-explicit-id
+#: app/utils/webvtt.ts:74
+msgid "List caption cues in start-time order and end each cue after it starts."
+msgstr "Ordena los segmentos de subtítulos por hora de inicio y termina cada segmento después de que comience."
+
+#. js-lingui-explicit-id
+#: app/utils/webvtt.ts:84
+msgid "Separate each caption cue with a blank line."
+msgstr "Separa cada segmento de subtítulos con una línea en blanco."
+
+#. js-lingui-explicit-id
+#: app/utils/webvtt.ts:91
+msgid "Captions need at least one cue with text."
+msgstr "Los subtítulos necesitan al menos un segmento con texto."
+
+#. js-lingui-explicit-id
+#: app/utils/webvtt.ts:98
+msgid "Captions must be 256 KB or smaller."
+msgstr "Los subtítulos deben pesar 256 KB o menos."
+
+#. js-lingui-explicit-id
+#: app/utils/webvtt.ts:102
+msgid "Choose a {format} captions file ending in {extension}."
+msgstr "Elige un archivo de subtítulos {format} que termine en {extension}."
+
+#. js-lingui-explicit-id
+#: app/utils/webvtt.ts:115
+msgid "Captions must be saved as {encoding} text."
+msgstr "Los subtítulos deben guardarse como texto {encoding}."
+
+#. js-lingui-explicit-id
+#: app/components/error-boundary.tsx:22
+#: app/routes/$.tsx:14
+#: app/routes/admin+/fragments+/delete.tsx:24
+#: app/routes/admin+/fragments+/delete.tsx:64
+#: app/routes/admin+/fragments+/edit.$id.tsx:142
+#: app/routes/admin+/fragments+/languages.tsx:15
+msgid "Not found"
+msgstr "No se encontró"
+
+#. js-lingui-explicit-id
+#: app/routes/$.tsx:31
+msgid "We can't find this page:"
+msgstr "No encontramos esta página:"
+
+#. js-lingui-explicit-id
+#: app/routes/$.tsx:37
+msgid "Back to home"
+msgstr "Volver al inicio"
+
+#. js-lingui-explicit-id
+#: app/routes/contact.tsx:74
+msgid "Message rejected"
+msgstr "Mensaje rechazado"
+
+#. js-lingui-explicit-id
+#: app/routes/contact.tsx:84
+msgid "New Contact Form Submission from {name}"
+msgstr "Nuevo mensaje del formulario de contacto de {name}"
+
+#. js-lingui-explicit-id
+#: app/routes/editing.tsx:20
+msgid "As an undergraduate, I became the founding executive editor of The Quaker. In graduate school, I served as fiction editor for <0><1>Hot Metal Bridge</1></0> and managing editor for <2><3>Aster(ix)</3></2>. After earning my degree, I became the founding fiction editor of <4>Word West Press</4>, working on an array of remarkable books across styles and genres."
+msgstr "Durante mis estudios de grado, fui editor ejecutivo fundador de The Quaker. En el posgrado, fui editor de ficción de <0><1>Hot Metal Bridge</1></0> y editor gerente de <2><3>Aster(ix)</3></2>. Después de graduarme, fui editor de ficción fundador de <4>Word West Press</4>, donde trabajé en una variedad de libros extraordinarios de distintos estilos y géneros."
+
+#. js-lingui-explicit-id
+#: app/routes/editing.tsx:44
+msgid "I’m available for freelance editorial work— <0>Say hello</0> or check out <1>my profile on Reedsy</1>."
+msgstr "Estoy disponible para trabajos editoriales independientes: <0>escríbeme</0> o consulta <1>mi perfil en Reedsy</1>."
+
+#. js-lingui-explicit-id
+#: app/routes/experiments._index.tsx:8
+msgid "Experiments | Joshua D. Graber"
+msgstr "Experimentos | Joshua D. Graber"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created._index.tsx:156
+#: app/routes/experiments.mathews-algorithm.tsx:227
+msgid "Mathews' Algorithm"
+msgstr "Algoritmo de Mathews"
+
+#. js-lingui-explicit-id
+#: app/routes/experiments.mathews-algorithm.tsx:231
+msgid "Build a table of equivalent textual elements, then generate new sets by shifting left and reading down, and shifting right and reading up."
+msgstr "Crea una tabla de elementos textuales equivalentes y genera nuevos conjuntos desplazando a la izquierda y leyendo hacia abajo, y desplazando a la derecha y leyendo hacia arriba."
+
+#. js-lingui-explicit-id
+#: app/routes/experiments.mathews-algorithm.tsx:236
+msgid "Based on <0>Harry Mathews's</0> algorithm, developed during Mathews's association with the <1>Oulipo writers.</1>"
+msgstr "Basado en el algoritmo de <0>Harry Mathews</0>, desarrollado durante su asociación con los <1>escritores de Oulipo.</1>"
+
+#. js-lingui-explicit-id
+#: app/routes/experiments.mathews-algorithm.tsx:262
+msgid "Open a PDF of Mathews's essay explaining the algorithm"
+msgstr "Abrir un PDF del ensayo de Mathews que explica el algoritmo"
+
+#. js-lingui-explicit-id
+#: app/routes/experiments.mathews-algorithm.tsx:271
+#: app/routes/experiments.mathews-algorithm.tsx:275
+msgid "Instructions"
+msgstr "Instrucciones"
+
+#. js-lingui-explicit-id
+#: app/routes/experiments.mathews-algorithm.tsx:279
+msgid "Put each set in a row. Arrange the elements so items in the same column have equivalent roles."
+msgstr "Coloca cada conjunto en una fila. Organiza los elementos para que los de una misma columna cumplan funciones equivalentes."
+
+#. js-lingui-explicit-id
+#: app/routes/experiments.mathews-algorithm.tsx:284
+msgid "Adjust table size or shift passes, or start from the included sample defaults."
+msgstr "Ajusta el tamaño de la tabla o el número de desplazamientos, o comienza con los ejemplos incluidos."
+
+#. js-lingui-explicit-id
+#: app/routes/experiments.mathews-algorithm.tsx:289
+msgid "Read the generated sets from the two output panels and revise the table until the combinations carry."
+msgstr "Lee los conjuntos generados en los dos paneles de resultados y revisa la tabla hasta que las combinaciones funcionen."
+
+#. js-lingui-explicit-id
+#: app/routes/experiments.mathews-algorithm.tsx:311
+msgid "Loading Mathews' Algorithm…"
+msgstr "Cargando el algoritmo de Mathews…"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created._index.tsx:124
+#: app/routes/admin+/user-created.wheel-poem.$id.tsx:183
+#: app/routes/experiments.wheel-poem.tsx:60
+msgid "(empty)"
+msgstr "(vacío)"
+
+#. js-lingui-explicit-id
+#: app/routes/experiments.wheel-poem.tsx:140
+msgid "Continue where you left off?"
+msgstr "¿Continuar donde lo dejaste?"
+
+#. js-lingui-explicit-id
+#: app/routes/experiments.wheel-poem.tsx:509
+#: app/routes/experiments.wheel-poem.tsx:530
+msgid "Wheel Poem"
+msgstr "Poema de ruedas"
+
+#. js-lingui-explicit-id
+#: app/routes/experiments.wheel-poem.tsx:561
+msgid "Loading the interactive wheel poem…"
+msgstr "Cargando el poema de ruedas interactivo…"
+
+#. js-lingui-explicit-id
+#: app/routes/fragments+/_index.tsx:220
+#: app/routes/index.tsx:187
+#: app/routes/writing.tsx:177
+msgid "No fragments have been published in this language yet."
+msgstr "Aún no se han publicado fragmentos en este idioma."
+
+#. js-lingui-explicit-id
+#: app/routes/software.tsx:6
+msgid "Software | Joshua D. Graber"
+msgstr "Software | Joshua D. Graber"
+
+#. js-lingui-explicit-id
+#: app/routes/software.tsx:56
+msgid "{projectName} Project preview"
+msgstr "Vista previa del proyecto {projectName}"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:78
+msgid "Test components | JDG"
+msgstr "Componentes de prueba | JDG"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:85
+msgid "Invalid input: expected string, received undefined"
+msgstr "Entrada no válida: se esperaba una cadena y se recibió undefined"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:93
+msgid "Too small: expected string to have >=2 characters"
+msgstr "Demasiado corto: se esperaba una cadena de al menos 2 caracteres"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:98
+msgid "Too small: expected string to have >=6 characters"
+msgstr "Demasiado corto: se esperaba una cadena de al menos 6 caracteres"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:99
+msgid "Too big: expected string to have <=6 characters"
+msgstr "Demasiado largo: se esperaba una cadena de 6 caracteres como máximo"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:120
+msgid "test success"
+msgstr "prueba de éxito"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:121
+msgid "test into"
+msgstr "prueba de información"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:122
+msgid "test error"
+msgstr "prueba de error"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:127
+msgid "Test and re-style components"
+msgstr "Probar y cambiar el estilo de los componentes"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:128
+msgid "Forms"
+msgstr "Formularios"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/onboarding_.$provider.tsx:244
+#: app/routes/_auth+/onboarding.tsx:188
+#: app/routes/admin+/fragments+/languages.tsx:122
+#: app/routes/settings+/profile.index.tsx:261
+#: app/routes/test.components.tsx:134
+msgid "Name"
+msgstr "Nombre"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:145
+msgid "Do you like ice cream?"
+msgstr "¿Te gusta el helado?"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:153
+msgid "Favorite flavors?"
+msgstr "¿Sabores favoritos?"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:706
+#: app/routes/_auth+/verify.tsx:113
+#: app/routes/settings+/profile.two-factor.verify.tsx:183
+#: app/routes/test.components.tsx:162
+msgid "Code"
+msgstr "Código"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.two-factor.verify.tsx:212
+#: app/routes/test.components.tsx:179
+msgid "Submit"
+msgstr "Enviar"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:185
+msgid "Buttons"
+msgstr "Botones"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:186
+msgid "Status buttons"
+msgstr "Botones de estado"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:188
+msgid "Error"
+msgstr "Error"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:189
+msgid "Pending"
+msgstr "Pendiente"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:190
+msgid "Idle"
+msgstr "Inactivo"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:191
+msgid "Success"
+msgstr "Éxito"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:196
+msgid "Variant buttons"
+msgstr "Variantes de botones"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:198
+msgid "Default"
+msgstr "Predeterminado"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:199
+#: app/routes/test.components.tsx:241
+msgid "Destructive"
+msgstr "Destructivo"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:200
+msgid "Ghost"
+msgstr "Sin fondo"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:708
+#: app/components/mdx/editor.tsx:709
+#: app/routes/test.components.tsx:201
+msgid "Link"
+msgstr "Enlace"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:202
+msgid "Outline"
+msgstr "Contorno"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:203
+#: app/routes/test.components.tsx:235
+msgid "Secondary"
+msgstr "Secundario"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:208
+msgid "Tooltip"
+msgstr "Información emergente"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:211
+msgid "Tooltip trigger"
+msgstr "Activador de información emergente"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:212
+#: app/routes/test.components.tsx:225
+msgid "Tooltip content"
+msgstr "Contenido de información emergente"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:221
+msgid "Tooltip trigger (as child)"
+msgstr "Activador de información emergente (como elemento secundario)"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:231
+msgid "Other Colors"
+msgstr "Otros colores"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:232
+msgid "Border"
+msgstr "Borde"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:233
+msgid "Accent"
+msgstr "Acento"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:238
+#: app/routes/test.components.tsx:254
+msgid "Primary"
+msgstr "Primario"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:244
+msgid "Foreground destructive"
+msgstr "Primer plano destructivo"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:246
+msgid "Muted"
+msgstr "Atenuado"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:247
+msgid "Card"
+msgstr "Tarjeta"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:249
+msgid "Popover"
+msgstr "Ventana emergente"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:251
+msgid "Input"
+msgstr "Campo de entrada"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:252
+msgid "Background"
+msgstr "Fondo"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:259
+msgid "Miscellaneous"
+msgstr "Varios"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:262
+msgid "Headings"
+msgstr "Encabezados"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:264
+msgid "This is an h1 by default"
+msgstr "Este es un h1 predeterminado"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:265
+msgid "This is an h2 by default"
+msgstr "Este es un h2 predeterminado"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:266
+msgid "This is an h3 by default"
+msgstr "Este es un h3 predeterminado"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:267
+msgid "This is an h4 by default"
+msgstr "Este es un h4 predeterminado"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:268
+msgid "This is an h5 by default"
+msgstr "Este es un h5 predeterminado"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:269
+msgid "This is an h6 by default"
+msgstr "Este es un h6 predeterminado"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:273
+msgid "Links"
+msgstr "Enlaces"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:274
+msgid "This is how a link is styled"
+msgstr "Así se muestra un enlace"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:275
+msgid "Another one for seeing the difference"
+msgstr "Otro para ver la diferencia"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:279
+msgid "Mono"
+msgstr "Monoespaciado"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:285
+msgid "Theme color palate"
+msgstr "Paleta de colores del tema"
+
+#. js-lingui-explicit-id
+#: app/routes/writing.tsx:104
+msgid "I’m trained as a fiction writer (M.F.A., <0>University of Pittsburgh</0>) and have published fiction, poetry, essays, and genre-bending work in journals and publications including Guernica, diagram, Glimmer Train, The New Guard Review’s BANG!, the Pittsburgh Post-Gazette, Adroit Journal, and Art Review."
+msgstr "Me formé como escritor de ficción (M.F.A., <0>University of Pittsburgh</0>) y he publicado ficción, poesía, ensayos y obras que mezclan géneros en revistas y publicaciones como Guernica, diagram, Glimmer Train, BANG! de The New Guard Review, Pittsburgh Post-Gazette, Adroit Journal y Art Review."
+
+#. js-lingui-explicit-id
+#: app/routes/writing.tsx:116
+msgid "I also write and produce audio documentary, and I’m a founder of the storytelling collective <0>Cool Molecules Media</0>."
+msgstr "También escribo y produzco documentales de audio, y soy fundador del colectivo de narración <0>Cool Molecules Media</0>."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.change-email.server.tsx:35
+msgid "You must submit the code on the same device that requested the email change."
+msgstr "Debes enviar el código desde el mismo dispositivo en el que solicitaste cambiar el correo electrónico."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.change-email.server.tsx:56
+msgid "Your account email has changed"
+msgstr "La dirección de correo electrónico de tu cuenta ha cambiado"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.change-email.server.tsx:63
+msgid "Email Changed"
+msgstr "Correo electrónico cambiado"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.change-email.server.tsx:65
+msgid "Your email has been changed to {email}"
+msgstr "Tu correo electrónico se cambió a {email}"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.change-email.server.tsx:88
+msgid "JDG Email Change"
+msgstr "Cambio de correo electrónico de JDG"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/forgot-password.tsx:118
+#: app/routes/settings+/profile.change-email.server.tsx:92
+msgid "Here's your verification code: <0/>"
+msgstr "Aquí está tu código de verificación: <0/>"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/forgot-password.tsx:125
+#: app/routes/settings+/profile.change-email.server.tsx:99
+msgid "Or click the link:"
+msgstr "O haz clic en el enlace:"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/forgot-password.tsx:128
+#: app/routes/settings+/profile.change-email.server.tsx:102
+msgid "This code expires in 10 minutes."
+msgstr "Este código vence en 10 minutos."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.change-email.server.tsx:113
+msgid "Your JDG email has been changed"
+msgstr "Tu correo electrónico de JDG ha cambiado"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.change-email.server.tsx:117
+msgid "We're writing to let you know that your JDG email has been changed."
+msgstr "Te escribimos para informarte que tu correo electrónico de JDG ha cambiado."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.change-email.server.tsx:124
+msgid "If you didn't change your email address, please <0>get in touch</0> immediately."
+msgstr "Si no cambiaste tu dirección de correo electrónico, <0>ponte en contacto</0> de inmediato."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.change-email.server.tsx:133
+msgid "Your Account ID: {userId}"
+msgstr "ID de tu cuenta: {userId}"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.change-email.tsx:33
+#: app/routes/settings+/profile.change-email.tsx:132
+msgid "Change Email"
+msgstr "Cambiar correo electrónico"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.change-email.tsx:70
+msgid "This email is already in use."
+msgstr "Este correo electrónico ya está en uso."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.change-email.tsx:92
+msgid "JDG Email Change Verification"
+msgstr "Verificación del cambio de correo electrónico de JDG"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/forgot-password.tsx:95
+#: app/routes/settings+/profile.change-email.tsx:108
+msgid "Could not send the email. Please try again."
+msgstr "No se pudo enviar el correo electrónico. Inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.change-email.tsx:134
+msgid "You will receive an email at the new email address to confirm."
+msgstr "Recibirás un correo en la nueva dirección para confirmarla."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.change-email.tsx:139
+msgid "An email notice will also be sent to your old address {email}."
+msgstr "También se enviará un aviso a tu dirección anterior {email}."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.change-email.tsx:147
+msgid "New Email"
+msgstr "Nuevo correo electrónico"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.change-email.tsx:159
+msgid "Send Confirmation"
+msgstr "Enviar confirmación"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.connections.tsx:36
+msgid "Connections"
+msgstr "Conexiones"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.connections.tsx:106
+msgid "Invalid intent"
+msgstr "Acción no válida"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.connections.tsx:109
+#: app/routes/settings+/profile.connections.tsx:223
+msgid "You cannot delete your last connection unless you have a password."
+msgstr "No puedes eliminar tu última conexión a menos que tengas una contraseña."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.connections.tsx:115
+msgid "Invalid connectionId"
+msgstr "connectionId no válido"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.connections.tsx:124
+msgid "Deleted"
+msgstr "Eliminado"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.connections.tsx:125
+msgid "Your connection has been deleted."
+msgstr "Se eliminó tu conexión."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.connections.tsx:137
+msgid "Here are your current connections:"
+msgstr "Estas son tus conexiones actuales:"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.connections.tsx:150
+msgid "You don't have any connections yet."
+msgstr "Aún no tienes conexiones."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.connections.tsx:211
+msgid "Disconnect this account"
+msgstr "Desconectar esta cuenta"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:102
+msgid "Invalid intent \"{intent}\""
+msgstr "Acción no válida \"{intent}\""
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:129
+#: app/routes/settings+/profile.index.tsx:130
+msgid "Change profile photo"
+msgstr "Cambiar foto de perfil"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:144
+msgid "Change email from {email}"
+msgstr "Cambiar correo electrónico de {email}"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:153
+msgid "2FA is enabled"
+msgstr "La autenticación de dos factores está activada"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:155
+#: app/routes/settings+/profile.two-factor.index.tsx:97
+msgid "Enable 2FA"
+msgstr "Activar la autenticación de dos factores"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:163
+#: app/routes/settings+/profile.password.tsx:175
+msgid "Change Password"
+msgstr "Cambiar contraseña"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:164
+msgid "Create a Password"
+msgstr "Crear una contraseña"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:170
+msgid "Manage connections"
+msgstr "Administrar conexiones"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:179
+msgid "Download your data"
+msgstr "Descargar tus datos"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/onboarding_.$provider.tsx:132
+#: app/routes/_auth+/onboarding.tsx:89
+#: app/routes/settings+/profile.index.tsx:201
+msgid "A user already exists with this username"
+msgstr "Ya existe un usuario con este nombre de usuario"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/login.tsx:120
+#: app/routes/_auth+/onboarding_.$provider.tsx:234
+#: app/routes/_auth+/onboarding.tsx:178
+#: app/routes/settings+/profile.index.tsx:254
+msgid "Username"
+msgstr "Nombre de usuario"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:279
+msgid "Save changes"
+msgstr "Guardar cambios"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:293
+msgid "You must be authenticated to sign out of other sessions"
+msgstr "Debes iniciar sesión para cerrar las otras sesiones"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:329
+#: app/routes/settings+/profile.photo.tsx:250
+#: app/routes/settings+/profile.two-factor.disable.tsx:62
+msgid "Are you sure?"
+msgstr "¿Estás seguro?"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:330
+msgid "Sign out of {count, plural, one {# other session} other {# other sessions}}"
+msgstr "Cerrar {count, plural, one {# otra sesión} other {# otras sesiones}}"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:338
+msgid "This is your only session"
+msgstr "Esta es tu única sesión"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:348
+msgid "Account deleted"
+msgstr "Cuenta eliminada"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:349
+msgid "Your account has been deleted."
+msgstr "Tu cuenta ha sido eliminada."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:371
+msgid "Permanently delete account"
+msgstr "Eliminar cuenta permanentemente"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:372
+msgid "Delete account"
+msgstr "Eliminar cuenta"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/login.tsx:131
+#: app/routes/_auth+/onboarding.tsx:198
+#: app/routes/settings+/profile.password_.create.tsx:25
+#: app/routes/settings+/profile.password.tsx:31
+msgid "Password"
+msgstr "Contraseña"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.password.tsx:81
+msgid "Incorrect password."
+msgstr "Contraseña incorrecta."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.password.tsx:117
+msgid "Password Changed"
+msgstr "Contraseña cambiada"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.password.tsx:118
+msgid "Your password has been changed."
+msgstr "Tu contraseña ha sido cambiada."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.password.tsx:141
+msgid "Current Password"
+msgstr "Contraseña actual"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/reset-password.tsx:107
+#: app/routes/settings+/profile.password_.create.tsx:100
+#: app/routes/settings+/profile.password.tsx:149
+msgid "New Password"
+msgstr "Nueva contraseña"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.password_.create.tsx:108
+#: app/routes/settings+/profile.password.tsx:157
+msgid "Confirm New Password"
+msgstr "Confirmar nueva contraseña"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1223
+#: app/routes/admin+/fragments+/__deleters.tsx:72
+#: app/routes/settings+/profile.password_.create.tsx:120
+#: app/routes/settings+/profile.password.tsx:169
+#: app/routes/settings+/profile.two-factor.verify.tsx:229
+msgid "Cancel"
+msgstr "Cancelar"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.password_.create.tsx:126
+msgid "Create Password"
+msgstr "Crear contraseña"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.photo.tsx:36
+msgid "Photo"
+msgstr "Foto"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.photo.tsx:49
+#: app/routes/settings+/profile.photo.tsx:51
+msgid "Choose an image to upload."
+msgstr "Elige una imagen para subir."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.photo.tsx:54
+msgid "Choose an image of 3 MB or less."
+msgstr "Elige una imagen de 3 MB o menos."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.photo.tsx:74
+#: app/routes/settings+/profile.tsx:31
+msgid "User not found"
+msgstr "No se encontró el usuario"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.photo.tsx:206
+msgid "Change"
+msgstr "Cambiar"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.photo.tsx:222
+msgid "Save Photo"
+msgstr "Guardar foto"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.photo.tsx:229
+msgid "Reset"
+msgstr "Restablecer"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/cache.tsx:232
+#: app/routes/admin+/home-links.tsx:187
+#: app/routes/settings+/profile.photo.tsx:251
+msgid "Delete"
+msgstr "Eliminar"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.tsx:21
+msgid "Edit Profile"
+msgstr "Editar perfil"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/onboarding_.$provider.tsx:222
+#: app/routes/settings+/profile.tsx:63
+msgid "Profile"
+msgstr "Perfil"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.two-factor.disable.tsx:19
+msgid "Disable"
+msgstr "Desactivar"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.two-factor.disable.tsx:35
+msgid "2FA Disabled"
+msgstr "Autenticación de dos factores desactivada"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.two-factor.disable.tsx:36
+msgid "Two factor authentication has been disabled."
+msgstr "Se ha desactivado la autenticación de dos factores."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.two-factor.disable.tsx:48
+msgid "Disabling two factor authentication is not recommended. However, if you would like to do so, click here:"
+msgstr "No se recomienda desactivar la autenticación de dos factores. Si aun así deseas hacerlo, haz clic aquí:"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.two-factor.disable.tsx:62
+#: app/routes/settings+/profile.two-factor.index.tsx:65
+msgid "Disable 2FA"
+msgstr "Desactivar la autenticación de dos factores"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.two-factor.index.tsx:61
+msgid "You have enabled two-factor authentication."
+msgstr "Has activado la autenticación de dos factores."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.two-factor.index.tsx:72
+msgid "You have not enabled two-factor authentication yet."
+msgstr "Aún no has activado la autenticación de dos factores."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.two-factor.index.tsx:76
+msgid "Two factor authentication adds an extra layer of security to your account. You will need to enter a code from an authenticator app like <0/> to log in."
+msgstr "La autenticación de dos factores añade una capa adicional de seguridad a tu cuenta. Para iniciar sesión, necesitarás introducir un código de una aplicación de autenticación como <0/>."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.two-factor.tsx:9
+msgid "2FA"
+msgstr "Autenticación de dos factores"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.two-factor.verify.tsx:31
+msgid "Verify"
+msgstr "Verificar"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/reset-password.server.ts:25
+#: app/routes/_auth+/verify.server.ts:156
+#: app/routes/settings+/profile.two-factor.verify.tsx:98
+msgid "Invalid code"
+msgstr "Código no válido"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.two-factor.verify.tsx:129
+msgid "Enabled"
+msgstr "Activada"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.two-factor.verify.tsx:130
+msgid "Two-factor authentication has been enabled."
+msgstr "Se ha activado la autenticación de dos factores."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.two-factor.verify.tsx:157
+msgid "qr code"
+msgstr "código QR"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.two-factor.verify.tsx:158
+msgid "Scan this QR code with your authenticator app."
+msgstr "Escanea este código QR con tu aplicación de autenticación."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.two-factor.verify.tsx:160
+msgid "If you cannot scan the QR code, you can manually add this account to your authenticator app using this code:"
+msgstr "Si no puedes escanear el código QR, puedes agregar esta cuenta manualmente a tu aplicación de autenticación con este código:"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.two-factor.verify.tsx:167
+msgid "One-time Password URI"
+msgstr "URI de contraseña de un solo uso"
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.two-factor.verify.tsx:173
+msgid "Once you've added the account, enter the code from your authenticator app below. Once you enable 2FA, you will need to enter a code from your authenticator app every time you log in or perform important actions. Do not lose access to your authenticator app, or you will lose access to your account."
+msgstr "Una vez que hayas agregado la cuenta, introduce abajo el código de tu aplicación de autenticación. Cuando actives la autenticación de dos factores, necesitarás introducir un código de tu aplicación cada vez que inicies sesión o realices acciones importantes. No pierdas el acceso a tu aplicación de autenticación, o perderás el acceso a tu cuenta."
+
+#. js-lingui-explicit-id
+#: app/routes/resources+/ui-language.ts:24
+msgid "Choose a supported language."
+msgstr "Elige un idioma disponible."
+
+#. js-lingui-explicit-id
+#: app/routes/fragments+/$locale.$slug.tsx:118
+#: app/routes/fragments+/$slug.tsx:139
+msgid "Fragment Not Found | Joshua D. Graber"
+msgstr "Fragmento no encontrado | Joshua D. Graber"
+
+#. js-lingui-explicit-id
+#: app/routes/fragments+/$locale.$slug.tsx:119
+#: app/routes/fragments+/$slug.tsx:140
+msgid "No fragment found"
+msgstr "No se encontró el fragmento"
+
+#. js-lingui-explicit-id
+#: app/routes/fragments+/$locale.$slug.tsx:204
+#: app/routes/fragments+/$slug.tsx:218
+msgid "Available translations"
+msgstr "Traducciones disponibles"
+
+#. js-lingui-explicit-id
+#: app/routes/fragments+/$locale.$slug.tsx:207
+#: app/routes/fragments+/$slug.tsx:221
+msgid "Also available:"
+msgstr "También disponible:"
+
+#. js-lingui-explicit-id
+#: app/routes/fragments+/__pagination-bar.tsx:128
+msgid "Page {pageNumber}, current page"
+msgstr "Página {pageNumber}, página actual"
+
+#. js-lingui-explicit-id
+#: app/routes/fragments+/_index.tsx:32
+msgid "Fragments and short posts by Joshua D. Graber"
+msgstr "Fragmentos y textos breves de Joshua D. Graber"
+
+#. js-lingui-explicit-id
+#: app/routes/fragments+/_index.tsx:53
+#: app/routes/fragments+/_index.tsx:145
+#: app/routes/fragments+/_index.tsx:159
+msgid "Fragments | Joshua D. Graber"
+msgstr "Fragmentos | Joshua D. Graber"
+
+#. js-lingui-explicit-id
+#: app/routes/fragments+/_index.tsx:219
+msgid "No fragments on this page."
+msgstr "No hay fragmentos en esta página."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:58
+#: app/routes/fragments+/_index.tsx:227
+msgid "First page"
+msgstr "Primera página"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:36
+#: app/routes/admin+/_index.tsx:19
+msgid "Admin"
+msgstr "Administración"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/_index.tsx:20
+msgid "This is the admin page."
+msgstr "Esta es la página de administración."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/_index.tsx:23
+msgid "Add or update fragments"
+msgstr "Agregar o actualizar fragmentos"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/_index.tsx:24
+msgid "Inspect cache"
+msgstr "Inspeccionar caché"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/_index.tsx:25
+msgid "User-created records"
+msgstr "Registros creados por usuarios"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/_index.tsx:26
+msgid "Manage home links"
+msgstr "Administrar enlaces de inicio"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/cache.tsx:72
+msgid "cacheKey must be a string"
+msgstr "cacheKey debe ser una cadena de texto"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/cache.tsx:74
+msgid "type must be a string"
+msgstr "type debe ser una cadena de texto"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/cache.tsx:77
+msgid "instance must be a string"
+msgstr "instance debe ser una cadena de texto"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/cache.tsx:91
+msgid "Unknown cache type: {type}"
+msgstr "Tipo de caché desconocido: {type}"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/cache.tsx:111
+msgid "Cache Admin"
+msgstr "Administración de caché"
+
+#. js-lingui-explicit-id
+#: app/components/search-bar.tsx:40
+#: app/components/search-bar.tsx:47
+#: app/components/search-bar.tsx:59
+#: app/routes/admin+/cache.tsx:128
+msgid "Search"
+msgstr "Buscar"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/cache.tsx:136
+msgid "Total results shown"
+msgstr "Total de resultados mostrados"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/cache.tsx:145
+msgid "Limit"
+msgstr "Límite"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/cache.tsx:154
+msgid "results limit"
+msgstr "límite de resultados"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/cache.tsx:164
+msgid "(current)"
+msgstr "(actual)"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/cache.tsx:167
+msgid " (primary)"
+msgstr " (principal)"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/cache.tsx:179
+msgid "LRU Cache:"
+msgstr "Caché LRU:"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/cache.tsx:191
+msgid "SQLite Cache:"
+msgstr "Caché SQLite:"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/cache.tsx:231
+msgid "You sure?"
+msgstr "¿Estás seguro?"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/cache.tsx:233
+msgid "Deleting..."
+msgstr "Eliminando..."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/cache.tsx:249
+msgid "You are not allowed to do that: {message}"
+msgstr "No tienes permiso para hacer eso: {message}"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/cache_.lru.$cacheKey.ts:22
+#: app/routes/admin+/cache_.sqlite.$cacheKey.ts:22
+msgid "cacheKey is required"
+msgstr "Se requiere cacheKey"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/home-links.tsx:50
+msgid "writing"
+msgstr "escritura"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/home-links.tsx:52
+msgid "editing"
+msgstr "edición"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/home-links.tsx:54
+msgid "software"
+msgstr "software"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/home-links.tsx:121
+msgid "Manage Home Links"
+msgstr "Administrar enlaces de inicio"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/home-links.tsx:123
+msgid "Edit homepage and writing publication links in the database."
+msgstr "Edita en la base de datos los enlaces a publicaciones de la página de inicio y de Escritura."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/home-links.tsx:126
+msgid "Back to admin"
+msgstr "Volver a administración"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/home-links.tsx:129
+msgid "Add link"
+msgstr "Agregar enlace"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/home-links.tsx:133
+#: app/routes/admin+/home-links.tsx:161
+msgid "Section"
+msgstr "Sección"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/home-links.tsx:143
+#: app/routes/admin+/home-links.tsx:171
+msgid "URL"
+msgstr "URL"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/home-links.tsx:147
+#: app/routes/admin+/home-links.tsx:175
+msgid "Position"
+msgstr "Posición"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/home-links.tsx:150
+msgid "Add"
+msgstr "Agregar"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/home-links.tsx:153
+msgid "Existing links"
+msgstr "Enlaces existentes"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/home-links.tsx:182
+msgid "Save"
+msgstr "Guardar"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created._index.tsx:88
+msgid "Records created by user interactivity"
+msgstr "Registros creados por la interacción de los usuarios"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created._index.tsx:91
+msgid "View data captured from interactive experiments."
+msgstr "Ver los datos recopilados de los experimentos interactivos."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created._index.tsx:98
+msgid "Wheel poems"
+msgstr "Poemas de ruedas"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created._index.tsx:101
+msgid "Most recent sessions saved from the Wheel Poem experiment."
+msgstr "Las sesiones más recientes guardadas del experimento Poema de ruedas."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created._index.tsx:109
+msgid "No wheel poem sessions have been recorded yet."
+msgstr "Aún no se ha registrado ninguna sesión del poema de ruedas."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created._index.tsx:134
+#: app/routes/admin+/user-created._index.tsx:192
+msgid "Session: {sessionId}"
+msgstr "Sesión: {sessionId}"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created._index.tsx:140
+msgid "Wheel size: {size}"
+msgstr "Tamaño de la rueda: {size}"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created._index.tsx:159
+msgid "Most recent sessions saved from the Mathews' Algorithm experiment."
+msgstr "Las sesiones más recientes guardadas del experimento del algoritmo de Mathews."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created._index.tsx:167
+msgid "No Mathews' Algorithm sessions have been recorded yet."
+msgstr "Aún no se ha registrado ninguna sesión del algoritmo de Mathews."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created._index.tsx:179
+msgid "{size}×{size} table, {filledCells} filled cells"
+msgstr "Tabla de {size}×{size}, {filledCells} celdas con contenido"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created._index.tsx:197
+msgid "Shift passes: {passes}"
+msgstr "Pasadas de desplazamiento: {passes}"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created.mathews-algorithm.$id.tsx:49
+msgid "Mathews' Algorithm record not found"
+msgstr "No se encontró el registro del algoritmo de Mathews"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created.mathews-algorithm.$id.tsx:97
+#: app/routes/admin+/user-created.wheel-poem.$id.tsx:131
+msgid "← Back to records"
+msgstr "← Volver a los registros"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created.mathews-algorithm.$id.tsx:103
+msgid "Mathews' Algorithm session"
+msgstr "Sesión del algoritmo de Mathews"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created.mathews-algorithm.$id.tsx:106
+#: app/routes/admin+/user-created.wheel-poem.$id.tsx:140
+msgid "Review the captured session data or load it directly into the experiment interface."
+msgstr "Revisa los datos de la sesión guardada o cárgala directamente en la interfaz del experimento."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created.mathews-algorithm.$id.tsx:116
+#: app/routes/admin+/user-created.wheel-poem.$id.tsx:150
+msgid "Session ID"
+msgstr "ID de sesión"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created.mathews-algorithm.$id.tsx:122
+#: app/routes/admin+/user-created.wheel-poem.$id.tsx:156
+msgid "Record ID"
+msgstr "ID de registro"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created.mathews-algorithm.$id.tsx:128
+#: app/routes/admin+/user-created.wheel-poem.$id.tsx:162
+msgid "Last updated (session)"
+msgstr "Última actualización (sesión)"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:124
+#: app/routes/admin+/user-created.mathews-algorithm.$id.tsx:136
+msgid "Table size"
+msgstr "Tamaño de la tabla"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:136
+#: app/routes/admin+/user-created.mathews-algorithm.$id.tsx:144
+msgid "Shift passes"
+msgstr "Pasadas de desplazamiento"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created.mathews-algorithm.$id.tsx:152
+msgid "Input sets"
+msgstr "Conjuntos de entrada"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created.mathews-algorithm.$id.tsx:163
+msgid "Set {number}"
+msgstr "Conjunto {number}"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created.mathews-algorithm.$id.tsx:177
+msgid "Raw table"
+msgstr "Tabla sin procesar"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created.mathews-algorithm.$id.tsx:189
+msgid "Load in Mathews' Algorithm experiment"
+msgstr "Cargar en el experimento del algoritmo de Mathews"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created.wheel-poem.$id.tsx:45
+msgid "Wheel poem record not found"
+msgstr "No se encontró el registro del poema de ruedas"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created.wheel-poem.$id.tsx:137
+msgid "Wheel poem session"
+msgstr "Sesión de poema de ruedas"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created.wheel-poem.$id.tsx:170
+msgid "Wheel size"
+msgstr "Tamaño de la rueda"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created.wheel-poem.$id.tsx:180
+msgid "Original text"
+msgstr "Texto original"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created.wheel-poem.$id.tsx:190
+msgid "Rotations"
+msgstr "Rotaciones"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/user-created.wheel-poem.$id.tsx:202
+msgid "Load in Wheel Poem experiment"
+msgstr "Cargar en el experimento Poema de ruedas"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__deleters.tsx:25
+msgid "Post \"{title}\" archived."
+msgstr "La publicación «{title}» se archivó."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__deleters.tsx:28
+msgid "Post \"{title}\" deleted."
+msgstr "La publicación «{title}» se eliminó."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__deleters.tsx:44
+#: app/routes/admin+/fragments+/__deleters.tsx:65
+msgid "Archive post"
+msgstr "Archivar publicación"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__deleters.tsx:44
+#: app/routes/admin+/fragments+/__deleters.tsx:65
+msgid "Delete post"
+msgstr "Eliminar publicación"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__deleters.tsx:51
+msgid "This removes the post from the site and cancels scheduled publications. Its drafts and history are kept."
+msgstr "Esto retira la publicación del sitio y cancela las publicaciones programadas. Se conservan sus borradores y su historial."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__deleters.tsx:54
+msgid "This permanently deletes the post."
+msgstr "Esto elimina permanentemente la publicación."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__deleters.tsx:87
+msgid "Image hidden from the media library."
+msgstr "Imagen oculta de la biblioteca de medios."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__deleters.tsx:101
+#: app/routes/admin+/fragments+/__deleters.tsx:147
+msgid "Hide from library"
+msgstr "Ocultar de la biblioteca"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__deleters.tsx:107
+#: app/routes/admin+/fragments+/__deleters.tsx:153
+msgid "Existing publications keep this asset. Replace it before publishing a new revision that uses it."
+msgstr "Las publicaciones existentes conservan este recurso. Reemplázalo antes de publicar una nueva revisión que lo use."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__deleters.tsx:119
+#: app/routes/admin+/fragments+/__deleters.tsx:165
+msgid "Confirm"
+msgstr "Confirmar"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__deleters.tsx:126
+#: app/routes/admin+/fragments+/__deleters.tsx:172
+msgid "No, cancel"
+msgstr "No, cancelar"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__draft-recovery.tsx:470
+msgid "Sign out? This removes draft recovery copies in this browser."
+msgstr "¿Cerrar sesión? Esto elimina las copias de recuperación de borradores en este navegador."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__draft-recovery.tsx:474
+msgid "Leave this editor? The media upload is still in progress."
+msgstr "¿Salir de este editor? La carga del archivo multimedia sigue en curso."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__draft-recovery.tsx:478
+msgid "Leave this editor? Your unsaved changes may be lost."
+msgstr "¿Salir de este editor? Podrías perder los cambios sin guardar."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__draft-recovery.tsx:479
+msgid "Leave this editor? You can recover your unsaved changes in this browser."
+msgstr "¿Salir de este editor? Puedes recuperar los cambios sin guardar en este navegador."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__draft-recovery.tsx:554
+msgid "You signed out in this browser. Reload the page to sign in and edit."
+msgstr "Cerraste sesión en este navegador. Recarga la página para iniciar sesión y editar."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__draft-recovery.tsx:559
+msgid "Reload page"
+msgstr "Recargar página"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__draft-recovery.tsx:581
+msgid "A newer version was saved. Copy any edits you want to keep before loading the saved version."
+msgstr "Se guardó una versión más reciente. Copia los cambios que quieras conservar antes de cargar la versión guardada."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__draft-recovery.tsx:586
+msgid "Recovered unsaved changes from this browser."
+msgstr "Se recuperaron los cambios sin guardar de este navegador."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__draft-recovery.tsx:590
+msgid "Your changes may be lost if you close or reload this page. Save your draft when you can."
+msgstr "Podrías perder los cambios si cierras o recargas esta página. Guarda tu borrador cuando puedas."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__draft-recovery.tsx:603
+msgid "Discard the unsaved changes in this editor?"
+msgstr "¿Descartar los cambios sin guardar en este editor?"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__draft-recovery.tsx:610
+msgid "Load saved version"
+msgstr "Cargar versión guardada"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__draft-recovery.tsx:611
+msgid "Discard recovered changes"
+msgstr "Descartar cambios recuperados"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__draft-recovery.tsx:618
+msgid "Other unsaved copies in this browser"
+msgstr "Otras copias sin guardar en este navegador"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__draft-recovery.tsx:627
+msgid "Untitled copy"
+msgstr "Copia sin título"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__image-manager.tsx:72
+msgid "Image uploaded successfully!"
+msgstr "¡Imagen cargada correctamente!"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__image-manager.tsx:79
+msgid "Upload new image"
+msgstr "Subir nueva imagen"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__image-manager.tsx:89
+msgid "Image"
+msgstr "Imagen"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__image-manager.tsx:101
+#: app/routes/admin+/fragments+/__video-manager.tsx:56
+msgid "Alt Text"
+msgstr "Texto alternativo"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__image-manager.tsx:105
+msgid "Descriptive alt text for the image"
+msgstr "Texto alternativo descriptivo para la imagen"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__image-manager.tsx:110
+#: app/routes/admin+/fragments+/__image-manager.tsx:210
+#: app/routes/admin+/fragments+/__video-manager.tsx:64
+#: app/routes/admin+/fragments+/__video-manager.tsx:135
+#: app/routes/admin+/fragments+/create.tsx:486
+#: app/routes/admin+/fragments+/create.tsx:745
+#: app/routes/admin+/fragments+/edit.$id.tsx:811
+#: app/routes/admin+/fragments+/edit.$id.tsx:1215
+msgid "Title"
+msgstr "Título"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__image-manager.tsx:114
+msgid "Image title"
+msgstr "Título de la imagen"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__image-manager.tsx:121
+msgid "Uploading..."
+msgstr "Subiendo..."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__image-manager.tsx:122
+msgid "Upload Image"
+msgstr "Subir imagen"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__image-manager.tsx:128
+msgid "Update current images"
+msgstr "Actualizar imágenes actuales"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__image-manager.tsx:133
+#: app/routes/admin+/fragments+/__image-manager.tsx:185
+msgid "Images pagination"
+msgstr "Paginación de imágenes"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__image-manager.tsx:155
+msgid "Resource ID {id}"
+msgstr "ID del recurso {id}"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__image-manager.tsx:157
+msgid "Resource ID: {id}"
+msgstr "ID del recurso: {id}"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__image-manager.tsx:171
+#: app/routes/admin+/fragments+/__video-manager.tsx:111
+msgid "Copied!"
+msgstr "¡Copiado!"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__image-manager.tsx:176
+msgid "Copy markdown"
+msgstr "Copiar Markdown"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:821
+#: app/routes/admin+/fragments+/__image-manager.tsx:202
+#: app/routes/admin+/fragments+/__video-manager.tsx:127
+msgid "Alt text"
+msgstr "Texto alternativo"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__image-manager.tsx:219
+#: app/routes/admin+/fragments+/__video-manager.tsx:144
+msgid "Image ID"
+msgstr "ID de imagen"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__image-manager.tsx:238
+#: app/routes/admin+/fragments+/__video-manager.tsx:163
+msgid "Update metadata"
+msgstr "Actualizar metadatos"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:37
+msgid "Choose from library"
+msgstr "Elegir de la biblioteca"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:137
+msgid "Choose an image"
+msgstr "Elegir una imagen"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:138
+msgid "Choose a video"
+msgstr "Elegir un video"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:147
+msgid "Close image picker"
+msgstr "Cerrar selector de imágenes"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:148
+msgid "Close video picker"
+msgstr "Cerrar selector de videos"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/RotationModal.tsx:68
+#: app/routes/admin+/fragments+/__media-picker.tsx:151
+msgid "Close"
+msgstr "Cerrar"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:156
+msgid "Search images"
+msgstr "Buscar imágenes"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:157
+msgid "Search videos"
+msgstr "Buscar videos"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:171
+msgid "Search by title or alt text"
+msgstr "Buscar por título o texto alternativo"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:172
+msgid "Search by title or description"
+msgstr "Buscar por título o descripción"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:179
+msgid "Loading images…"
+msgstr "Cargando imágenes…"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:180
+msgid "Loading videos…"
+msgstr "Cargando videos…"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:186
+msgid "Unable to load images."
+msgstr "No se pudieron cargar las imágenes."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:187
+msgid "Unable to load videos."
+msgstr "No se pudieron cargar los videos."
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:862
+#: app/routes/admin+/fragments+/__media-picker.tsx:196
+msgid "Retry"
+msgstr "Reintentar"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:234
+msgid "Untitled image"
+msgstr "Imagen sin título"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1009
+#: app/routes/admin+/fragments+/__media-picker.tsx:235
+msgid "Untitled video"
+msgstr "Video sin título"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:244
+msgid "No images match “{query}”."
+msgstr "Ninguna imagen coincide con «{query}»."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:247
+msgid "No videos match “{query}”."
+msgstr "Ningún video coincide con «{query}»."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:251
+msgid "No images in your library yet."
+msgstr "Aún no hay imágenes en tu biblioteca."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:252
+msgid "No videos in your library yet."
+msgstr "Aún no hay videos en tu biblioteca."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:268
+#: app/routes/admin+/fragments+/__pagination-controls.tsx:63
+#: app/routes/admin+/fragments+/__pagination-controls.tsx:68
+msgid "Previous"
+msgstr "Anterior"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:271
+#: app/routes/admin+/fragments+/__pagination-controls.tsx:72
+msgid "Page {page} of {totalPages}"
+msgstr "Página {page} de {totalPages}"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:284
+#: app/routes/admin+/fragments+/__pagination-controls.tsx:89
+#: app/routes/admin+/fragments+/__pagination-controls.tsx:94
+msgid "Next"
+msgstr "Siguiente"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__pagination-controls.tsx:44
+msgid "{firstItem}-{lastItem} of {total}"
+msgstr "{firstItem}-{lastItem} de {total}"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__types.ts:46
+msgid "Invalid input: expected {expected}, received {received}"
+msgstr "Entrada no válida: se esperaba {expected}, se recibió {received}"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__types.ts:52
+msgid "Too small: expected string to have >={minimum} characters"
+msgstr "Demasiado corto: el texto debe tener al menos {minimum} caracteres"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__upload-id.server.ts:12
+msgid "Invalid upload key"
+msgstr "Clave de carga no válida"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:606
+#: app/routes/admin+/fragments+/__useFileUploader.ts:105
+#: app/routes/admin+/fragments+/__useFileUploader.ts:152
+msgid "Video upload failed"
+msgstr "No se pudo subir el video"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:406
+#: app/routes/admin+/fragments+/__useFileUploader.ts:106
+#: app/routes/admin+/fragments+/__useFileUploader.ts:153
+msgid "Image upload failed"
+msgstr "No se pudo subir la imagen"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__useFileUploader.ts:137
+msgid "Video upload returned an invalid response"
+msgstr "La carga del video devolvió una respuesta no válida"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__useFileUploader.ts:138
+msgid "Image upload returned an invalid response"
+msgstr "La carga de la imagen devolvió una respuesta no válida"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__useFileUploader.ts:144
+msgid "Video upload timed out"
+msgstr "Se agotó el tiempo de espera al subir el video"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__useFileUploader.ts:145
+msgid "Image upload timed out"
+msgstr "Se agotó el tiempo de espera al subir la imagen"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__video-manager.tsx:41
+msgid "Upload new video"
+msgstr "Subir nuevo video"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__video-manager.tsx:45
+msgid "Video"
+msgstr "Video"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__video-manager.tsx:60
+msgid "Descriptive alt text for the video"
+msgstr "Texto alternativo descriptivo para el video"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__video-manager.tsx:68
+msgid "Title for the video"
+msgstr "Título del video"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__video-manager.tsx:78
+msgid "Upload Video"
+msgstr "Subir video"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__video-manager.tsx:84
+msgid "Update current videos"
+msgstr "Actualizar videos actuales"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__video-manager.tsx:112
+msgid "Copy Markdown"
+msgstr "Copiar Markdown"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/_index.tsx:93
+#: app/routes/admin+/fragments+/_index.tsx:115
+msgid "Published {date}"
+msgstr "Publicado el {date}"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/_index.tsx:98
+#: app/routes/admin+/fragments+/_index.tsx:120
+#: app/routes/admin+/fragments+/edit.$id.tsx:259
+msgid "Draft"
+msgstr "Borrador"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/_index.tsx:109
+msgid "Scheduled {date}"
+msgstr "Programado para {date}"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/_index.tsx:147
+msgid "Manage Posts"
+msgstr "Administrar publicaciones"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/_index.tsx:149
+msgid "View fragments"
+msgstr "Ver fragmentos"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/_index.tsx:155
+msgid "Manage posts"
+msgstr "Administrar publicaciones"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/_index.tsx:159
+#: app/routes/admin+/fragments+/edit.$id.tsx:736
+#: app/routes/admin+/fragments+/edit.$id.tsx:1071
+#: app/routes/admin+/fragments+/languages.tsx:67
+msgid "Languages"
+msgstr "Idiomas"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/_index.tsx:163
+#: app/routes/admin+/fragments+/media.tsx:43
+msgid "Media library"
+msgstr "Biblioteca multimedia"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/_index.tsx:166
+#: app/routes/admin+/fragments+/create.tsx:470
+#: app/routes/admin+/fragments+/create.tsx:735
+msgid "New Post"
+msgstr "Nueva publicación"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/_index.tsx:183
+#: app/routes/admin+/fragments+/_index.tsx:188
+msgid "Created {date}"
+msgstr "Creado el {date}"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/_index.tsx:205
+msgid "View post"
+msgstr "Ver publicación"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:671
+#: app/routes/admin+/fragments+/_index.tsx:219
+msgid "Edit"
+msgstr "Editar"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/_index.tsx:231
+msgid "Posts pagination"
+msgstr "Paginación de publicaciones"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:179
+msgid "Another post already uses this slug. Choose a different slug in Details and sharing."
+msgstr "Otra publicación ya usa este slug. Elige otro en Detalles y compartir."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:214
+msgid "Reload the editor before trying to create this post."
+msgstr "Recarga el editor antes de intentar crear esta publicación."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:231
+msgid "This creation request already saved a different version. Copy any changes you want to keep before opening the saved draft."
+msgstr "Esta solicitud de creación ya guardó una versión diferente. Copia los cambios que quieras conservar antes de abrir el borrador guardado."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:256
+msgid "This creation request already saved a different publication. Open the saved post to change its publication."
+msgstr "Esta solicitud de creación ya guardó una publicación diferente. Abre la publicación guardada para cambiar su estado de publicación."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:262
+msgid "Publication already saved"
+msgstr "Publicación ya guardada"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:263
+msgid "Open the post to make further publication changes."
+msgstr "Abre la publicación para hacer más cambios en su estado de publicación."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:285
+#: app/routes/admin+/fragments+/edit.$id.tsx:420
+msgid "Post scheduled"
+msgstr "Publicación programada"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:286
+#: app/routes/admin+/fragments+/edit.$id.tsx:421
+msgid "Post published"
+msgstr "Publicada"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:287
+msgid "Post \"{title}\" is ready."
+msgstr "La publicación \"{title}\" está lista."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:288
+msgid "Untitled draft"
+msgstr "Borrador sin título"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:293
+msgid "Draft saved"
+msgstr "Borrador guardado"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:294
+msgid "Continue editing the working draft."
+msgstr "Continúa editando el borrador de trabajo."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:302
+msgid "Draft created"
+msgstr "Borrador creado"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:306
+msgid "The draft was saved, but publishing failed. Please try again."
+msgstr "Se guardó el borrador, pero no se pudo publicar. Inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:314
+#: app/routes/admin+/fragments+/create.tsx:379
+msgid "Failed to create post"
+msgstr "No se pudo crear la publicación"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:372
+msgid "Post created"
+msgstr "Publicación creada"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:373
+msgid "Post \"{title}\" created successfully."
+msgstr "La publicación \"{title}\" se creó correctamente."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:409
+#: app/routes/admin+/fragments+/edit.$id.tsx:566
+msgid "The connection failed before the save was confirmed. Your changes are still in this editor."
+msgstr "Falló la conexión antes de confirmar que se guardó. Tus cambios siguen en este editor."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:472
+msgid "Draft the post first, then publish or schedule it when its translations are ready."
+msgstr "Primero crea el borrador de la publicación y luego publícala o prográmala cuando sus traducciones estén listas."
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1235
+#: app/routes/admin+/fragments+/create.tsx:496
+#: app/routes/admin+/fragments+/create.tsx:825
+#: app/routes/admin+/fragments+/edit.$id.tsx:823
+#: app/routes/admin+/fragments+/edit.$id.tsx:1304
+msgid "Content"
+msgstr "Contenido"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:525
+#: app/routes/admin+/fragments+/edit.$id.tsx:856
+msgid "Details and sharing"
+msgstr "Detalles y compartir"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:531
+#: app/routes/admin+/fragments+/create.tsx:755
+#: app/routes/admin+/fragments+/edit.$id.tsx:862
+#: app/routes/admin+/fragments+/edit.$id.tsx:1225
+msgid "Description"
+msgstr "Descripción"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:542
+msgid "Slug (optional)"
+msgstr "Slug (opcional)"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:553
+#: app/routes/admin+/fragments+/create.tsx:765
+#: app/routes/admin+/fragments+/edit.$id.tsx:879
+#: app/routes/admin+/fragments+/edit.$id.tsx:1235
+msgid "Link preview title (optional)"
+msgstr "Título de vista previa del enlace (opcional)"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:564
+#: app/routes/admin+/fragments+/create.tsx:775
+#: app/routes/admin+/fragments+/edit.$id.tsx:889
+#: app/routes/admin+/fragments+/edit.$id.tsx:1245
+msgid "Link preview description (optional)"
+msgstr "Descripción de vista previa del enlace (opcional)"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:573
+#: app/routes/admin+/fragments+/edit.$id.tsx:898
+msgid "Preview image (optional)"
+msgstr "Imagen de vista previa (opcional)"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:594
+#: app/routes/admin+/fragments+/edit.$id.tsx:919
+msgid "Selected image: {id}"
+msgstr "Imagen seleccionada: {id}"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:597
+#: app/routes/admin+/fragments+/edit.$id.tsx:922
+msgid "No preview image selected."
+msgstr "No se ha seleccionado una imagen de vista previa."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:607
+#: app/routes/admin+/fragments+/edit.$id.tsx:932
+msgid "Change preview image"
+msgstr "Cambiar imagen de vista previa"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:608
+#: app/routes/admin+/fragments+/edit.$id.tsx:933
+msgid "Choose preview image"
+msgstr "Elegir imagen de vista previa"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:621
+#: app/routes/admin+/fragments+/edit.$id.tsx:946
+msgid "Remove preview image"
+msgstr "Quitar imagen de vista previa"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:630
+msgid "Schedule (optional)"
+msgstr "Fecha y hora de publicación (opcional)"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:645
+msgid "Open saved draft"
+msgstr "Abrir borrador guardado"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:651
+#: app/routes/admin+/fragments+/edit.$id.tsx:995
+msgid "Unsaved changes"
+msgstr "Cambios sin guardar"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:663
+#: app/routes/admin+/fragments+/edit.$id.tsx:1008
+msgid "Save draft"
+msgstr "Guardar borrador"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:672
+#: app/routes/admin+/fragments+/edit.$id.tsx:1022
+msgid "Publish now"
+msgstr "Publicar ahora"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:681
+msgid "Schedule after saving"
+msgstr "Programar después de guardar"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:737
+msgid "Create a new blog post or fragment"
+msgstr "Crear una publicación de blog o un fragmento"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:784
+#: app/routes/admin+/fragments+/edit.$id.tsx:1254
+msgid "Link preview image ID (optional)"
+msgstr "ID de la imagen de vista previa del enlace (opcional)"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:803
+msgid "Slug (optional - defaults to kebab-cased title)"
+msgstr "Slug (opcional: por defecto se usa el título con guiones)"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:815
+msgid "Publish date (leave blank to save as a draft)"
+msgstr "Fecha de publicación (déjala en blanco para guardar como borrador)"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/create.tsx:860
+msgid "Create Post"
+msgstr "Crear publicación"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/delete.tsx:17
+#: app/routes/admin+/fragments+/images.delete.tsx:14
+#: app/routes/admin+/fragments+/images.edit.tsx:17
+msgid "Invalid request"
+msgstr "Solicitud no válida"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:251
+msgid "Published"
+msgstr "Publicado"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:253
+msgid "Scheduled"
+msgstr "Programado"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:259
+msgid "Draft changes"
+msgstr "Cambios en el borrador"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:271
+msgid "No saved draft"
+msgstr "No hay borrador guardado"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:327
+msgid "Enter a valid locale."
+msgstr "Ingresa una configuración regional válida."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:336
+msgid "That scheduled publication does not belong to this post."
+msgstr "Esa publicación programada no pertenece a esta publicación."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:343
+msgid "Schedule canceled"
+msgstr "Programación cancelada"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:344
+msgid "The current public release was left unchanged."
+msgstr "La versión pública actual no cambió."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:355
+#: app/routes/admin+/fragments+/edit.$id.tsx:715
+msgid "Post unpublished"
+msgstr "Publicación retirada"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:356
+msgid "The working translations remain available as a draft."
+msgstr "Las traducciones de trabajo siguen disponibles como borrador."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:422
+msgid "The selected translations are now part of the publication snapshot."
+msgstr "Las traducciones seleccionadas ahora forman parte de la versión guardada para publicar."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:428
+msgid "Draft saved."
+msgstr "Borrador guardado."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:435
+msgid "A newer translation was saved. Reload this page to recover your edits and review the latest version."
+msgstr "Se guardó una traducción más reciente. Recarga esta página para recuperar tus cambios y revisar la versión más reciente."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:440
+msgid "Could not save the post."
+msgstr "No se pudo guardar la publicación."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:515
+msgid "Post updated"
+msgstr "Publicación actualizada"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:516
+msgid "Post \"{title}\" updated successfully."
+msgstr "La publicación \"{title}\" se actualizó correctamente."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:522
+msgid "Failed to update post"
+msgstr "No se pudo actualizar la publicación"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:664
+msgid "English"
+msgstr "Inglés"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:679
+msgid "Edit Post <0/>"
+msgstr "Editar publicación <0/>"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:689
+msgid "Saving a draft leaves the public version unchanged."
+msgstr "Guardar un borrador no cambia la versión pública."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:693
+msgid " Saving your first draft adds {language} to this post."
+msgstr " Al guardar tu primer borrador, se agrega {language} a esta publicación."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:701
+msgid "Post archived"
+msgstr "Publicación archivada"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:703
+msgid "Post published <0/>"
+msgstr "Publicada el <0/>"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:717
+msgid "Post draft"
+msgstr "Borrador de publicación"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:722
+msgid "Post scheduled for <0/>"
+msgstr "Publicación programada para <0/>"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:771
+msgid "English source"
+msgstr "Original en inglés"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:779
+#: app/routes/admin+/fragments+/edit.$id.tsx:785
+msgid "Saved English draft"
+msgstr "Borrador guardado en inglés"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:780
+#: app/routes/admin+/fragments+/edit.$id.tsx:786
+msgid "Original English post"
+msgstr "Publicación original en inglés"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:801
+msgid "No English content yet."
+msgstr "Aún no hay contenido en inglés."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:870
+#: app/routes/admin+/fragments+/edit.$id.tsx:1273
+msgid "Slug"
+msgstr "Slug"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:954
+msgid "This archived post is available for editing drafts."
+msgstr "Esta publicación archivada está disponible para editar borradores."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:957
+msgid "Publishing now or scheduling includes all required languages. The other required languages use their last saved drafts."
+msgstr "Publicar ahora o programar incluye todos los idiomas obligatorios. Los demás idiomas obligatorios usan sus últimos borradores guardados."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:960
+msgid "Publishing now or scheduling this translation also includes saved drafts for required languages that aren’t published yet."
+msgstr "Publicar ahora o programar esta traducción también incluye los borradores guardados de los idiomas obligatorios que aún no se han publicado."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:963
+msgid "Publishing now or scheduling updates {language}. Other languages keep their published versions."
+msgstr "Publicar ahora o programar actualiza {language}. Los demás idiomas conservan sus versiones publicadas."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:968
+msgid " Publishing now or scheduling again replaces the current schedule for this post."
+msgstr " Publicar ahora o volver a programar reemplaza la programación actual de esta publicación."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:978
+msgid "New schedule date (your local time)"
+msgstr "Nueva fecha programada (tu hora local)"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:979
+msgid "Schedule date (your local time)"
+msgstr "Fecha programada (tu hora local)"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:1034
+msgid "Schedule"
+msgstr "Programar"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:1047
+msgid "Cancel post schedule"
+msgstr "Cancelar programación de la publicación"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:1059
+msgid "Unpublish post"
+msgstr "Retirar publicación"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:1074
+msgid "Statuses reflect saved drafts and releases."
+msgstr "Los estados reflejan los borradores y las versiones guardadas para publicar."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:1093
+msgid "Required"
+msgstr "Obligatorio"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:1094
+msgid "Optional"
+msgstr "Opcional"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:1098
+msgid " · Disabled in settings"
+msgstr " · Deshabilitado en la configuración"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:1103
+msgid "Currently editing"
+msgstr "En edición"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:1109
+#: app/routes/admin+/fragments+/edit.$id.tsx:1122
+msgid "Edit {language}"
+msgstr "Editar {language}"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:1112
+#: app/routes/admin+/fragments+/edit.$id.tsx:1125
+msgid "Add {language}"
+msgstr "Agregar {language}"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:1205
+msgid "Edit Post"
+msgstr "Editar publicación"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:1207
+msgid "Update your blog post or fragment"
+msgstr "Actualiza tu publicación de blog o fragmento"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:1286
+msgid "Post is published. Edit the publish date?"
+msgstr "Esta publicación ya está en línea. ¿Editar la fecha de publicación?"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:1293
+msgid "Update publish date"
+msgstr "Actualizar fecha de publicación"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/edit.$id.tsx:1340
+msgid "Save Changes"
+msgstr "Guardar cambios"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/images.create.tsx:92
+msgid "Image upload is too large to process"
+msgstr "La imagen es demasiado grande para procesarla"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/images.create.tsx:98
+msgid "Image is still too large after processing"
+msgstr "La imagen sigue siendo demasiado grande después de procesarla"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/images.create.tsx:102
+msgid "Error processing image"
+msgstr "Error al procesar la imagen"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/images.create.tsx:111
+msgid "No file to upload"
+msgstr "No hay ningún archivo para subir"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/images.create.tsx:162
+#: app/routes/admin+/fragments+/videos.create.tsx:227
+msgid "Upload status is unknown. Retry to check it."
+msgstr "Se desconoce el estado de la carga. Vuelve a intentarlo para comprobarlo."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/images.create.tsx:175
+msgid "Error uploading image"
+msgstr "Error al subir la imagen"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/languages.tsx:37
+msgid "Enter a valid language code, such as fr or pt-BR."
+msgstr "Ingresa un código de idioma válido, como fr o pt-BR."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/languages.tsx:43
+msgid "Enter a language code and name."
+msgstr "Ingresa un código de idioma y un nombre."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/languages.tsx:50
+msgid "A required language must be enabled."
+msgstr "Un idioma obligatorio debe estar habilitado."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/languages.tsx:69
+#: app/routes/admin+/fragments+/media.tsx:45
+msgid "Back to posts"
+msgstr "Volver a publicaciones"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/languages.tsx:73
+msgid "If a required language isn’t published yet, add a complete draft for it before publishing or scheduling. Changes here do not remove published posts or alter scheduled publications."
+msgstr "Si aún no se ha publicado un idioma obligatorio, agrega un borrador completo antes de publicar o programar. Los cambios aquí no eliminan publicaciones existentes ni alteran las publicaciones programadas."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/languages.tsx:83
+msgid "Language saved."
+msgstr "Idioma guardado."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/languages.tsx:89
+msgid "Add language"
+msgstr "Agregar idioma"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/languages.tsx:111
+msgid "Language code"
+msgstr "Código de idioma"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/languages.tsx:132
+msgid "Text direction"
+msgstr "Dirección del texto"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/languages.tsx:139
+msgid "Left to right"
+msgstr "De izquierda a derecha"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/languages.tsx:140
+msgid "Right to left"
+msgstr "De derecha a izquierda"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/languages.tsx:149
+msgid "Language enabled"
+msgstr "Idioma habilitado"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/languages.tsx:158
+msgid "Required for new publications"
+msgstr "Obligatorio para nuevas publicaciones"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/languages.tsx:161
+msgid "Save language"
+msgstr "Guardar idioma"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/media.tsx:49
+msgid "Hidden assets stay visible in existing publications. Replace hidden assets before publishing a new revision."
+msgstr "Los archivos ocultos siguen visibles en las publicaciones existentes. Reemplázalos antes de publicar una nueva versión que los use."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/media.tsx:54
+msgid "Images"
+msgstr "Imágenes"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/media.tsx:62
+msgid "Videos"
+msgstr "Videos"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/preview.tsx:14
+msgid "Missing markdown"
+msgstr "Falta Markdown"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/preview.tsx:29
+msgid "Unable to render preview"
+msgstr "No se pudo mostrar la vista previa"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/videos.create.tsx:56
+msgid "Choose a valid language for the captions."
+msgstr "Elige un idioma válido para los subtítulos."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/videos.create.tsx:85
+msgid "Unsupported video format. Use MP4, WebM, or QuickTime video."
+msgstr "Formato de video no compatible. Usa video MP4, WebM o QuickTime."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/videos.create.tsx:144
+msgid "Video is too large to upload (500MB maximum)"
+msgstr "El video es demasiado grande para subirlo (máximo 500 MB)"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/videos.create.tsx:149
+msgid "Unable to read video upload"
+msgstr "No se pudo leer el video que se va a subir"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/videos.create.tsx:159
+msgid "File is required"
+msgstr "Se requiere un archivo"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/videos.create.tsx:172
+msgid "Choose one WebVTT captions file."
+msgstr "Elige un archivo de subtítulos WebVTT."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/videos.create.tsx:236
+msgid "Error uploading video"
+msgstr "Error al subir el video"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/videos.delete.tsx:13
+#: app/routes/admin+/fragments+/videos.edit.tsx:13
+msgid "Video ID is required"
+msgstr "Se requiere el ID del video"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/videos.delete.tsx:24
+msgid "Error deleting video"
+msgstr "Error al eliminar el video"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/videos.edit.tsx:35
+msgid "Error updating video metadata"
+msgstr "Error al actualizar los metadatos del video"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/auth.$provider.callback.ts:60
+msgid "Auth Failed"
+msgstr "Falló la autenticación"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/auth.$provider.callback.ts:61
+msgid "There was an error authenticating with {provider}."
+msgstr "Ocurrió un error al autenticarte con {provider}."
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/auth.$provider.callback.ts:87
+#: app/routes/_auth+/auth.$provider.callback.ts:99
+msgid "Already Connected"
+msgstr "Ya conectado"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/auth.$provider.callback.ts:88
+msgid "Your \"{username}\" {provider} account is already connected."
+msgstr "Tu cuenta de {provider} \"{username}\" ya está conectada."
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/auth.$provider.callback.ts:100
+msgid "The \"{username}\" {provider} account is already connected to another account."
+msgstr "La cuenta de {provider} \"{username}\" ya está conectada a otra cuenta."
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/auth.$provider.callback.ts:122
+#: app/routes/_auth+/auth.$provider.callback.ts:156
+msgid "Connected"
+msgstr "Conectado"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/auth.$provider.callback.ts:124
+#: app/routes/_auth+/auth.$provider.callback.ts:157
+msgid "Your \"{username}\" {provider} account has been connected."
+msgstr "Tu cuenta de {provider} \"{username}\" se conectó."
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/forgot-password.tsx:32
+msgid "Invalid input"
+msgstr "Datos no válidos"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/forgot-password.tsx:54
+msgid "No user exists with this username or email"
+msgstr "No existe un usuario con este nombre de usuario o correo electrónico"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/forgot-password.tsx:83
+#: app/routes/_auth+/forgot-password.tsx:114
+msgid "JDG Password Reset"
+msgstr "Restablecimiento de contraseña de JDG"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/forgot-password.tsx:135
+msgid "Password Recovery for JDG"
+msgstr "Recuperación de contraseña de JDG"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/forgot-password.tsx:155
+msgid "Forgot Password"
+msgstr "Olvidé mi contraseña"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/forgot-password.tsx:157
+msgid "No worries, we'll send you reset instructions."
+msgstr "No te preocupes, te enviaremos instrucciones para restablecerla."
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/forgot-password.tsx:167
+msgid "Username or Email"
+msgstr "Nombre de usuario o correo electrónico"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/forgot-password.tsx:189
+msgid "Recover password"
+msgstr "Recuperar contraseña"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/forgot-password.tsx:197
+msgid "Back to Login"
+msgstr "Volver al inicio de sesión"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/login.server.ts:113
+msgid "Invalid session"
+msgstr "Sesión no válida"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/login.server.ts:114
+msgid "Could not find session to verify. Please try again."
+msgstr "No se encontró la sesión para verificar. Inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/login.tsx:60
+msgid "Invalid username or password"
+msgstr "Nombre de usuario o contraseña incorrectos"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/login.tsx:108
+msgid "Welcome back!"
+msgstr "¡Te damos la bienvenida de nuevo!"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/login.tsx:110
+#: app/routes/_auth+/onboarding_.$provider.tsx:209
+#: app/routes/_auth+/onboarding.tsx:165
+msgid "Please enter your details."
+msgstr "Ingresa tus datos."
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/login.tsx:145
+#: app/routes/_auth+/onboarding_.$provider.tsx:268
+#: app/routes/_auth+/onboarding.tsx:235
+msgid "Remember me"
+msgstr "Recordarme"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/login.tsx:157
+msgid "Forgot password?"
+msgstr "¿Olvidaste tu contraseña?"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/login.tsx:174
+msgid "Log in"
+msgstr "Iniciar sesión"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/login.tsx:191
+msgid "New here?"
+msgstr "¿Eres nuevo aquí?"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/login.tsx:200
+#: app/routes/_auth+/onboarding_.$provider.tsx:287
+#: app/routes/_auth+/onboarding.tsx:251
+msgid "Create an account"
+msgstr "Crear una cuenta"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/login.tsx:211
+msgid "Login to JDG"
+msgstr "Iniciar sesión en JDG"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/onboarding_.$provider.tsx:52
+#: app/routes/_auth+/onboarding.tsx:44
+msgid "You must agree to the terms of service and privacy policy"
+msgstr "Debes aceptar los términos de servicio y la política de privacidad"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/onboarding_.$provider.tsx:175
+#: app/routes/_auth+/onboarding.tsx:130
+msgid "Welcome"
+msgstr "Bienvenido"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/onboarding_.$provider.tsx:175
+#: app/routes/_auth+/onboarding.tsx:130
+msgid "Thanks for signing up!"
+msgstr "¡Gracias por registrarte!"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/onboarding_.$provider.tsx:181
+#: app/routes/_auth+/onboarding.tsx:136
+msgid "Setup JDG Account"
+msgstr "Configurar cuenta de JDG"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/onboarding_.$provider.tsx:206
+#: app/routes/_auth+/onboarding.tsx:162
+msgid "Welcome aboard {email}!"
+msgstr "¡Te damos la bienvenida, {email}!"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/onboarding.tsx:210
+#: app/routes/_auth+/reset-password.tsx:119
+msgid "Confirm Password"
+msgstr "Confirmar contraseña"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/onboarding_.$provider.tsx:255
+#: app/routes/_auth+/onboarding.tsx:222
+msgid "Do you agree to our Terms of Service and Privacy Policy?"
+msgstr "¿Aceptas nuestros términos de servicio y política de privacidad?"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/onboarding_.$provider.tsx:226
+msgid "You can change your photo later"
+msgstr "Puedes cambiar tu foto más tarde"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/reset-password.tsx:74
+msgid "Reset Password | JDG"
+msgstr "Restablecer contraseña | JDG"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/reset-password.tsx:95
+msgid "Password Reset"
+msgstr "Restablecer contraseña"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/reset-password.tsx:97
+msgid "Hi, {username}. Choose a new password."
+msgstr "Hola, {username}. Elige una contraseña nueva."
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/reset-password.tsx:136
+msgid "Reset password"
+msgstr "Restablecer contraseña"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/verify.server.ts:71
+msgid "Please Reverify"
+msgstr "Vuelve a verificar tu cuenta"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/verify.server.ts:72
+msgid "Please reverify your account before proceeding"
+msgstr "Vuelve a verificar tu cuenta antes de continuar"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/verify.tsx:58
+msgid "Check your email"
+msgstr "Revisa tu correo electrónico"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/verify.tsx:60
+msgid "Enter the code we sent to your email."
+msgstr "Ingresa el código que enviamos a tu correo electrónico."
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/verify.tsx:71
+msgid "Check your 2FA app"
+msgstr "Revisa tu aplicación de autenticación de dos factores"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/verify.tsx:73
+msgid "Please enter your 2FA code to verify your identity."
+msgstr "Ingresa tu código de autenticación de dos factores para verificar tu identidad."
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/verify.tsx:97
+msgid "Invalid Verification Type"
+msgstr "Tipo de verificación no válido"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/verify.tsx:140
+msgid "Verify code"
+msgstr "Verificar código"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Controls.tsx:19
+msgid "Controls"
+msgstr "Controles"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Controls.tsx:33
+msgid "New Text"
+msgstr "Texto nuevo"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Controls.tsx:40
+msgid "Reset All"
+msgstr "Restablecer todo"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Controls.tsx:47
+msgid "Randomize"
+msgstr "Aleatorizar"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:30
+msgid "Shifted table"
+msgstr "Tabla desplazada"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:58
+msgid "At least two sets are required."
+msgstr "Se requieren al menos dos conjuntos."
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:60
+msgid "Each set must have at least two elements."
+msgstr "Cada conjunto debe tener al menos dos elementos."
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:62
+msgid "All sets must contain the same number of elements."
+msgstr "Todos los conjuntos deben contener el mismo número de elementos."
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:64
+msgid "Check the input sets."
+msgstr "Revisa los conjuntos ingresados."
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:104
+msgid "Mathews' Algorithm Workbench"
+msgstr "Taller del algoritmo de Mathews"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:107
+msgid "Fill the table with equivalent elements. This workbench applies both operations from the essay: shift-left then read down, and shift-right then read up."
+msgstr "Llena la tabla con elementos equivalentes. Este taller aplica las dos operaciones del ensayo: desplazar a la izquierda y leer hacia abajo, y desplazar a la derecha y leer hacia arriba."
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:112
+msgid "With {size} sets, the algorithm generates {derived} derived sets. Shift passes: {shiftPasses}."
+msgstr "Con {size} conjuntos, el algoritmo genera {derived} conjuntos derivados. Desplazamientos: {shiftPasses}."
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:121
+msgid "Algorithm controls"
+msgstr "Controles del algoritmo"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:153
+msgid "Load sample"
+msgstr "Cargar ejemplo"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:160
+msgid "Clear table"
+msgstr "Vaciar tabla"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:165
+msgid "{filled}/{total} cells filled"
+msgstr "{filled}/{total} celdas con contenido"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:176
+msgid "Distinct elements: {unique}/{threshold} recommended (meets Mathews heterogeneity guideline for n={size})."
+msgstr "Elementos distintos: {unique}/{threshold} recomendados (cumple la pauta de heterogeneidad de Mathews para n={size})."
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:184
+msgid "Distinct elements: {unique}/{threshold} recommended (below Mathews heterogeneity guideline for n={size})."
+msgstr "Elementos distintos: {unique}/{threshold} recomendados (por debajo de la pauta de heterogeneidad de Mathews para n={size})."
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:202
+msgid "Input sets table"
+msgstr "Tabla de conjuntos de entrada"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:209
+msgid "Input sets for Mathews algorithm"
+msgstr "Conjuntos de entrada para el algoritmo de Mathews"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:222
+msgid "Set {set}, element {element}"
+msgstr "Conjunto {set}, elemento {element}"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:239
+msgid "Algorithm output"
+msgstr "Resultado del algoritmo"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:242
+msgid "Shift Left"
+msgstr "Desplazar a la izquierda"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:245
+msgid "Columns read downward"
+msgstr "Columnas leídas hacia abajo"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:248
+msgid "Shift Right"
+msgstr "Desplazar a la derecha"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/MathewsAlgorithm.tsx:251
+msgid "Columns read upward"
+msgstr "Columnas leídas hacia arriba"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/RotationModal.tsx:74
+msgid "Rotate wheel"
+msgstr "Girar rueda"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/RotationModal.tsx:108
+msgid "Counter-clockwise"
+msgstr "En sentido antihorario"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/RotationModal.tsx:130
+msgid "Clockwise"
+msgstr "En sentido horario"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Segment.tsx:53
+msgid "Wheel {wheel}, segment {segment} of {totalSegments}: {text}"
+msgstr "Rueda {wheel}, segmento {segment} de {totalSegments}: {text}"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Segment.tsx:59
+msgid "Wheel {wheel}, segment {segment} of {totalSegments}: Empty segment"
+msgstr "Rueda {wheel}, segmento {segment} de {totalSegments}: segmento vacío"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Segment.tsx:69
+msgid "Wheel segment"
+msgstr "Segmento de rueda"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Stats.tsx:23
+msgid "Wheel {wheel} • {filled}/{total}"
+msgstr "Rueda {wheel} • {filled}/{total}"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Stats.tsx:38
+msgid "Wheel {wheel}, Segment {segment} • {snippet} ({length} chars)"
+msgstr "Rueda {wheel}, segmento {segment} • {snippet} ({length} caracteres)"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Stats.tsx:66
+msgid "Wheel poem statistics"
+msgstr "Estadísticas del poema de ruedas"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Stats.tsx:70
+msgid "Coverage"
+msgstr "Cobertura"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Stats.tsx:75
+msgid "Original text used"
+msgstr "Texto original utilizado"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Stats.tsx:81
+msgid "Segments Filled"
+msgstr "Segmentos con contenido"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Stats.tsx:87
+msgid "{percentage} occupancy"
+msgstr "{percentage} de ocupación"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Stats.tsx:95
+msgid "Avg Words / Segment"
+msgstr "Promedio de palabras por segmento"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Stats.tsx:101
+msgid "Across filled segments"
+msgstr "Entre los segmentos con contenido"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Stats.tsx:107
+msgid "Avg Rotation"
+msgstr "Rotación promedio"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Stats.tsx:113
+msgid "Across all wheels"
+msgstr "Entre todas las ruedas"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Stats.tsx:119
+msgid "Longest Segment"
+msgstr "Segmento más largo"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Stats.tsx:128
+msgid "Shortest Segment"
+msgstr "Segmento más corto"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Stats.tsx:137
+msgid "Busiest Wheel"
+msgstr "Rueda con más contenido"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Stats.tsx:143
+msgid "Average {average} filled"
+msgstr "Promedio de segmentos con contenido: {average}"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Stats.tsx:151
+msgid "Sparsest Wheel"
+msgstr "Rueda con menos contenido"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/TextInput.tsx:24
+msgid "Please enter some text"
+msgstr "Introduce un texto"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/TextInput.tsx:28
+msgid "Text is too short. Please enter at least 100 characters."
+msgstr "El texto es demasiado corto. Introduce al menos 100 caracteres."
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/TextInput.tsx:32
+msgid "Enter no more than 10,000 characters."
+msgstr "Introduce un máximo de 10 000 caracteres."
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/TextInput.tsx:35
+msgid "Invalid text"
+msgstr "Texto no válido"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/TextInput.tsx:55
+msgid "Your Text"
+msgstr "Tu texto"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/TextInput.tsx:61
+msgid "Enter your poem, story, or any text you'd like to transform..."
+msgstr "Introduce un poema, un cuento o cualquier texto que quieras transformar..."
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/TextInput.tsx:71
+msgid "Enter 100–10,000 characters."
+msgstr "Introduce entre 100 y 10 000 caracteres."
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/TextInput.tsx:86
+msgid "Processing..."
+msgstr "Procesando..."
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/TextInput.tsx:87
+msgid "Create Wheel Poem"
+msgstr "Crear poema de ruedas"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/TextInput.tsx:95
+msgid "Clear"
+msgstr "Borrar"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/TextPreview.tsx:25
+msgid "Current Poem"
+msgstr "Poema actual"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/TextPreview.tsx:27
+msgid "Copy"
+msgstr "Copiar"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/TextPreview.tsx:33
+msgid "No text to display"
+msgstr "No hay texto para mostrar"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/TextPreview.tsx:39
+msgid "{lines, plural, one {# line} other {# lines}}, {characters, plural, one {# character} other {# characters}}"
+msgstr "{lines, plural, one {# línea} other {# líneas}}, {characters, plural, one {# carácter} other {# caracteres}}"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Wheel.tsx:101
+msgid "Wheel {wheel} of {totalWheels}"
+msgstr "Rueda {wheel} de {totalWheels}"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/Wheel.tsx:105
+msgid "Text wheel"
+msgstr "Rueda de texto"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/WheelPoem.tsx:102
+msgid "No text loaded yet"
+msgstr "Aún no se ha cargado ningún texto"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/WheelPoem.tsx:105
+msgid "Enter some text to create your wheel poem"
+msgstr "Introduce un texto para crear tu poema de ruedas"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/WheelPoem.tsx:118
+msgid "Processing your text..."
+msgstr "Procesando tu texto..."
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/WheelPoem.tsx:121
+msgid "Creating the wheel distribution"
+msgstr "Creando la distribución de las ruedas"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/WheelPoem.tsx:131
+msgid "Current wheel poem text: {text}"
+msgstr "Texto actual del poema de ruedas: {text}"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/WheelPoem.tsx:132
+msgid "Wheel poem text is empty."
+msgstr "El texto del poema de ruedas está vacío."
+
+#. js-lingui-explicit-id
+#: app/content/experiments.ts:19
+msgid "Wheel Poem Generator"
+msgstr "Generador de poemas de ruedas"
+
+#. js-lingui-explicit-id
+#: app/content/experiments.ts:22
+msgid "Generate aleatory poetry by distributing any text across spinning concentric wheels."
+msgstr "Genera poesía aleatoria distribuyendo cualquier texto en ruedas concéntricas que giran."
+
+#. js-lingui-explicit-id
+#: app/content/experiments.ts:27
+msgid "Wheel Poem experiment interface preview"
+msgstr "Vista previa de la interfaz del experimento de poema de ruedas"
+
+#. js-lingui-explicit-id
+#: app/content/experiments.ts:39
+msgid "Mathews's Algorithm Playground"
+msgstr "Laboratorio del algoritmo de Mathews"
+
+#. js-lingui-explicit-id
+#: app/content/experiments.ts:42
+msgid "Build equivalent sets, apply Harry Mathews-inspired cyclic shifts, and read the generated combinations."
+msgstr "Crea conjuntos equivalentes, aplica desplazamientos cíclicos inspirados en Harry Mathews y lee las combinaciones generadas."
+
+#. js-lingui-explicit-id
+#: app/content/experiments.ts:47
+msgid "Mathews's Algorithm experiment interface preview"
+msgstr "Vista previa de la interfaz del experimento del algoritmo de Mathews"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:12
+msgid "writing | programming | editing"
+msgstr "escritura | programación | edición"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:18
+#: app/content/site-copy.ts:85
+#: app/content/site-copy.ts:141
+msgid "Writing"
+msgstr "Escritura"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:21
+#: app/content/site-copy.ts:102
+#: app/content/site-copy.ts:244
+msgid "Fragments"
+msgstr "Fragmentos"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:24
+#: app/content/site-copy.ts:111
+#: app/content/site-copy.ts:255
+msgid "Experiments"
+msgstr "Experimentos"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:27
+#: app/content/site-copy.ts:165
+msgid "Software"
+msgstr "Software"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:30
+#: app/content/site-copy.ts:155
+msgid "Editing"
+msgstr "Edición"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:33
+msgid "Contact"
+msgstr "Contacto"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:41
+msgid "Change theme"
+msgstr "Cambiar tema"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:44
+msgid "Light"
+msgstr "Claro"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:47
+msgid "Dark"
+msgstr "Oscuro"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:50
+msgid "System"
+msgstr "Sistema"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:55
+msgid "Pagination"
+msgstr "Paginación"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:61
+msgid "Previous page"
+msgstr "Página anterior"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:64
+msgid "Next page"
+msgstr "Página siguiente"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:67
+msgid "Last page"
+msgstr "Última página"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:72
+msgid "Hi, I’m Joshua."
+msgstr "Hola, soy Joshua."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:75
+msgid "I create writing, collage art, and software. I have done a lot of jobs."
+msgstr "Creo textos, collages y software. He tenido muchos trabajos."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:80
+msgid "This is a home for creative work I’m playing with, ideas I’m thinking through, and projects I'm proud of."
+msgstr "Este es un espacio para los proyectos creativos con los que juego, las ideas que me ocupan y los trabajos de los que me siento orgulloso."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:88
+msgid "Essays, stories, and audio work"
+msgstr "Ensayos, cuentos y trabajos de audio"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:91
+msgid "Fiction, poetry, essays, and genre-bending work, alongside audio documentary and other collaborations."
+msgstr "Ficción, poesía, ensayos y obras que cruzan géneros, junto con documentales sonoros y otras colaboraciones."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:96
+#: app/content/site-copy.ts:144
+msgid "Recent publications"
+msgstr "Publicaciones recientes"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:99
+msgid "Explore the writing →"
+msgstr "Explorar la escritura →"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:105
+msgid "Short pieces, notes, and observations"
+msgstr "Textos breves, notas y observaciones"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:108
+msgid "All fragments →"
+msgstr "Todos los fragmentos →"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:114
+msgid "Small projects at the edge of language and code"
+msgstr "Pequeños proyectos entre el lenguaje y el código"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:117
+msgid "Experiments in digital poetics, programming, and whatever happens between the two."
+msgstr "Experimentos de poética digital, programación y todo lo que ocurre entre ambas."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:122
+msgid "Elsewhere"
+msgstr "En otros ámbitos"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:125
+msgid "Editing and software"
+msgstr "Edición y software"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:128
+msgid "I work with writers, teams, and organizations on words, interfaces, and systems."
+msgstr "Trabajo con escritores, equipos y organizaciones en textos, interfaces y sistemas."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:133
+msgid "Other work"
+msgstr "Otros trabajos"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:136
+#: app/content/site-copy.ts:197
+msgid "Say hello"
+msgstr "Saluda"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:147
+msgid "Recent fragments"
+msgstr "Fragmentos recientes"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:150
+msgid "View all fragments →"
+msgstr "Ver todos los fragmentos →"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:158
+msgid "For nearly 15 years, I’ve worked as a literary editor of prose and poetry."
+msgstr "Desde hace casi 15 años, trabajo como editor literario de prosa y poesía."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:168
+msgid "I build software that helps people find, understand, and use information."
+msgstr "Creo software que ayuda a las personas a encontrar, comprender y utilizar información."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:173
+msgid "I currently work as a software engineer for Aura, a consumer digital safety company. I also maintain open-source client applications for the Police Data Accessibility Project, dedicated to making police data accessible to researchers, journalists, and communities impacted by policing."
+msgstr "Actualmente trabajo como ingeniero de software para Aura, una empresa de seguridad digital para consumidores. También mantengo aplicaciones cliente de código abierto para el Police Data Accessibility Project, dedicado a facilitar el acceso a datos policiales para investigadores, periodistas y comunidades afectadas por la labor policial."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:178
+msgid "Selected projects"
+msgstr "Proyectos seleccionados"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:181
+msgid "Project preview"
+msgstr "Vista previa del proyecto"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:184
+msgid "Open project"
+msgstr "Abrir proyecto"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:187
+msgid "I’m occasionally available for freelance engineering projects."
+msgstr "En ocasiones estoy disponible para proyectos independientes de ingeniería."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:192
+msgid "Get in touch"
+msgstr "Ponte en contacto"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:200
+msgid "For editorial, software, or other work, send a note. I’ll get back to you as soon as I can."
+msgstr "Para trabajos editoriales, de software u otros proyectos, envíame un mensaje. Te responderé lo antes posible."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:205
+msgid "What is your name?"
+msgstr "¿Cómo te llamas?"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:208
+msgid "What is your email address?"
+msgstr "¿Cuál es tu correo electrónico?"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:211
+msgid "What would you like to talk about?"
+msgstr "¿De qué te gustaría hablar?"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:214
+msgid "Send message"
+msgstr "Enviar mensaje"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:218
+msgid "Enter your name."
+msgstr "Introduce tu nombre."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:221
+msgid "Enter a valid email address."
+msgstr "Introduce una dirección de correo electrónico válida."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:224
+msgid "Enter your email address."
+msgstr "Introduce tu dirección de correo electrónico."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:227
+msgid "Enter a message."
+msgstr "Escribe un mensaje."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:231
+msgid "Message sent"
+msgstr "Mensaje enviado"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:234
+msgid "Thank you for saying hello. I'll get back to you as quickly as possible."
+msgstr "Gracias por saludar. Te responderé lo antes posible."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:239
+msgid "Unable to send your message right now. Please try again."
+msgstr "No se pudo enviar tu mensaje en este momento. Inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:247
+msgid "The closest I'll ever come to blogging."
+msgstr "Lo más parecido a un blog que llegaré a tener."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:250
+msgid "Read fragment"
+msgstr "Leer fragmento"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:258
+msgid "Experiments in digital poetics and programming."
+msgstr "Experimentos de poética digital y programación."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:261
+msgid "Digital poetics"
+msgstr "Poética digital"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:264
+msgid "Try experiment"
+msgstr "Probar experimento"
+
+#. js-lingui-explicit-id
+#: app/components/error-boundary.tsx:18
+msgid "{status} {details}"
+msgstr "{status} {details}"
+
+#. js-lingui-explicit-id
+#: app/components/error-boundary.tsx:25
+#: app/components/error-boundary.tsx:30
+msgid "Unknown Error"
+msgstr "Error desconocido"
+
+#. js-lingui-explicit-id
+#: app/components/link-preview-internal.tsx:73
+#: app/components/link-preview-static.tsx:45
+msgid "link"
+msgstr "enlace"
+
+#. js-lingui-explicit-id
+#: app/components/ui/sonner.tsx:12
+msgid "Close toast"
+msgstr "Cerrar notificación"
+
+#. js-lingui-explicit-id
+#: app/components/ui/status-button.tsx:33
+msgid "loading"
+msgstr "cargando"
+
+#. js-lingui-explicit-id
+#: app/components/ui/status-button.tsx:41
+msgid "success"
+msgstr "correcto"
+
+#. js-lingui-explicit-id
+#: app/components/ui/status-button.tsx:52
+msgid "error"
+msgstr "error"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:229
+msgid "Enter a valid caption language code, such as {first} or {second}."
+msgstr "Introduce un código válido para el idioma de los subtítulos, como {first} o {second}."
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:398
+#: app/components/mdx/editor.tsx:566
+msgid "Uploading {fileName}."
+msgstr "Subiendo {fileName}."
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:423
+msgid "{inserted, plural, one {Image inserted.} other {{inserted} images inserted.}}"
+msgstr "{inserted, plural, one {Imagen insertada.} other {{inserted} imágenes insertadas.}}"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:438
+msgid "{failed, plural, one {One image upload failed.} other {{failed} image uploads failed.}}"
+msgstr "{failed, plural, one {No se pudo subir una imagen.} other {No se pudieron subir {failed} imágenes.}}"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:490
+msgid "Reading captions…"
+msgstr "Leyendo subtítulos…"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:500
+msgid "Unable to load the video captions."
+msgstr "No se pudieron cargar los subtítulos del video."
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:519
+msgid "Unable to read captions."
+msgstr "No se pudieron leer los subtítulos."
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:601
+msgid "Video inserted."
+msgstr "Video insertado."
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:622
+msgid "Image inserted."
+msgstr "Imagen insertada."
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:641
+msgid "YouTube URL or video ID"
+msgstr "URL de YouTube o ID del video"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:648
+msgid "Preview URL"
+msgstr "URL de vista previa"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:680
+#: app/components/mdx/editor.tsx:737
+msgid "Preview"
+msgstr "Vista previa"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:685
+msgid "Heading"
+msgstr "Encabezado"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:688
+msgid "H2"
+msgstr "H2"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:691
+msgid "Bold"
+msgstr "Negrita"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:694
+msgid "B"
+msgstr "B"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:697
+msgid "Italic"
+msgstr "Cursiva"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:700
+msgid "I"
+msgstr "I"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:703
+msgid "Inline code"
+msgstr "Código en línea"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:712
+msgid "Bulleted list"
+msgstr "Lista con viñetas"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:715
+msgid "List"
+msgstr "Lista"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:718
+msgid "Code block"
+msgstr "Bloque de código"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:721
+msgid "Block"
+msgstr "Bloque"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:724
+#: app/components/mdx/editor.tsx:731
+msgid "Table"
+msgstr "Tabla"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:736
+msgid "Link preview"
+msgstr "Vista previa del enlace"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:742
+msgid "Choose image"
+msgstr "Elegir imagen"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:748
+msgid "Select images to upload"
+msgstr "Seleccionar imágenes para subir"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:766
+msgid "Upload images"
+msgstr "Subir imágenes"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:778
+#: app/components/mdx/editor.tsx:923
+msgid "Add video"
+msgstr "Agregar video"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:799
+msgid "Image uploads"
+msgstr "Carga de imágenes"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:806
+msgid "Leave alt text blank for decorative images."
+msgstr "Deja el texto alternativo en blanco para imágenes decorativas."
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:826
+msgid "Alt text for {fileName}"
+msgstr "Texto alternativo para {fileName}"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:844
+msgid "Uploading…"
+msgstr "Subiendo…"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:855
+msgid "Retry {fileName}"
+msgstr "Reintentar {fileName}"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:867
+msgid "Uploaded"
+msgstr "Subido"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:867
+msgid "Queued"
+msgstr "En espera"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:883
+msgid "Upload selected images"
+msgstr "Subir imágenes seleccionadas"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:895
+msgid "Failed uploads discarded."
+msgstr "Se descartaron las cargas fallidas."
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:908
+msgid "Cancel image uploads"
+msgstr "Cancelar carga de imágenes"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:909
+msgid "Discard failed uploads"
+msgstr "Descartar cargas fallidas"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:930
+msgid "Video text is included in draft recovery. After reopening the editor, select your video and caption files again."
+msgstr "El texto del video se incluye en la recuperación de borradores. Al volver a abrir el editor, selecciona de nuevo los archivos de video y subtítulos."
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:933
+msgid "Insert the video before leaving or reloading to keep its title, description, and transcript in the post."
+msgstr "Inserta el video antes de salir o recargar para conservar su título, descripción y transcripción en la publicación."
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:939
+msgid "Upload a video"
+msgstr "Subir un video"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:989
+msgid "MP4, WebM, or QuickTime, up to 500 MB."
+msgstr "MP4, WebM o QuickTime, hasta 500 MB."
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:996
+msgid "Select the file again: {fileName}"
+msgstr "Selecciona de nuevo el archivo: {fileName}"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1008
+msgid "Selected {label}"
+msgstr "Seleccionado: {label}"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1016
+msgid "Caption file (optional)"
+msgstr "Archivo de subtítulos (opcional)"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1048
+msgid "Add a WebVTT (.vtt) file up to 256 KB. If the transcript is empty, the captions create a draft transcript. Review and edit it before inserting the video."
+msgstr "Agrega un archivo WebVTT (.vtt) de hasta 256 KB. Si la transcripción está vacía, los subtítulos crean una transcripción de borrador. Revísala y edítala antes de insertar el video."
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1057
+msgid "Select the caption file again: {fileName}"
+msgstr "Selecciona de nuevo el archivo de subtítulos: {fileName}"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1065
+msgid "Caption language"
+msgstr "Idioma de los subtítulos"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1092
+msgid "Enter the language of the caption text as a code, such as en or fr-CA."
+msgstr "Introduce el idioma del texto de los subtítulos como código, por ejemplo, en o fr-CA."
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1110
+msgid "Remove caption file"
+msgstr "Quitar archivo de subtítulos"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1118
+msgid "Video title"
+msgstr "Título del video"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1135
+msgid "Video description"
+msgstr "Descripción del video"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1151
+msgid "Transcript"
+msgstr "Transcripción"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1169
+msgid "Include speech, relevant sounds, and essential visual information. The transcript appears below the video."
+msgstr "Incluye el habla, los sonidos relevantes y la información visual esencial. La transcripción aparece debajo del video."
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1181
+msgid "Replace transcript with captions"
+msgstr "Reemplazar la transcripción con los subtítulos"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1182
+msgid "Use captions as transcript"
+msgstr "Usar los subtítulos como transcripción"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1208
+msgid "Retry upload"
+msgstr "Reintentar carga"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1210
+msgid "Upload and insert video"
+msgstr "Subir e insertar video"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1211
+msgid "Insert video"
+msgstr "Insertar video"
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1266
+msgid "Rendering preview..."
+msgstr "Generando vista previa..."
+
+#. js-lingui-explicit-id
+#: app/components/mdx/editor.tsx:1282
+msgid "No preview yet."
+msgstr "Aún no hay vista previa."
+
+#. js-lingui-explicit-id
+#: app/components/mdx/youtube.tsx:14
+msgid "YouTube video player"
+msgstr "Reproductor de video de YouTube"

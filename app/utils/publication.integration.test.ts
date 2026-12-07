@@ -1,12 +1,20 @@
 import { randomUUID } from 'node:crypto'
 import { createRequestHandler, type ServerBuild } from 'react-router'
 import { afterAll, beforeEach, expect, test, vi } from 'vitest'
-import { loader as loadLocalizedFragment } from '#app/routes/fragments+/$locale.$slug.tsx'
+import {
+	loader as loadLocalizedFragment,
+	meta as localizedFragmentMeta,
+} from '#app/routes/fragments+/$locale.$slug.tsx'
 import { resolveFragmentLinkPreview } from '#app/routes/fragments+/$slug.preview.server.ts'
 import {
 	headers as englishFragmentHeaders,
 	loader as loadEnglishFragment,
+	meta as englishFragmentMeta,
 } from '#app/routes/fragments+/$slug.tsx'
+import {
+	loader as loadFragmentsIndex,
+	meta as fragmentsIndexMeta,
+} from '#app/routes/fragments+/_index.tsx'
 import { loader as loadLinkPreview } from '#app/routes/resources+/link-preview.tsx'
 import { loader as loadVideoCaptions } from '#app/routes/resources+/post-video-captions.$videoId.tsx'
 import { prisma } from '#app/utils/db.server.ts'
@@ -208,6 +216,44 @@ test('keeps the live per-locale snapshot stable while a draft changes', async ()
 			where: { postId_locale: { postId: fixture.postId, locale: 'en' } },
 		}),
 	).toMatchObject({ content: 'new working English content', version: 2 })
+})
+
+test('refreshes cached fragments when their publication date is corrected', async () => {
+	const fixture = await makeFixture()
+	await saveEnglish(fixture, 'English', 0)
+	await saveFrench(fixture, 'Français', 0)
+	const published = await publishPost({
+		postId: fixture.postId,
+		createdById: fixture.actorId,
+		locales: ['en', 'fr'],
+		effectiveAt: new Date('2020-03-02T00:00:00.000Z'),
+	})
+	const correctedDate = new Date('2020-03-01T00:00:00.000Z')
+	const beforeSlug = await getCachedFragmentBySlug({
+		slug: fixture.frSlug,
+		locale: 'fr',
+	})
+	const beforeIndex = await getCachedFragmentsIndex({
+		top: 5,
+		skip: 0,
+		locale: 'fr',
+	})
+	expect(beforeSlug.post.publishAt).toBe('2020-03-02T00:00:00.000Z')
+	expect(beforeIndex.posts[0]?.publishAt).toBe('2020-03-02T00:00:00.000Z')
+	await prisma.postReleaseEntry.update({
+		where: {
+			releaseId_locale: { releaseId: published.release.id, locale: 'fr' },
+		},
+		data: { publishedAt: correctedDate },
+	})
+	expect(
+		(await getCachedFragmentBySlug({ slug: fixture.frSlug, locale: 'fr' })).post
+			.publishAt,
+	).toBe(correctedDate.toISOString())
+	expect(
+		(await getCachedFragmentsIndex({ top: 5, skip: 0, locale: 'fr' })).posts[0]
+			?.publishAt,
+	).toBe(correctedDate.toISOString())
 })
 
 test('records release media and rejects an unavailable asset without changing the live revision', async () => {
@@ -499,6 +545,84 @@ test('serves current fragment previews across a scheduled release and unpublish'
 	} finally {
 		vi.useRealTimers()
 	}
+})
+
+test('keeps publication content, canonical links and language alternates independent of UI language', async () => {
+	const fixture = await makeFixture()
+	await saveEnglish(fixture, 'English authored content', 0)
+	await saveFrench(fixture, 'Contenu rédigé en français', 0)
+	await publishPost({
+		postId: fixture.postId,
+		createdById: fixture.actorId,
+		locales: ['en', 'fr'],
+	})
+
+	const englishUrl = `https://example.com/fragments/${fixture.enSlug}`
+	const frenchUrl = `https://example.com/fragments/fr/${fixture.frSlug}`
+	const indexUrl = 'https://example.com/fragments?lang=fr'
+	const english = await loadEnglishFragment({
+		params: { slug: fixture.enSlug },
+		request: new Request(englishUrl + '?source=test'),
+	} as Parameters<typeof loadEnglishFragment>[0])
+	const french = await loadLocalizedFragment({
+		params: { locale: 'fr', slug: fixture.frSlug },
+		request: new Request(frenchUrl),
+	} as Parameters<typeof loadLocalizedFragment>[0])
+	const index = await loadFragmentsIndex({
+		request: new Request(indexUrl),
+	} as Parameters<typeof loadFragmentsIndex>[0])
+	if (!('data' in english) || !('data' in french) || !('data' in index)) {
+		throw new Error('Expected fragment document data')
+	}
+
+	expect(english.data.post.content).toBe('English authored content')
+	expect(french.data).toMatchObject({
+		post: { content: 'Contenu rédigé en français' },
+		documentLocale: 'fr',
+		direction: 'ltr',
+	})
+	expect(new Headers(french.init?.headers).get('Content-Language')).toBe('fr')
+	expect(new Headers(index.init?.headers).get('Content-Language')).toBe('fr')
+	expect(index.data.documentLocale).toBe('fr')
+
+	for (const [meta, canonical] of [
+		[
+			englishFragmentMeta({ data: english.data, matches: [] } as never),
+			englishUrl,
+		],
+		[
+			localizedFragmentMeta({ data: french.data, matches: [] } as never),
+			frenchUrl,
+		],
+	] as const) {
+		expect(meta).toEqual(
+			expect.arrayContaining([
+				{ tagName: 'link', rel: 'canonical', href: canonical },
+				{ tagName: 'link', rel: 'alternate', hrefLang: 'en', href: englishUrl },
+				{ tagName: 'link', rel: 'alternate', hrefLang: 'fr', href: frenchUrl },
+				{
+					tagName: 'link',
+					rel: 'alternate',
+					hrefLang: 'x-default',
+					href: englishUrl,
+				},
+			]),
+		)
+	}
+	expect(
+		fragmentsIndexMeta({ data: index.data, matches: [] } as never),
+	).toEqual(
+		expect.arrayContaining([
+			{ tagName: 'link', rel: 'canonical', href: indexUrl },
+			{ tagName: 'link', rel: 'alternate', hrefLang: 'fr', href: indexUrl },
+			{
+				tagName: 'link',
+				rel: 'alternate',
+				hrefLang: 'en',
+				href: 'https://example.com/fragments?lang=en',
+			},
+		]),
+	)
 })
 
 test('redirects previously published localized URLs to the current slug in one hop', async () => {
@@ -893,7 +1017,7 @@ test('an optional release checks the working version of any required translation
 	])
 })
 
-test('adds an optional French translation without changing English publication date or snapshot', async () => {
+test('a later translation uses the English publication date without changing its snapshot', async () => {
 	const fixture = await makeFixture()
 	const englishDate = new Date('2020-03-01T00:00:00.000Z')
 	const frenchDate = new Date('2020-03-02T00:00:00.000Z')
@@ -936,7 +1060,7 @@ test('adds an optional French translation without changing English publication d
 
 	expect(release?.entries).toEqual([
 		expect.objectContaining({ locale: 'en', publishedAt: englishDate }),
-		expect.objectContaining({ locale: 'fr', publishedAt: frenchDate }),
+		expect.objectContaining({ locale: 'fr', publishedAt: englishDate }),
 	])
 	expect(english).toMatchObject({
 		content: 'Original English',
@@ -945,8 +1069,26 @@ test('adds an optional French translation without changing English publication d
 	expect(english?.revisionId).toBe(firstEnglish?.revisionId)
 	expect(french).toMatchObject({
 		content: 'Ajout français',
-		publishAt: frenchDate,
+		publishAt: englishDate,
 	})
+	await saveFrench(fixture, 'Français modifié', 1)
+	const third = await publishPost({
+		postId: fixture.postId,
+		createdById: fixture.actorId,
+		locales: ['fr'],
+		effectiveAt: now,
+		expectedVersions: { fr: 2, en: 1 },
+	})
+	const updatedFrench = await getPublicFragmentBySlug({
+		slug: fixture.frSlug,
+		locale: 'fr',
+		now,
+	})
+	expect(updatedFrench).toMatchObject({
+		content: 'Français modifié',
+		publishAt: englishDate,
+	})
+	expect(third.release.id).not.toBe(second.release.id)
 	const alternates = await getPublicFragmentAlternates({
 		releaseId: second.release.id,
 	})

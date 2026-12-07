@@ -1,5 +1,4 @@
 import {
-	MathewsAlgorithmWorkbench,
 	type MathewsSessionData,
 	restoreSessionData,
 } from '@joshuagraber/digital-poetics'
@@ -11,6 +10,9 @@ import '@joshuagraber/digital-poetics/styles'
 import '#app/styles/digital-poetics.css'
 import { Button } from '#app/components/ui/button.tsx'
 import { MATHEWS_ALGORITHM_LINK_PREVIEW } from '#app/content/experiments'
+import { MathewsAlgorithmWorkbench } from '#app/digital-poetics/index.ts'
+import { i18n } from '#app/i18n/index.ts'
+import { Trans } from '#app/i18n/trans.tsx'
 import { getHints } from '#app/utils/client-hints.tsx'
 import { type LinkPreviewHandle } from '#app/utils/link-preview'
 import { type Route } from './+types'
@@ -18,7 +20,6 @@ import { type Route } from './+types'
 const PDF_PATH = '/pdf/mathews_algorithm.pdf'
 const SESSION_STORAGE_KEY = 'mathews-algorithm-session'
 const SESSION_ID_STORAGE_KEY = 'mathews-algorithm-session-id'
-const MATHEWS_IMAGE_ALT = MATHEWS_ALGORITHM_LINK_PREVIEW.imageAlt
 
 function resolveMathewsImage(theme?: string | null) {
 	return theme === 'dark'
@@ -26,15 +27,16 @@ function resolveMathewsImage(theme?: string | null) {
 		: MATHEWS_ALGORITHM_LINK_PREVIEW.images.light
 }
 
-const MATHEWS_LINK_PREVIEW_CONTENT = JSON.stringify({
-	url: MATHEWS_ALGORITHM_LINK_PREVIEW.url,
-	title: MATHEWS_ALGORITHM_LINK_PREVIEW.title,
-	description: MATHEWS_ALGORITHM_LINK_PREVIEW.description,
-	image: MATHEWS_ALGORITHM_LINK_PREVIEW.images.light,
-	imageLight: MATHEWS_ALGORITHM_LINK_PREVIEW.images.light,
-	imageDark: MATHEWS_ALGORITHM_LINK_PREVIEW.images.dark,
-	imageAlt: MATHEWS_IMAGE_ALT,
-})
+const getMathewsLinkPreviewContent = () =>
+	JSON.stringify({
+		url: MATHEWS_ALGORITHM_LINK_PREVIEW.url,
+		title: MATHEWS_ALGORITHM_LINK_PREVIEW.title,
+		description: MATHEWS_ALGORITHM_LINK_PREVIEW.description,
+		image: MATHEWS_ALGORITHM_LINK_PREVIEW.images.light,
+		imageLight: MATHEWS_ALGORITHM_LINK_PREVIEW.images.light,
+		imageDark: MATHEWS_ALGORITHM_LINK_PREVIEW.images.dark,
+		imageAlt: MATHEWS_ALGORITHM_LINK_PREVIEW.imageAlt,
+	})
 
 function resolveMathewsSession(): MathewsSessionData | undefined {
 	if (typeof window === 'undefined') return undefined
@@ -82,7 +84,7 @@ export const handle: LinkPreviewHandle = {
 			image,
 			imageLight: MATHEWS_ALGORITHM_LINK_PREVIEW.images.light,
 			imageDark: MATHEWS_ALGORITHM_LINK_PREVIEW.images.dark,
-			imageAlt: MATHEWS_IMAGE_ALT,
+			imageAlt: MATHEWS_ALGORITHM_LINK_PREVIEW.imageAlt,
 			domain: hostname,
 		}
 	},
@@ -125,7 +127,7 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 		{
 			property: 'og:image:alt',
 			name: 'og:image:alt',
-			content: MATHEWS_IMAGE_ALT,
+			content: MATHEWS_ALGORITHM_LINK_PREVIEW.imageAlt,
 		},
 		{
 			property: 'twitter:card',
@@ -146,9 +148,9 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 		{
 			name: 'twitter:image:alt',
 			property: 'twitter:image:alt',
-			content: MATHEWS_IMAGE_ALT,
+			content: MATHEWS_ALGORITHM_LINK_PREVIEW.imageAlt,
 		},
-		{ name: 'link-preview', content: MATHEWS_LINK_PREVIEW_CONTENT },
+		{ name: 'link-preview', content: getMathewsLinkPreviewContent() },
 	]
 }
 
@@ -222,31 +224,30 @@ function MathewsAlgorithmInteractive() {
 				<header className="flex flex-col gap-5">
 					<div>
 						<h1 className="text-3xl font-semibold tracking-tight text-foreground">
-							Mathews&apos; Algorithm
+							{i18n._("Mathews' Algorithm")}
 						</h1>
 						<div className="mt-3 space-y-4 text-base text-muted-foreground">
 							<p>
-								Build a table of equivalent textual elements, then generate new
-								sets by shifting left and reading down, and shifting right and
-								reading up.
+								{i18n._(
+									'Build a table of equivalent textual elements, then generate new sets by shifting left and reading down, and shifting right and reading up.',
+								)}
 							</p>
 							<p>
-								Based on{' '}
-								<Link
-									to="https://en.wikipedia.org/wiki/Harry_Mathews"
-									rel="noopener noreferrer"
-									target="_blank"
-								>
-									Harry Mathews&apos;s
-								</Link>{' '}
-								algorithm, developed during Mathews&apos;s association with the{' '}
-								<Link
-									to="https://en.wikipedia.org/wiki/Oulipo"
-									rel="noopener noreferrer"
-									target="_blank"
-								>
-									Oulipo writers.
-								</Link>
+								<Trans
+									id="Based on <0>Harry Mathews's</0> algorithm, developed during Mathews's association with the <1>Oulipo writers.</1>"
+									components={[
+										<Link
+											to="https://en.wikipedia.org/wiki/Harry_Mathews"
+											rel="noopener noreferrer"
+											target="_blank"
+										/>,
+										<Link
+											to="https://en.wikipedia.org/wiki/Oulipo"
+											rel="noopener noreferrer"
+											target="_blank"
+										/>,
+									]}
+								/>
 							</p>
 						</div>
 					</div>
@@ -258,29 +259,36 @@ function MathewsAlgorithmInteractive() {
 								rel="noopener noreferrer"
 								className="no-underline"
 							>
-								Open a PDF of Mathews&apos;s essay explaining the algorithm
+								{i18n._(
+									"Open a PDF of Mathews's essay explaining the algorithm",
+								)}
 							</Link>
 						</Button>
 					</div>
 				</header>
 
 				<section
-					aria-label="Instructions"
+					aria-label={i18n._('Instructions')}
 					className="rounded-lg border border-border bg-card/50 p-5"
 				>
-					<h2 className="text-lg font-semibold tracking-tight">Instructions</h2>
+					<h2 className="text-lg font-semibold tracking-tight">
+						{i18n._('Instructions')}
+					</h2>
 					<ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
 						<li>
-							Use each row as a set, with each cell holding an element
-							equivalent to the others in its column.
+							{i18n._(
+								'Put each set in a row. Arrange the elements so items in the same column have equivalent roles.',
+							)}
 						</li>
 						<li>
-							Adjust table size or shift passes, or start from the included
-							sample defaults.
+							{i18n._(
+								'Adjust table size or shift passes, or start from the included sample defaults.',
+							)}
 						</li>
 						<li>
-							Read the generated sets from the two output panels and revise the
-							table until the combinations carry.
+							{i18n._(
+								'Read the generated sets from the two output panels and revise the table until the combinations carry.',
+							)}
 						</li>
 					</ol>
 				</section>
@@ -300,7 +308,7 @@ function MathewsAlgorithmLoading() {
 	return (
 		<div className="container pb-24 pt-10">
 			<div className="rounded-3xl border border-dashed border-border bg-muted/50 p-8 text-muted-foreground">
-				Loading Mathews&apos; Algorithm…
+				{i18n._("Loading Mathews' Algorithm…")}
 			</div>
 		</div>
 	)

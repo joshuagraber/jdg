@@ -9,6 +9,7 @@ import {
 import { useBeforeUnload, useBlocker } from 'react-router'
 import { type PendingVideo } from '#app/components/mdx/editor'
 import { Button } from '#app/components/ui/button'
+import { getUiFormatLocale, i18n } from '#app/i18n/index.ts'
 
 const fields = [
 	'title',
@@ -466,12 +467,18 @@ export function useDraftRecovery(
 		if (
 			window.confirm(
 				blocker.location.pathname === '/logout'
-					? 'Sign out? This removes draft recovery copies in this browser.'
+					? i18n._(
+							'Sign out? This removes draft recovery copies in this browser.',
+						)
 					: isMediaUploading
-						? 'Leave this editor? The media upload is still in progress.'
+						? i18n._(
+								'Leave this editor? The media upload is still in progress.',
+							)
 						: storageFailed
-							? 'Leave this editor? Your unsaved changes may be lost.'
-							: 'Leave this editor? You can recover your unsaved changes in this browser.',
+							? i18n._('Leave this editor? Your unsaved changes may be lost.')
+							: i18n._(
+									'Leave this editor? You can recover your unsaved changes in this browser.',
+								),
 			)
 		) {
 			blocker.proceed()
@@ -544,10 +551,12 @@ export function DraftRecoverySignedOut() {
 	return (
 		<div className="container mx-auto max-w-4xl space-y-4 p-6">
 			<p role="status">
-				You signed out in this browser. Reload the page to sign in and edit.
+				{i18n._(
+					'You signed out in this browser. Reload the page to sign in and edit.',
+				)}
 			</p>
 			<Button type="button" onClick={() => window.location.reload()}>
-				Reload page
+				{i18n._('Reload page')}
 			</Button>
 		</div>
 	)
@@ -569,14 +578,19 @@ export function DraftRecoveryFields({
 				<div role="status" className="space-y-2 rounded-md border p-4 text-sm">
 					{draft.stale ? (
 						<p>
-							A newer version was saved. Copy any edits you want to keep before
-							loading the saved version.
+							{i18n._(
+								'A newer version was saved. Copy any edits you want to keep before loading the saved version.',
+							)}
 						</p>
 					) : draft.recovered ? (
-						<p>Recovered unsaved changes from this browser.</p>
+						<p>{i18n._('Recovered unsaved changes from this browser.')}</p>
 					) : null}
 					{draft.storageFailed ? (
-						<p>This browser could not store your changes for recovery.</p>
+						<p>
+							{i18n._(
+								'Your changes may be lost if you close or reload this page. Save your draft when you can.',
+							)}
+						</p>
 					) : null}
 					{draft.recovered || draft.stale ? (
 						<Button
@@ -585,19 +599,23 @@ export function DraftRecoveryFields({
 							disabled={draft.isMediaUploading}
 							onClick={() => {
 								if (
-									window.confirm('Discard the unsaved changes in this editor?')
+									window.confirm(
+										i18n._('Discard the unsaved changes in this editor?'),
+									)
 								)
 									draft.discard()
 							}}
 						>
-							{draft.stale ? 'Load saved version' : 'Discard recovered changes'}
+							{draft.stale
+								? i18n._('Load saved version')
+								: i18n._('Discard recovered changes')}
 						</Button>
 					) : null}
 				</div>
 			) : null}
 			{draft.otherCopies.length ? (
 				<div className="space-y-2 rounded-md border p-4 text-sm">
-					<p>Other unsaved copies in this browser</p>
+					<p>{i18n._('Other unsaved copies in this browser')}</p>
 					{draft.otherCopies.map(({ key, draft: copy }) => (
 						<Button
 							key={key}
@@ -606,9 +624,9 @@ export function DraftRecoveryFields({
 							disabled={draft.isMediaUploading || draft.storageFailed}
 							onClick={() => draft.restoreCopy(key)}
 						>
-							{copy.values.title.trim() || 'Untitled copy'}
+							{copy.values.title.trim() || i18n._('Untitled copy')}
 							{copy.updatedAt
-								? ` · ${new Date(copy.updatedAt).toLocaleString()}`
+								? ` · ${new Date(copy.updatedAt).toLocaleString(getUiFormatLocale())}`
 								: null}
 						</Button>
 					))}

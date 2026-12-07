@@ -1,3 +1,4 @@
+import { getUiLocale, i18n } from '#app/i18n/index.ts'
 import { cn } from '#app/utils/misc.tsx'
 
 export interface LinkPreviewStaticProps {
@@ -40,8 +41,8 @@ export function LinkPreviewStatic({
 		>
 			{!hasAny ? (
 				<div className="flex h-full w-full items-center justify-center bg-secondary p-4 dark:bg-secondary/30">
-					<span className="text-sm text-muted-foreground">
-						{fallbackHost ?? 'link'}
+					<span className="text-sm text-muted-foreground" lang={getUiLocale()}>
+						{fallbackHost ?? i18n._('link')}
 					</span>
 				</div>
 			) : (

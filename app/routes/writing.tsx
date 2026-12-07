@@ -8,6 +8,8 @@ import {
 import { LinkPreview } from '#app/components/link-preview'
 import { InternalLinkPreview } from '#app/components/link-preview-internal'
 import { siteCopy } from '#app/content/site-copy'
+import { getUiLocale, i18n } from '#app/i18n/index.ts'
+import { Trans } from '#app/i18n/trans.tsx'
 import { prisma } from '#app/utils/db.server'
 import { getFragmentPreviewData } from '#app/utils/fragments.ts'
 import { getHomeLinkUrls } from '#app/utils/home-links.server.ts'
@@ -24,10 +26,11 @@ export const meta: MetaFunction = () => [
 
 export async function loader() {
 	const timings = makeTimings('writing loader')
+	const locale = getUiLocale()
 	const recentFragments = await time(
 		() => {
 			if (isPublicationV2Enabled()) {
-				return getPublicFragments().then((posts) =>
+				return getPublicFragments({ locale }).then((posts) =>
 					posts.slice(0, 4).map((post) => ({
 						title: post.title,
 						slug: post.slug,
@@ -40,6 +43,7 @@ export async function loader() {
 					})),
 				)
 			}
+			if (locale !== 'en') return Promise.resolve([])
 			return prisma.post.findMany({
 				where: {
 					publishAt: {
@@ -75,6 +79,7 @@ export async function loader() {
 	return data(
 		{
 			fragments: recentFragments,
+			locale,
 			publicationUrls,
 		},
 		{ headers: { 'Server-Timing': timings.toString() } },
@@ -96,26 +101,28 @@ export default function WritingRoute() {
 				<h1>{siteCopy.writing.title}</h1>
 				<div className="mt-6 max-w-[65ch] space-y-5 text-body-md md:text-body-lg">
 					<p>
-						{siteCopy.writing.introBeforeUniversity}
-						<a
-							href="https://www.writing.pitt.edu/graduate"
-							rel="noreferrer noopener"
-							target="_blank"
-						>
-							University of Pittsburgh
-						</a>
-						{siteCopy.writing.introAfterUniversity}
+						<Trans
+							id="I’m trained as a fiction writer (M.F.A., <0>University of Pittsburgh</0>) and have published fiction, poetry, essays, and genre-bending work in journals and publications including Guernica, diagram, Glimmer Train, The New Guard Review’s BANG!, the Pittsburgh Post-Gazette, Adroit Journal, and Art Review."
+							components={[
+								<a
+									href="https://www.writing.pitt.edu/graduate"
+									rel="noreferrer noopener"
+									target="_blank"
+								/>,
+							]}
+						/>
 					</p>
 					<p>
-						{siteCopy.writing.audioBeforeCoolMolecules}
-						<a
-							href="https://coolmolecules.media/"
-							rel="noreferrer noopener"
-							target="_blank"
-						>
-							Cool Molecules Media
-						</a>
-						{siteCopy.writing.audioAfterCoolMolecules}
+						<Trans
+							id="I also write and produce audio documentary, and I’m a founder of the storytelling collective <0>Cool Molecules Media</0>."
+							components={[
+								<a
+									href="https://coolmolecules.media/"
+									rel="noreferrer noopener"
+									target="_blank"
+								/>,
+							]}
+						/>
 					</p>
 				</div>
 			</header>
@@ -146,24 +153,30 @@ export default function WritingRoute() {
 						{siteCopy.writing.viewFragments}
 					</Link>
 				</div>
-				<ul className="mt-6 grid gap-4 md:grid-cols-2">
-					{data.fragments.map((fragment) => {
-						const preview = getFragmentPreviewData(fragment)
-						const publishMeta = fragment.publishAt ? (
-							<Time time={fragment.publishAt} />
-						) : null
-						return (
-							<li key={fragment.title + fragment.slug}>
-								<InternalLinkPreview
-									to={preview.url}
-									data={preview}
-									className="w-full"
-									meta={publishMeta}
-								/>
-							</li>
-						)
-					})}
-				</ul>
+				{data.fragments.length ? (
+					<ul className="mt-6 grid gap-4 md:grid-cols-2">
+						{data.fragments.map((fragment) => {
+							const preview = getFragmentPreviewData(fragment, data.locale)
+							const publishMeta = fragment.publishAt ? (
+								<Time time={fragment.publishAt} locale={data.locale} />
+							) : null
+							return (
+								<li key={fragment.title + fragment.slug} lang={data.locale}>
+									<InternalLinkPreview
+										to={preview.url}
+										data={preview}
+										className="w-full"
+										meta={publishMeta}
+									/>
+								</li>
+							)
+						})}
+					</ul>
+				) : (
+					<p className="mt-6 text-muted-foreground">
+						{i18n._('No fragments have been published in this language yet.')}
+					</p>
+				)}
 			</section>
 		</main>
 	)

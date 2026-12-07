@@ -273,7 +273,7 @@ export async function getPublicPublicationVersion({
 				...fragments
 					.map(
 						(fragment) =>
-							`${fragment.id}:${fragment.eventId}:${fragment.revisionId}:${fragment.eventEffectiveAt.toISOString()}`,
+							`${fragment.id}:${fragment.eventId}:${fragment.revisionId}:${fragment.eventEffectiveAt.toISOString()}:${fragment.publishAt.toISOString()}`,
 					)
 					.sort(),
 				nextEvent

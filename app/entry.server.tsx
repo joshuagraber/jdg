@@ -11,6 +11,7 @@ import {
 	type ActionFunctionArgs,
 	type HandleDocumentRequestFunction,
 } from 'react-router'
+import { getUiLocale } from './i18n/index.ts'
 import { getEnv, init } from './utils/env.server.ts'
 import { getInstanceInfo } from './utils/litefs.server.ts'
 import { NonceProvider } from './utils/nonce-provider.ts'
@@ -36,6 +37,9 @@ export default async function handleRequest(...args: DocRequestArgs) {
 	responseHeaders.set('fly-app', process.env.FLY_APP_NAME ?? 'unknown')
 	responseHeaders.set('fly-primary-instance', primaryInstance)
 	responseHeaders.set('fly-instance', currentInstance)
+	if (!responseHeaders.get('Content-Language')) {
+		responseHeaders.set('Content-Language', getUiLocale())
+	}
 
 	if (process.env.NODE_ENV === 'production' && process.env.SENTRY_DSN) {
 		responseHeaders.append('Document-Policy', 'js-profiling')
@@ -91,6 +95,9 @@ export async function handleDataRequest(response: Response) {
 	response.headers.set('fly-app', process.env.FLY_APP_NAME ?? 'unknown')
 	response.headers.set('fly-primary-instance', primaryInstance)
 	response.headers.set('fly-instance', currentInstance)
+	if (!response.headers.get('Content-Language')) {
+		response.headers.set('Content-Language', getUiLocale())
+	}
 
 	return response
 }

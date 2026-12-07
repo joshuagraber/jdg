@@ -13,6 +13,7 @@ import { z } from 'zod'
 import { ErrorList, Field } from '#app/components/forms.tsx'
 import { Icon } from '#app/components/ui/icon.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import {
 	prepareVerification,
 	requireRecentVerification,
@@ -28,7 +29,9 @@ import { EmailChangeEmail } from './profile.change-email.server.tsx'
 import { type BreadcrumbHandle } from './profile.tsx'
 
 export const handle: BreadcrumbHandle & SEOHandle = {
-	breadcrumb: <Icon name="envelope-closed">Change Email</Icon>,
+	breadcrumb: () => (
+		<Icon name="envelope-closed">{i18n._('Change Email')}</Icon>
+	),
 	getSitemapEntries: () => null,
 }
 
@@ -64,7 +67,7 @@ export async function action({ request }: ActionFunctionArgs) {
 				ctx.addIssue({
 					path: ['email'],
 					code: z.ZodIssueCode.custom,
-					message: 'This email is already in use.',
+					message: i18n._('This email is already in use.'),
 				})
 			}
 		}),
@@ -86,7 +89,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
 	const response = await sendEmail({
 		to: submission.value.email,
-		subject: `JDG Email Change Verification`,
+		subject: i18n._('JDG Email Change Verification'),
 		react: <EmailChangeEmail verifyUrl={verifyUrl.toString()} otp={otp} />,
 	})
 
@@ -100,7 +103,11 @@ export async function action({ request }: ActionFunctionArgs) {
 		})
 	} else {
 		return data(
-			{ result: submission.reply({ formErrors: [response.error.message] }) },
+			{
+				result: submission.reply({
+					formErrors: [i18n._('Could not send the email. Please try again.')],
+				}),
+			},
 			{ status: 500 },
 		)
 	}
@@ -122,15 +129,22 @@ export default function ChangeEmailIndex() {
 	const isPending = useIsPending()
 	return (
 		<div>
-			<h1 className="text-h1">Change Email</h1>
-			<p>You will receive an email at the new email address to confirm.</p>
+			<h1 className="text-h1">{i18n._('Change Email')}</h1>
 			<p>
-				An email notice will also be sent to your old address {data.user.email}.
+				{i18n._(
+					'You will receive an email at the new email address to confirm.',
+				)}
+			</p>
+			<p>
+				{i18n._(
+					'An email notice will also be sent to your old address {email}.',
+					{ email: data.user.email },
+				)}
 			</p>
 			<div className="mx-auto mt-5 max-w-sm">
 				<Form method="POST" {...getFormProps(form)}>
 					<Field
-						labelProps={{ children: 'New Email' }}
+						labelProps={{ children: i18n._('New Email') }}
 						inputProps={{
 							...getInputProps(fields.email, { type: 'email' }),
 							autoComplete: 'email',
@@ -142,7 +156,7 @@ export default function ChangeEmailIndex() {
 						<StatusButton
 							status={isPending ? 'pending' : (form.status ?? 'idle')}
 						>
-							Send Confirmation
+							{i18n._('Send Confirmation')}
 						</StatusButton>
 					</div>
 				</Form>
