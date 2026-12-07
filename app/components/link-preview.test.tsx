@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { LinkPreview } from './link-preview.tsx'
 
@@ -19,4 +19,35 @@ test.each([
 		`/resources/link-preview?url=${encodeURIComponent(url)}${version}`,
 		expect.any(Object),
 	)
+})
+
+test('displays provided preview text when the metadata request fails', async () => {
+	vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'))
+	const logError = vi.spyOn(console, 'error').mockImplementation(() => {})
+	render(
+		<LinkPreview
+			url="https://example.com/offline"
+			title="Título traducido"
+			description="Descripción traducida"
+		/>,
+	)
+	await waitFor(() => expect(logError).toHaveBeenCalled())
+	expect(screen.getByText('Título traducido')).toBeInTheDocument()
+	expect(screen.getByText('Descripción traducida')).toBeInTheDocument()
+})
+
+test('uses provided preview text when fetched metadata contains only a URL', async () => {
+	vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json({ url: 'https://example.com/empty' }),
+	)
+	render(
+		<LinkPreview
+			url="https://example.com/empty"
+			title="Título traducido"
+			description="Descripción traducida"
+		/>,
+	)
+	await act(async () => {})
+	expect(screen.getByText('Título traducido')).toBeInTheDocument()
+	expect(screen.getByText('Descripción traducida')).toBeInTheDocument()
 })

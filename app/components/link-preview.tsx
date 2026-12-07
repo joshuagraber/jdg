@@ -73,16 +73,16 @@ export function LinkPreview({
 		}
 	}, [requestUrl])
 
-	const isLoading = status === 'loading'
-	const previewData =
-		data && (data.title || data.description || data.image)
-			? {
-					title: title ?? data.title,
-					description: description ?? data.description,
-					image: image ?? data.image,
-					domain: domain ?? data.domain,
-				}
-			: data
+	const previewData = {
+		title: title ?? data?.title,
+		description: description ?? data?.description,
+		image: image ?? data?.image,
+		domain: domain ?? data?.domain,
+	}
+	const hasPreview = Boolean(
+		previewData.title || previewData.description || previewData.image,
+	)
+	const isLoading = status === 'loading' && !hasPreview
 
 	return (
 		<a
@@ -105,7 +105,7 @@ export function LinkPreview({
 					/>
 				</div>
 			)}
-			{previewData && (
+			{hasPreview && (
 				<div className="flex flex-col sm:flex-row">
 					{previewData.image && (
 						<div className="h-44 flex-shrink-0 sm:h-44 sm:w-44">
@@ -135,7 +135,7 @@ export function LinkPreview({
 					</div>
 				</div>
 			)}
-			{status === 'fallback' && (
+			{!isLoading && !hasPreview && (
 				<div className="flex min-h-28 items-center gap-3 p-4">
 					<Icon
 						className="h-5 w-5 flex-shrink-0 text-muted-foreground"
