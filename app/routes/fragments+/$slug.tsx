@@ -67,7 +67,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 				previewImageUrl: cached.previewImageUrl,
 				alternates,
 			},
-			{ headers: { 'Server-Timing': timings.toString() } },
+			{
+				headers: {
+					'Server-Timing': timings.toString(),
+					'Content-Language': 'en',
+				},
+			},
 		)
 	}
 
@@ -106,7 +111,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 			previewImageUrl: cached.previewImageUrl,
 			alternates: [] as Array<{ locale: string; slug: string }>,
 		},
-		{ headers: { 'Server-Timing': timings.toString() } },
+		{
+			headers: {
+				'Server-Timing': timings.toString(),
+				'Content-Language': 'en',
+			},
+		},
 	)
 }
 
@@ -114,6 +124,9 @@ export const headers: HeadersFunction = ({ loaderHeaders, errorHeaders }) => {
 	const cacheControl = errorHeaders?.get('Cache-Control')
 	return {
 		'Server-Timing': loaderHeaders.get('Server-Timing') ?? '',
+		...(loaderHeaders.get('Content-Language')
+			? { 'Content-Language': loaderHeaders.get('Content-Language')! }
+			: {}),
 		...(cacheControl ? { 'Cache-Control': cacheControl } : {}),
 	}
 }
@@ -193,10 +206,12 @@ export default function Fragment() {
 
 	return (
 		<div className="jdg_typography mx-auto w-full max-w-screen-md p-8">
-			<h1 className="mb-4">{post.title}</h1>
-			<p>{post.description}</p>
-			<p className="text-sm text-neutral-500">
-				{post.publishAt ? <Time time={post.publishAt} /> : null}
+			<h1 className="mb-4" lang="en">
+				{post.title}
+			</h1>
+			<p lang="en">{post.description}</p>
+			<p className="text-sm text-neutral-500" lang="en">
+				{post.publishAt ? <Time time={post.publishAt} locale="en" /> : null}
 			</p>
 			{otherLanguages?.length ? (
 				<nav
@@ -215,7 +230,7 @@ export default function Fragment() {
 					))}
 				</nav>
 			) : null}
-			<div>
+			<div lang="en">
 				<Component components={mdxComponents} />
 			</div>
 		</div>

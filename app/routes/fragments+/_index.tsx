@@ -11,7 +11,7 @@ import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
 import { mdxComponents } from '#app/components/mdx/index.tsx'
 import { useMDXComponent } from '#app/components/mdx/runtime.ts'
 import { siteCopy } from '#app/content/site-copy.ts'
-import { i18n } from '#app/i18n/index.ts'
+import { getUiLocale, i18n } from '#app/i18n/index.ts'
 import { getCachedFragmentsIndex } from '#app/utils/fragments.server.ts'
 import { FRAGMENTS_POSTS_PER_PAGE } from '#app/utils/fragments.ts'
 import { type LinkPreviewHandle } from '#app/utils/link-preview'
@@ -61,14 +61,15 @@ export async function loader({ request }: Route.LoaderArgs) {
 	const timings = makeTimings('fragments index loader')
 	const url = new URL(request.url ?? 'https://www.joshuadgraber.com')
 	const rawLocale = url.searchParams.get('lang')
-	const locale = rawLocale ? normalizeLocale(rawLocale) : 'en'
+	const locale = rawLocale ? normalizeLocale(rawLocale) : getUiLocale()
 	if (!locale) throw new Response('Not found', { status: 404 })
 	const publicationV2 = isPublicationV2Enabled()
 	const languages = publicationV2 ? await getAvailablePublicLanguages() : []
 	if (
-		(!publicationV2 && locale !== 'en') ||
+		(!publicationV2 && locale !== 'en' && locale !== 'es') ||
 		(publicationV2 &&
 			locale !== 'en' &&
+			locale !== 'es' &&
 			!languages.some((language) => language.locale === locale))
 	) {
 		throw new Response('Not found', { status: 404 })
@@ -97,7 +98,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 		return redirect(normalizedUrl.toString())
 	}
 	const cached = await time(
-		() => getCachedFragmentsIndex({ top, skip, locale }),
+		() =>
+			!publicationV2 && locale !== 'en'
+				? { posts: [], total: 0 }
+				: getCachedFragmentsIndex({ top, skip, locale }),
 		{
 			timings,
 			type: 'cache:fragments-index',
@@ -158,15 +162,13 @@ export const meta: Route.MetaFunction = ({ data, matches }) => {
 	])
 	if (!data?.ogURL) return metadata
 	const canonical = new URL(data.ogURL)
-	if (data.locale === 'en') canonical.searchParams.delete('lang')
-	else canonical.searchParams.set('lang', data.locale)
+	canonical.searchParams.set('lang', data.locale)
 	return [
 		...metadata,
 		{ tagName: 'link', rel: 'canonical', href: canonical.toString() },
 		...data.languages.map((language) => {
 			const alternate = new URL(canonical)
-			if (language.locale === 'en') alternate.searchParams.delete('lang')
-			else alternate.searchParams.set('lang', language.locale)
+			alternate.searchParams.set('lang', language.locale)
 			return {
 				tagName: 'link',
 				rel: 'alternate',
@@ -183,9 +185,11 @@ function PostContent({ code }: { code: string }) {
 }
 
 export default function Fragments() {
-	const { posts, total, top, skip, locale, languages } =
+	const { posts, total, top, skip, locale, direction } =
 		useLoaderData<typeof loader>()
 	const location = useLocation()
+	const firstPageSearch = new URLSearchParams(location.search)
+	firstPageSearch.delete('skip')
 	const isFirstRender = useRef(true)
 
 	// Ensure we scroll to the top whenever pagination (query) changes
@@ -206,44 +210,33 @@ export default function Fragments() {
 				<p className="mt-4 max-w-prose font-serif text-lg text-muted-foreground md:text-xl">
 					{siteCopy.fragments.intro}
 				</p>
-				{languages.length > 1 ? (
-					<nav
-						aria-label={i18n._('Fragment languages')}
-						className="mt-5 text-sm"
-					>
-						<span className="mr-2 text-muted-foreground">
-							{i18n._('Language:')}
-						</span>
-						{languages.map((language) => {
-							const languageSearch =
-								language.locale === 'en'
-									? ''
-									: `?lang=${encodeURIComponent(language.locale)}`
-							return language.locale === locale ? (
-								<span
-									key={language.locale}
-									aria-current="page"
-									className="mr-3 font-medium"
-								>
-									{language.label}
-								</span>
-							) : (
-								<Link
-									key={language.locale}
-									to={{ search: languageSearch }}
-									className="mr-3 underline underline-offset-4"
-								>
-									{language.label}
-								</Link>
-							)
-						})}
-					</nav>
-				) : null}
 			</header>
 
 			<div className="divide-y divide-border">
+				{posts.length === 0 ? (
+					<p className="py-10 text-muted-foreground">
+						{total > 0
+							? i18n._('No fragments on this page.')
+							: i18n._(
+									'No fragments have been published in this language yet.',
+								)}
+						{total > 0 ? (
+							<>
+								{' '}
+								<Link to={{ search: firstPageSearch.toString() }}>
+									{i18n._('First page')}
+								</Link>
+							</>
+						) : null}
+					</p>
+				) : null}
 				{posts.map((post) => (
-					<article key={post.id} className="py-10 first:pt-0 last:pb-0">
+					<article
+						key={post.id}
+						lang={locale}
+						dir={direction === 'rtl' ? 'rtl' : 'ltr'}
+						className="py-10 first:pt-0 last:pb-0"
+					>
 						<Link
 							to={getPublicFragmentPath(locale, post.slug)}
 							className="group block no-underline focus:outline-none"
@@ -258,10 +251,7 @@ export default function Fragments() {
 							) : null}
 							{post.publishAt ? (
 								<p className="mt-3 text-sm text-muted-foreground">
-									<Time
-										time={post.publishAt}
-										locale={locale === 'en' ? undefined : locale}
-									/>
+									<Time time={post.publishAt} locale={locale} />
 								</p>
 							) : null}
 						</Link>

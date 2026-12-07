@@ -5,8 +5,8 @@ import { PrismaClient } from '@prisma/client'
 import { parse } from 'dotenv'
 import { createCookieSessionStorage } from 'react-router'
 import { parseString } from 'set-cookie-parser'
-import { i18n } from '#app/i18n/index.ts'
-import { withPseudoUi } from '#app/i18n/request.server.ts'
+import { i18n, uiLanguageCookie } from '#app/i18n/index.ts'
+import { withPseudoUi, withUiMode } from '#app/i18n/request.server.ts'
 import { requireEmail } from '#tests/mocks/utils.ts'
 
 const pseudoCookie = { name: 'jdg-ui-pseudo', value: '1' }
@@ -232,6 +232,446 @@ test('pseudo mode stays active in a route error and is disabled on the productio
 	await page.locator('nav a[href="/fragments"]').click()
 	expect((await productionData).status()).toBe(200)
 	await expect(page.getByRole('heading', { name: 'Fragments' })).toBeVisible()
+})
+
+test('switches the production UI language and keeps requests isolated', async ({
+	browser,
+}, testInfo) => {
+	const baseURL = String(testInfo.config.metadata.productionURL)
+	const spanish = await browser.newContext({
+		baseURL,
+		locale: 'en-US',
+		viewport: { width: 390, height: 844 },
+		hasTouch: true,
+	})
+	const english = await browser.newContext({ baseURL, locale: 'en-US' })
+	try {
+		const page = await spanish.newPage()
+		const errors: string[] = []
+		page.on('pageerror', (error) => errors.push(error.message))
+		page.on('console', (message) => {
+			if (message.type() === 'error' && /hydrat/i.test(message.text())) {
+				errors.push(message.text())
+			}
+		})
+		await page.route(/\/resources\/link-preview(?:\?|$)/, (route) =>
+			route.fulfill({
+				json: { url: 'https://example.test', title: 'Preview' },
+			}),
+		)
+		await page.goto('/writing?sample=1#recent-fragments')
+		await expect(page.getByRole('heading', { name: 'Writing' })).toBeVisible()
+		const switcher = page.locator('nav details > summary')
+		await switcher.tap()
+		const spanishOption = page.getByRole('button', { name: 'Español' })
+		const bounds = await spanishOption.boundingBox()
+		expect(bounds?.x).toBeGreaterThanOrEqual(0)
+		expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(390)
+		await spanishOption.tap()
+		const spanishTitle = await withUiMode('es', () => i18n._('Writing'))
+		expect(spanishTitle).not.toBe('Writing')
+		await expect(
+			page.getByRole('heading', { name: spanishTitle }),
+		).toBeVisible()
+		await expect(page).toHaveURL('/writing?sample=1#recent-fragments')
+		await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+
+		const [spanishDocument, englishDocument] = await Promise.all([
+			spanish.request.get('/writing'),
+			english.request.get('/writing'),
+		])
+		expect(spanishDocument.headers()['content-language']).toBe('es')
+		expect(englishDocument.headers()['content-language']).toBe('en')
+		expect(spanishDocument.headers()['vary']).toContain('Cookie')
+		expect(englishDocument.headers()['vary']).toContain('Cookie')
+		expect(spanishDocument.headers()['vary']).toContain('Accept-Language')
+		expect(englishDocument.headers()['vary']).toContain('Accept-Language')
+		expect(await spanishDocument.text()).toContain(`>${spanishTitle}</h1>`)
+		expect(await englishDocument.text()).toContain('>Writing</h1>')
+
+		await page.locator('nav a[href="/contact"]').click()
+		const contactTitle = await withUiMode('es', () => i18n._('Say hello'))
+		await expect(
+			page.getByRole('heading', { name: contactTitle }),
+		).toBeVisible()
+		const writingData = page.waitForResponse(
+			(response) => new URL(response.url()).pathname === '/writing.data',
+		)
+		await page.locator('nav a[href="/writing"]').click()
+		const response = await writingData
+		expect(response.headers()['vary']).toContain('Cookie')
+		expect(response.headers()['vary']).toContain('Accept-Language')
+		expect(response.headers()['content-language']).toBe('es')
+		await switcher.tap()
+		await page.getByRole('button', { name: 'English' }).tap()
+		await expect(page.getByRole('heading', { name: 'Writing' })).toBeVisible()
+		await expect(page).toHaveURL('/writing')
+		await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+		const englishData = await english.request.get('/writing.data')
+		expect(englishData.headers()['vary']).toContain('Cookie')
+		expect(englishData.headers()['vary']).toContain('Accept-Language')
+		expect(errors).toEqual([])
+	} finally {
+		await spanish.close()
+		await english.close()
+	}
+})
+
+test('the language switch works without JavaScript and keeps redirects local', async ({
+	browser,
+}, testInfo) => {
+	const baseURL = String(testInfo.config.metadata.productionURL)
+	const context = await browser.newContext({
+		baseURL,
+		javaScriptEnabled: false,
+		locale: 'es-MX',
+	})
+	try {
+		const page = await context.newPage()
+		await page.goto('/contact?sample=1')
+		await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+		const switcher = page.locator('nav details > summary')
+		await switcher.click()
+		await page.getByRole('button', { name: 'English' }).click()
+		await expect(page).toHaveURL('/contact?sample=1')
+		await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+		expect(
+			(await context.cookies()).find(({ name }) => name === uiLanguageCookie),
+		).toMatchObject({
+			value: 'en',
+			httpOnly: true,
+			sameSite: 'Lax',
+		})
+		await switcher.click()
+		await page.getByRole('button', { name: 'Use browser language' }).click()
+		await expect(page).toHaveURL('/contact?sample=1')
+		await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+		expect(
+			(await context.cookies()).some(({ name }) => name === uiLanguageCookie),
+		).toBe(false)
+		const redirect = await context.request.post('/resources/ui-language', {
+			form: { language: 'en', returnTo: 'https://example.test/' },
+			maxRedirects: 0,
+		})
+		expect(redirect.status()).toBe(303)
+		expect(redirect.headers().location).toBe('/')
+		const invalid = await context.request.post('/resources/ui-language', {
+			form: { language: 'bad', returnTo: '/' },
+			maxRedirects: 0,
+		})
+		expect(invalid.status()).toBe(400)
+		expect(invalid.headers()['set-cookie']).toBeUndefined()
+	} finally {
+		await context.close()
+	}
+})
+
+test('negotiates the browser language by weight and localizes the production fallback', async ({
+	request,
+}, testInfo) => {
+	const baseURL = String(testInfo.config.metadata.productionURL)
+	for (const [accepted, expected] of [
+		['en-US;q=0.6, es-MX;q=0.9', 'es'],
+		['es-AR;q=0.5, en-GB;q=0.8', 'en'],
+		['es-MX;q=1, es;q=0.9, en;q=0.95', 'es'],
+		['en-US;q=1, en;q=0.9, es;q=0.95', 'en'],
+		['es;q=0, *;q=1', 'en'],
+		['fr-CA, de;q=0.8', 'en'],
+	] as const) {
+		const response = await request.get(`${baseURL}/missing-page`, {
+			headers: { 'Accept-Language': accepted },
+		})
+		expect(response.status()).toBe(404)
+		expect(response.headers()['content-language']).toBe(expected)
+		expect(await response.text()).toContain(`lang="${expected}"`)
+		if (expected === 'es') {
+			const title = await withUiMode('es', () =>
+				i18n._("We can't find this page:"),
+			)
+			expect(title).not.toBe("We can't find this page:")
+			expect(await response.text()).toContain(title)
+		}
+	}
+})
+
+test('a fragment keeps its own language and content in the Spanish UI', async ({
+	browser,
+}, testInfo) => {
+	const baseURL = String(testInfo.config.metadata.productionURL)
+	const db = fixtureDb('production')
+	const context = await browser.newContext({ baseURL, locale: 'es-MX' })
+	try {
+		const user = await createEditor(db, 'i18n-content-editor')
+		const publishedAt = new Date('2026-01-01T12:00:00Z')
+		const title = 'نص المؤلف'
+		const content = 'كلمات المؤلف تبقى كما هي.'
+		const slug = 'i18n-arabic-fragment'
+		await db.language.create({
+			data: { locale: 'ar', label: 'العربية', direction: 'rtl' },
+		})
+		const post = await db.post.create({
+			data: {
+				authorId: user.id,
+				title: 'Source draft',
+				slug: 'i18n-source-draft',
+				content: 'Source content',
+			},
+		})
+		const revision = await db.postRevision.create({
+			data: {
+				postId: post.id,
+				locale: 'ar',
+				sourceVersion: 1,
+				title,
+				slug,
+				content,
+				createdById: user.id,
+			},
+		})
+		const englishRevision = await db.postRevision.create({
+			data: {
+				postId: post.id,
+				locale: 'en',
+				sourceVersion: 1,
+				title: 'An English fragment',
+				slug: 'i18n-english-fragment',
+				content: 'The original English text.',
+				createdById: user.id,
+			},
+		})
+		const release = await db.postRelease.create({
+			data: {
+				postId: post.id,
+				createdById: user.id,
+				entries: {
+					create: [
+						{
+							locale: 'ar',
+							revisionId: revision.id,
+							required: false,
+							publishedAt,
+						},
+						{
+							locale: 'en',
+							revisionId: englishRevision.id,
+							required: false,
+							publishedAt,
+						},
+					],
+				},
+			},
+		})
+		await db.postPublicationEvent.create({
+			data: {
+				postId: post.id,
+				releaseId: release.id,
+				effectiveAt: publishedAt,
+				createdById: user.id,
+			},
+		})
+		const page = await context.newPage()
+		const url = `/fragments/ar/${slug}`
+		const response = await page.goto(url)
+		expect(response?.status()).toBe(200)
+		expect(response?.headers()['content-language']).toBe('ar')
+		await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+		const authoredBody = page
+			.locator('[lang="ar"][dir="rtl"]')
+			.getByText(content, { exact: true })
+		await expect(authoredBody).toBeVisible()
+		await expect(page.getByRole('heading', { name: title })).toHaveAttribute(
+			'lang',
+			'ar',
+		)
+		await expect(page.locator('head link[rel="canonical"]')).toHaveAttribute(
+			'href',
+			`${baseURL}${url}`,
+		)
+		const englishResponse = await page.goto('/fragments/i18n-english-fragment')
+		expect(englishResponse?.headers()['content-language']).toBe('en')
+		await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+		await expect(
+			page.locator('[lang="en"]').getByText('The original English text.'),
+		).toBeVisible()
+	} finally {
+		await context.close()
+		await db.$disconnect()
+	}
+})
+
+test('fragment feeds follow the selected UI language and keep explicit links working', async ({
+	browser,
+}, testInfo) => {
+	const baseURL = String(testInfo.config.metadata.productionURL)
+	const db = fixtureDb('production')
+	const spanish = await browser.newContext({ baseURL, locale: 'es-MX' })
+	const unsupported = await browser.newContext({ baseURL, locale: 'de-DE' })
+	try {
+		const spanishPage = await spanish.newPage()
+		const noFragments = await withUiMode('es', () =>
+			i18n._('No fragments have been published in this language yet.'),
+		)
+		expect((await spanishPage.goto('/fragments'))?.status()).toBe(200)
+		await expect(
+			spanishPage.getByText(noFragments, { exact: true }),
+		).toBeVisible()
+		expect((await spanishPage.goto('/'))?.status()).toBe(200)
+		await expect(
+			spanishPage
+				.locator('section[aria-labelledby="fragments-heading"]')
+				.getByText(noFragments, { exact: true }),
+		).toBeVisible()
+		expect((await spanishPage.goto('/writing'))?.status()).toBe(200)
+		await expect(
+			spanishPage
+				.locator('section[aria-labelledby="fragments-heading"]')
+				.getByText(noFragments, { exact: true }),
+		).toBeVisible()
+
+		const user = await createEditor(db, 'i18n-feed-editor')
+		const publishedAt = new Date('2026-02-01T12:00:00Z')
+		await Promise.all([
+			db.language.upsert({
+				where: { locale: 'es' },
+				update: {},
+				create: { locale: 'es', label: 'Español', direction: 'ltr' },
+			}),
+			db.language.upsert({
+				where: { locale: 'fr' },
+				update: {},
+				create: { locale: 'fr', label: 'Français', direction: 'ltr' },
+			}),
+		])
+		const post = await db.post.create({
+			data: {
+				authorId: user.id,
+				title: 'Fixture English title',
+				slug: 'fixture-english-fragment',
+				content: 'Fixture English body.',
+			},
+		})
+		const revisions = await Promise.all(
+			[
+				{
+					locale: 'en',
+					title: 'Fixture English title',
+					slug: 'fixture-english-fragment',
+					content: 'Fixture English body.',
+				},
+				{
+					locale: 'es',
+					title: 'Título de prueba en español',
+					slug: 'fragmento-de-prueba',
+					content: 'Contenido de prueba en español.',
+				},
+				{
+					locale: 'fr',
+					title: 'Titre français de test',
+					slug: 'fragment-francais-test',
+					content: 'Contenu français de test.',
+				},
+			].map(({ locale, title, slug, content }) =>
+				db.postRevision.create({
+					data: {
+						postId: post.id,
+						locale,
+						title,
+						slug,
+						content,
+						sourceVersion: 1,
+						createdById: user.id,
+					},
+				}),
+			),
+		)
+		const release = await db.postRelease.create({
+			data: {
+				postId: post.id,
+				createdById: user.id,
+				entries: {
+					create: revisions.map((revision) => ({
+						locale: revision.locale,
+						revisionId: revision.id,
+						required: false,
+						publishedAt,
+					})),
+				},
+			},
+		})
+		await db.postPublicationEvent.create({
+			data: {
+				postId: post.id,
+				releaseId: release.id,
+				effectiveAt: publishedAt,
+				createdById: user.id,
+			},
+		})
+
+		for (const path of ['/', '/writing']) {
+			expect((await spanishPage.goto(path))?.status()).toBe(200)
+			const fragments = spanishPage.locator(
+				'section[aria-labelledby="fragments-heading"]',
+			)
+			const preview = fragments.locator(
+				'a[href="/fragments/es/fragmento-de-prueba"]',
+			)
+			await expect(preview).toContainText('Título de prueba en español')
+			await expect(preview.locator('..')).toHaveAttribute('lang', 'es')
+			await expect(fragments.getByText('Fixture English title')).toHaveCount(0)
+		}
+		const selected = await spanishPage.goto('/fragments')
+		expect(selected?.status()).toBe(200)
+		expect(selected?.headers()['content-language']).toBe('es')
+		await expect(
+			spanishPage.getByRole('heading', { name: 'Título de prueba en español' }),
+		).toBeVisible()
+		await expect(
+			spanishPage.getByText('Contenido de prueba en español.'),
+		).toBeVisible()
+		await expect(spanishPage.getByText('Fixture English title')).toHaveCount(0)
+		expect(
+			await spanishPage
+				.locator('head link[rel="canonical"]')
+				.getAttribute('href'),
+		).toBe(`${baseURL}/fragments?lang=es`)
+		await expect(spanishPage.locator('main header nav')).toHaveCount(0)
+
+		const englishPage = await unsupported.newPage()
+		await englishPage.goto('/')
+		await expect(englishPage.locator('html')).toHaveAttribute('lang', 'en')
+		await expect(
+			englishPage.locator(
+				'section[aria-labelledby="fragments-heading"] a[href="/fragments/fixture-english-fragment"]',
+			),
+		).toContainText('Fixture English title')
+		const englishIndex = await englishPage.goto('/fragments')
+		expect(englishIndex?.headers()['content-language']).toBe('en')
+		await expect(
+			englishPage.getByRole('heading', { name: 'Fixture English title' }),
+		).toBeVisible()
+
+		const explicitFrench = await spanishPage.goto(
+			'/fragments?lang=fr&top=1&skip=20&sample=1',
+		)
+		expect(explicitFrench?.status()).toBe(200)
+		expect(explicitFrench?.headers()['content-language']).toBe('fr')
+		await spanishPage.getByRole('link', { name: 'Primera página' }).click()
+		await expect(spanishPage).toHaveURL('/fragments?lang=fr&top=1&sample=1')
+		await expect(
+			spanishPage.getByRole('heading', { name: 'Titre français de test' }),
+		).toBeVisible()
+		await spanishPage.goto('/fragments?lang=fr&top=1&skip=20&sample=1')
+		await spanishPage.locator('nav details > summary').click()
+		await spanishPage.getByRole('button', { name: 'Español' }).click()
+		await expect(spanishPage).toHaveURL('/fragments?top=1&sample=1')
+		await expect(
+			spanishPage.getByRole('heading', { name: 'Título de prueba en español' }),
+		).toBeVisible()
+	} finally {
+		await spanish.close()
+		await unsupported.close()
+		await db.$disconnect()
+	}
 })
 
 test('the pseudo-localized editor keeps inputs and media dialog usable on phone and desktop', async ({

@@ -1,23 +1,51 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { type I18n } from '@lingui/core'
 import { parse } from 'cookie'
 import {
-	loadPseudoCatalog,
+	loadUiCatalog,
 	pseudoCookie,
-	setRequestCatalogLookup,
+	requestCatalogContext,
+	requestCatalogKey,
+	uiLanguageCookie,
+	type UiLocale,
+	type UiMode,
 } from './index.ts'
 
-const requestCatalog = new AsyncLocalStorage<I18n>()
-setRequestCatalogLookup(() => requestCatalog.getStore())
+const requestCatalog = (requestCatalogContext[requestCatalogKey] ??=
+	new AsyncLocalStorage())
 
-export function allowsPseudoUi(mode: string) {
-	return mode === 'development' || mode === 'test'
+function parseUiLocale(value: string | undefined): UiLocale | null {
+	return value === 'en' || value === 'es' ? value : null
 }
 
-export function wantsPseudoUi(mode: string, cookie: string | undefined) {
-	return allowsPseudoUi(mode) && parse(cookie ?? '')[pseudoCookie] === '1'
+export function getSavedUiLocale(cookie: string | null) {
+	return parseUiLocale(parse(cookie ?? '')[uiLanguageCookie])
 }
 
-export async function withPseudoUi<T>(callback: () => T): Promise<Awaited<T>> {
-	return await requestCatalog.run(await loadPseudoCatalog(), callback)
+export function getRequestUiMode(
+	mode: string,
+	cookie: string | undefined,
+	browserLocale: UiLocale,
+): UiMode {
+	const cookies = parse(cookie ?? '')
+	if (
+		(mode === 'development' || mode === 'test') &&
+		cookies[pseudoCookie] === '1'
+	) {
+		return 'pseudo'
+	}
+	return parseUiLocale(cookies[uiLanguageCookie]) ?? browserLocale
+}
+
+export async function withUiMode<T>(
+	mode: UiMode,
+	callback: () => T,
+): Promise<Awaited<T>> {
+	return await requestCatalog.run(
+		{ mode, catalog: await loadUiCatalog(mode) },
+		callback,
+	)
+}
+
+export function withPseudoUi<T>(callback: () => T) {
+	return withUiMode('pseudo', callback)
 }

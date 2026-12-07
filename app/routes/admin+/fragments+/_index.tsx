@@ -1,5 +1,5 @@
 import { format } from 'date-fns'
-import { enUS } from 'date-fns/locale'
+import { enUS, es } from 'date-fns/locale'
 import {
 	type LoaderFunctionArgs,
 	Link,
@@ -8,7 +8,7 @@ import {
 } from 'react-router'
 import { ClientOnly } from 'remix-utils/client-only'
 import { Button } from '#app/components/ui/button.tsx'
-import { i18n } from '#app/i18n/index.ts'
+import { getUiLocale, i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server'
 import { requireUserWithRole } from '#app/utils/permissions.server.ts'
 import { getPublicFragmentPath } from '#app/utils/public-fragment-seo.ts'
@@ -83,7 +83,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
 				])
 			: [[], []]
 	const displayPosts = posts.map((post) => {
-		const created = format(post.createdAt, 'dd MMM yyyy', { locale: enUS })
+		const locale = getUiLocale() === 'es' ? es : enUS
+		const created = format(post.createdAt, 'dd MMM yyyy', { locale })
 		if (!publicationMode)
 			return {
 				...post,
@@ -91,7 +92,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 				status: post.publishAt
 					? i18n._('Published {date}', {
 							date: format(post.publishAt, 'dd MMM yyyy, hh:mm aaaa', {
-								locale: enUS,
+								locale,
 							}),
 						})
 					: i18n._('Draft'),
@@ -107,13 +108,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
 		const status = scheduled
 			? i18n._('Scheduled {date}', {
 					date: format(scheduled.effectiveAt, 'dd MMM yyyy, hh:mm aaaa', {
-						locale: enUS,
+						locale,
 					}),
 				})
 			: published
 				? i18n._('Published {date}', {
 						date: format(active!.effectiveAt, 'dd MMM yyyy, hh:mm aaaa', {
-							locale: enUS,
+							locale,
 						}),
 					})
 				: i18n._('Draft')
@@ -186,7 +187,7 @@ export default function AdminPosts() {
 											{() =>
 												i18n._('Created {date}', {
 													date: format(post.createdAt, 'dd MMM yyyy', {
-														locale: enUS,
+														locale: getUiLocale() === 'es' ? es : enUS,
 													}),
 												})
 											}

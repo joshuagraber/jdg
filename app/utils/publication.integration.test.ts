@@ -581,7 +581,7 @@ test('keeps publication content, canonical links and language alternates indepen
 				tagName: 'link',
 				rel: 'alternate',
 				hrefLang: 'en',
-				href: 'https://example.com/fragments',
+				href: 'https://example.com/fragments?lang=en',
 			},
 		]),
 	)

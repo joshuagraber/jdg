@@ -8,6 +8,7 @@ import {
 import { LinkPreview } from '#app/components/link-preview'
 import { InternalLinkPreview } from '#app/components/link-preview-internal'
 import { siteCopy } from '#app/content/site-copy'
+import { getUiLocale, i18n } from '#app/i18n/index.ts'
 import { Trans } from '#app/i18n/trans.tsx'
 import { prisma } from '#app/utils/db.server'
 import { getFragmentPreviewData } from '#app/utils/fragments.ts'
@@ -25,10 +26,11 @@ export const meta: MetaFunction = () => [
 
 export async function loader() {
 	const timings = makeTimings('writing loader')
+	const locale = getUiLocale()
 	const recentFragments = await time(
 		() => {
 			if (isPublicationV2Enabled()) {
-				return getPublicFragments().then((posts) =>
+				return getPublicFragments({ locale }).then((posts) =>
 					posts.slice(0, 4).map((post) => ({
 						title: post.title,
 						slug: post.slug,
@@ -41,6 +43,7 @@ export async function loader() {
 					})),
 				)
 			}
+			if (locale !== 'en') return Promise.resolve([])
 			return prisma.post.findMany({
 				where: {
 					publishAt: {
@@ -76,6 +79,7 @@ export async function loader() {
 	return data(
 		{
 			fragments: recentFragments,
+			locale,
 			publicationUrls,
 		},
 		{ headers: { 'Server-Timing': timings.toString() } },
@@ -149,24 +153,30 @@ export default function WritingRoute() {
 						{siteCopy.writing.viewFragments}
 					</Link>
 				</div>
-				<ul className="mt-6 grid gap-4 md:grid-cols-2">
-					{data.fragments.map((fragment) => {
-						const preview = getFragmentPreviewData(fragment)
-						const publishMeta = fragment.publishAt ? (
-							<Time time={fragment.publishAt} />
-						) : null
-						return (
-							<li key={fragment.title + fragment.slug}>
-								<InternalLinkPreview
-									to={preview.url}
-									data={preview}
-									className="w-full"
-									meta={publishMeta}
-								/>
-							</li>
-						)
-					})}
-				</ul>
+				{data.fragments.length ? (
+					<ul className="mt-6 grid gap-4 md:grid-cols-2">
+						{data.fragments.map((fragment) => {
+							const preview = getFragmentPreviewData(fragment, data.locale)
+							const publishMeta = fragment.publishAt ? (
+								<Time time={fragment.publishAt} locale={data.locale} />
+							) : null
+							return (
+								<li key={fragment.title + fragment.slug} lang={data.locale}>
+									<InternalLinkPreview
+										to={preview.url}
+										data={preview}
+										className="w-full"
+										meta={publishMeta}
+									/>
+								</li>
+							)
+						})}
+					</ul>
+				) : (
+					<p className="mt-6 text-muted-foreground">
+						{i18n._('No fragments have been published in this language yet.')}
+					</p>
+				)}
 			</section>
 		</main>
 	)

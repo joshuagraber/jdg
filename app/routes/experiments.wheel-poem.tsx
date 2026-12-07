@@ -12,7 +12,7 @@ import {
 	WheelPoemTextInput,
 	WheelPoemTextPreview,
 } from '#app/digital-poetics/index.ts'
-import { i18n, uiLocale } from '#app/i18n/index.ts'
+import { getUiFormatLocale, i18n } from '#app/i18n/index.ts'
 import { getHints } from '#app/utils/client-hints.tsx'
 import { type LinkPreviewHandle } from '#app/utils/link-preview'
 import { type Route } from './+types'
@@ -46,11 +46,6 @@ interface StoredSession {
 	updatedAt: string
 }
 
-const sessionDateFormatter = new Intl.DateTimeFormat(uiLocale, {
-	dateStyle: 'medium',
-	timeStyle: 'short',
-})
-
 function hashText(text: string) {
 	let hash = 0
 	for (let index = 0; index < text.length; index++) {
@@ -70,7 +65,10 @@ function truncateSessionText(text: string, maxLength = 28) {
 
 function formatSessionTimestamp(timestamp: string) {
 	try {
-		return sessionDateFormatter.format(new Date(timestamp))
+		return new Intl.DateTimeFormat(getUiFormatLocale(), {
+			dateStyle: 'medium',
+			timeStyle: 'short',
+		}).format(new Date(timestamp))
 	} catch (error) {
 		console.error('Failed to format wheel session timestamp', error)
 		return timestamp

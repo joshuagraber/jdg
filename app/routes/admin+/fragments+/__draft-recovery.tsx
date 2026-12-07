@@ -9,7 +9,7 @@ import {
 import { useBeforeUnload, useBlocker } from 'react-router'
 import { type PendingVideo } from '#app/components/mdx/editor'
 import { Button } from '#app/components/ui/button'
-import { i18n, uiLocale } from '#app/i18n/index.ts'
+import { getUiFormatLocale, i18n } from '#app/i18n/index.ts'
 
 const fields = [
 	'title',
@@ -626,7 +626,7 @@ export function DraftRecoveryFields({
 						>
 							{copy.values.title.trim() || i18n._('Untitled copy')}
 							{copy.updatedAt
-								? ` · ${new Date(copy.updatedAt).toLocaleString(uiLocale)}`
+								? ` · ${new Date(copy.updatedAt).toLocaleString(getUiFormatLocale())}`
 								: null}
 						</Button>
 					))}

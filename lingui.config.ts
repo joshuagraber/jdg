@@ -2,7 +2,7 @@ import { defineConfig } from '@lingui/cli'
 
 export default defineConfig({
 	sourceLocale: 'en',
-	locales: ['en', 'pseudo'],
+	locales: ['en', 'es', 'pseudo'],
 	pseudoLocale: {
 		locale: 'pseudo',
 		prepend: '⟦',

@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useHydrated } from 'remix-utils/use-hydrated'
+import { getUiLocale, i18n } from '#app/i18n/index.ts'
 import { useOptionalTheme } from '#app/routes/resources+/theme-switch.tsx'
 import { type InternalLinkPreviewData } from '#app/utils/link-preview'
 import { cn } from '#app/utils/misc.tsx'
@@ -68,8 +69,8 @@ export function InternalLinkPreview({
 		>
 			{!hasAny ? (
 				<div className="flex h-full w-full items-center justify-center bg-secondary p-4 dark:bg-secondary/30">
-					<span className="text-sm text-muted-foreground">
-						{domain ?? fallbackLabel ?? 'link'}
+					<span className="text-sm text-muted-foreground" lang={getUiLocale()}>
+						{domain ?? fallbackLabel ?? i18n._('link')}
 					</span>
 				</div>
 			) : (

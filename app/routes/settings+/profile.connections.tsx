@@ -16,7 +16,7 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from '#app/components/ui/tooltip.tsx'
-import { i18n, uiLocale } from '#app/i18n/index.ts'
+import { getUiFormatLocale, i18n } from '#app/i18n/index.ts'
 import { requireUserId } from '#app/utils/auth.server.ts'
 import { resolveConnectionData } from '#app/utils/connections.server.ts'
 import {
@@ -78,7 +78,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
 			...connectionData,
 			providerName,
 			id: connection.id,
-			createdAtFormatted: connection.createdAt.toLocaleString(uiLocale),
+			createdAtFormatted:
+				connection.createdAt.toLocaleString(getUiFormatLocale()),
 		})
 	}
 

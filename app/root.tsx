@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
 	data,
 	Links,
+	matchPath,
 	Meta,
 	NavLink,
 	Outlet,
@@ -10,7 +11,6 @@ import {
 	ScrollRestoration,
 	useLoaderData,
 	useLocation,
-	useMatches,
 	type ShouldRevalidateFunctionArgs,
 } from 'react-router'
 import { HoneypotProvider } from 'remix-utils/honeypot/react'
@@ -20,10 +20,12 @@ import faviconAssetUrl from './assets/favicons/favicon.svg'
 import { GeneralErrorBoundary } from './components/error-boundary.tsx'
 import { Progress } from './components/progress-bar.tsx'
 import { useToast } from './components/toaster.tsx'
+import { Button, buttonVariants } from './components/ui/button.tsx'
 import { href as iconsHref } from './components/ui/icon.tsx'
 import { Toaster } from './components/ui/sonner.tsx'
 import { siteCopy } from './content/site-copy.ts'
-import { i18n, isPseudoUi } from './i18n/index.ts'
+import { getUiLocale, i18n, isPseudoUi } from './i18n/index.ts'
+import { getSavedUiLocale } from './i18n/request.server.ts'
 import {
 	ThemeSwitch,
 	useOptionalTheme,
@@ -151,6 +153,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 				ogURL,
 			},
 			ENV: env,
+			savedUiLocale: getSavedUiLocale(request.headers.get('Cookie')),
 			currentYear: new Date().getFullYear(),
 			toast,
 			honeyProps,
@@ -303,22 +306,20 @@ function Document({
 	nonce,
 	theme = 'light',
 	env = {},
-	lang = 'en',
-	dir = 'ltr',
 }: {
 	children: React.ReactNode
 	nonce: string
 	theme?: Theme
 	env?: Record<string, string>
-	lang?: string
-	dir?: 'ltr' | 'rtl'
 }) {
 	const pseudo = isPseudoUi()
+	const locale = getUiLocale()
 	const allowIndexing = !pseudo && ENV.ALLOW_INDEXING !== 'false'
 	return (
 		<html
-			lang={lang}
-			dir={dir}
+			lang={locale}
+			dir="ltr"
+			data-ui-locale={locale}
 			data-ui-mode={pseudo ? 'pseudo' : undefined}
 			className={`${theme} h-full overflow-x-hidden`}
 		>
@@ -352,22 +353,77 @@ export function Layout({ children }: { children: React.ReactNode }) {
 	const data = useLoaderData<typeof loader>()
 	const nonce = useNonce()
 	const theme = useOptionalTheme()
-	const matches = useMatches()
-	const localizedData = [...matches]
-		.reverse()
-		.find(
-			(match) =>
-				typeof match.data === 'object' &&
-				match.data !== null &&
-				'documentLocale' in match.data,
-		)?.data as { direction?: unknown; documentLocale?: string } | undefined
-	const lang = localizedData?.documentLocale ?? 'en'
-	const dir = localizedData?.direction === 'rtl' ? 'rtl' : 'ltr'
 
 	return (
-		<Document nonce={nonce} theme={theme} env={data?.ENV} lang={lang} dir={dir}>
+		<Document nonce={nonce} theme={theme} env={data?.ENV}>
 			{children}
 		</Document>
+	)
+}
+
+function SiteLanguageSwitch({
+	savedLocale,
+}: {
+	savedLocale: 'en' | 'es' | null
+}) {
+	const { pathname, search, hash } = useLocation()
+	const locale = getUiLocale()
+	const language = locale === 'es' ? 'Español' : 'English'
+	let returnSearch = search
+	if (matchPath('/fragments', pathname)) {
+		const params = new URLSearchParams(search)
+		params.delete('lang')
+		params.delete('skip')
+		const query = params.toString()
+		returnSearch = query ? `?${query}` : ''
+	}
+	return (
+		<details className="relative">
+			<summary
+				aria-label={i18n._('Site language: {language}', { language })}
+				className={cn(
+					buttonVariants({ variant: 'ghost', size: 'sm' }),
+					'min-h-11 cursor-pointer list-none gap-1 [&::-webkit-details-marker]:hidden',
+				)}
+			>
+				<span lang={locale}>{language}</span>
+				<span aria-hidden="true">▾</span>
+			</summary>
+			<form
+				method="post"
+				action="/resources/ui-language"
+				className="absolute right-0 z-10 mt-1 flex min-w-max flex-col rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+			>
+				<input
+					type="hidden"
+					name="returnTo"
+					value={pathname + returnSearch + hash}
+				/>
+				{(
+					[
+						{ value: 'auto', label: i18n._('Use browser language') },
+						{ value: 'en', label: 'English' },
+						{ value: 'es', label: 'Español' },
+					] as const
+				).map(({ value, label }) => {
+					const selected = value === (savedLocale ?? 'auto')
+					return (
+						<Button
+							key={value}
+							type="submit"
+							variant={selected ? 'secondary' : 'ghost'}
+							className="min-h-11 justify-start whitespace-nowrap"
+							name="language"
+							value={value}
+							lang={value === 'auto' ? undefined : value}
+							aria-current={selected ? 'true' : undefined}
+						>
+							{label}
+						</Button>
+					)
+				})}
+			</form>
+		</details>
 	)
 }
 
@@ -514,11 +570,14 @@ function App() {
 										</>
 									)}
 								</div>
-								<ThemeSwitch
-									align="end"
-									side="bottom"
-									userPreference={data.requestInfo.userPrefs.theme}
-								/>
+								<div className="ml-auto flex shrink-0 items-center gap-1">
+									<SiteLanguageSwitch savedLocale={data.savedUiLocale} />
+									<ThemeSwitch
+										align="end"
+										side="bottom"
+										userPreference={data.requestInfo.userPrefs.theme}
+									/>
+								</div>
 							</div>
 						</nav>
 					</div>

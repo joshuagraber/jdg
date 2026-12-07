@@ -1,5 +1,5 @@
 import * as E from '@react-email/components'
-import { i18n } from '#app/i18n/index.ts'
+import { getUiLocale, i18n } from '#app/i18n/index.ts'
 
 export function ContactEmail({
 	name,
@@ -11,7 +11,7 @@ export function ContactEmail({
 	message: string
 }) {
 	return (
-		<E.Html lang="en" dir="ltr">
+		<E.Html lang={getUiLocale()} dir="ltr">
 			<E.Container>
 				<E.Heading as="h1">
 					{i18n._('New message from {domain}', { domain: 'joshuadgraber.com' })}

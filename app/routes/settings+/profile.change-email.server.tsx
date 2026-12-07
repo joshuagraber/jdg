@@ -1,7 +1,7 @@
 import { invariant } from '@epic-web/invariant'
 import * as E from '@react-email/components'
 import { data } from 'react-router'
-import { i18n } from '#app/i18n/index.ts'
+import { getUiLocale, i18n } from '#app/i18n/index.ts'
 import { Trans } from '#app/i18n/trans.tsx'
 import {
 	requireRecentVerification,
@@ -82,7 +82,7 @@ export function EmailChangeEmail({
 	otp: string
 }) {
 	return (
-		<E.Html lang="en" dir="ltr">
+		<E.Html lang={getUiLocale()} dir="ltr">
 			<E.Container>
 				<h1>
 					<E.Text>{i18n._('JDG Email Change')}</E.Text>
@@ -107,7 +107,7 @@ export function EmailChangeEmail({
 
 export function EmailChangeNoticeEmail({ userId }: { userId: string }) {
 	return (
-		<E.Html lang="en" dir="ltr">
+		<E.Html lang={getUiLocale()} dir="ltr">
 			<E.Container>
 				<h1>
 					<E.Text>{i18n._('Your JDG email has been changed')}</E.Text>

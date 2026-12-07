@@ -1,6 +1,6 @@
 import { render } from '@react-email/components'
 import { expect, test } from 'vitest'
-import { withPseudoUi } from '#app/i18n/request.server.ts'
+import { withPseudoUi, withUiMode } from '#app/i18n/request.server.ts'
 import {
 	EmailChangeEmail,
 	EmailChangeNoticeEmail,
@@ -10,16 +10,19 @@ test('the account verification email localizes its copy and preserves the code a
 	const code = 'AB1234'
 	const url = 'https://example.test/verify?token=example'
 	const email = <EmailChangeEmail verifyUrl={url} otp={code} />
-	const [english, pseudo] = await Promise.all([
+	const [english, pseudo, spanish] = await Promise.all([
 		render(email),
 		withPseudoUi(() => render(email)),
+		withUiMode('es', () => render(email)),
 	])
 
 	expect(english).toContain('JDG Email Change')
 	expect(english).toContain('your verification code:')
 	expect(pseudo).not.toContain('JDG Email Change')
 	expect(pseudo).not.toContain('your verification code:')
-	for (const html of [english, pseudo]) {
+	expect(spanish).toContain('lang="es"')
+	expect(spanish).toContain('código')
+	for (const html of [english, pseudo, spanish]) {
 		expect(html).toContain(`<strong>${code}</strong>`)
 		expect(html).toContain(`href="${url}"`)
 	}

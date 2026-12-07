@@ -171,7 +171,8 @@ export const meta: Route.MetaFunction = ({ data, matches }) => {
 }
 
 export default function LocalizedFragment() {
-	const { post, code, alternates, locale } = useLoaderData<typeof loader>()
+	const { post, code, alternates, locale, direction } =
+		useLoaderData<typeof loader>()
 	const Component = useMDXComponent(code)
 	const otherLanguages = alternates.filter(
 		(alternate) => alternate.locale !== locale,
@@ -179,9 +180,23 @@ export default function LocalizedFragment() {
 
 	return (
 		<div className="jdg_typography mx-auto w-full max-w-screen-md p-8">
-			<h1 className="mb-4">{post.title}</h1>
-			{post.description ? <p>{post.description}</p> : null}
-			<p className="text-sm text-neutral-500">
+			<h1
+				className="mb-4"
+				lang={locale}
+				dir={direction === 'rtl' ? 'rtl' : 'ltr'}
+			>
+				{post.title}
+			</h1>
+			{post.description ? (
+				<p lang={locale} dir={direction === 'rtl' ? 'rtl' : 'ltr'}>
+					{post.description}
+				</p>
+			) : null}
+			<p
+				className="text-sm text-neutral-500"
+				lang={locale}
+				dir={direction === 'rtl' ? 'rtl' : 'ltr'}
+			>
 				{post.publishAt ? <Time time={post.publishAt} locale={locale} /> : null}
 			</p>
 			{otherLanguages.length ? (
@@ -201,7 +216,7 @@ export default function LocalizedFragment() {
 					))}
 				</nav>
 			) : null}
-			<div>
+			<div lang={locale} dir={direction === 'rtl' ? 'rtl' : 'ltr'}>
 				<Component components={mdxComponents} />
 			</div>
 		</div>

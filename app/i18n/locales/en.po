@@ -8,37 +8,27 @@ msgstr ""
 "Language: en\n"
 
 #. js-lingui-explicit-id
-#: app/utils/user-validation.ts:13
-msgid "Use at least 3 characters."
-msgstr "Use at least 3 characters."
-
-#. js-lingui-explicit-id
-#: app/utils/user-validation.ts:16
-msgid "Use no more than 20 characters."
-msgstr "Use no more than 20 characters."
-
-#. js-lingui-explicit-id
-#: app/utils/user-validation.ts:19
-msgid "Use only letters, numbers, or underscores."
-msgstr "Use only letters, numbers, or underscores."
-
-#. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/languages.tsx:73
-msgid "If a required language isn’t published yet, add a complete draft for it before publishing or scheduling. Changes here do not remove published posts or alter scheduled publications."
-msgstr "If a required language isn’t published yet, add a complete draft for it before publishing or scheduling. Changes here do not remove published posts or alter scheduled publications."
-
-#. js-lingui-explicit-id
-#: app/root.tsx:182
+#: app/root.tsx:185
 msgid "{name}: {description}"
 msgstr "{name}: {description}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:532
+#: app/root.tsx:383
+msgid "Site language: {language}"
+msgstr "Site language: {language}"
+
+#. js-lingui-explicit-id
+#: app/root.tsx:404
+msgid "Use browser language"
+msgstr "Use browser language"
+
+#. js-lingui-explicit-id
+#: app/root.tsx:591
 msgid "© {name} {year}"
 msgstr "© {name} {year}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:542
+#: app/root.tsx:601
 msgid "Notifications"
 msgstr "Notifications"
 
@@ -188,7 +178,7 @@ msgid "{field} must be a non-negative integer."
 msgstr "{field} must be a non-negative integer."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:361
+#: app/routes/admin+/fragments+/edit.$id.tsx:367
 #: app/utils/publication.server.ts:312
 #: app/utils/publication.server.ts:489
 msgid "Locale {locale} is not enabled."
@@ -273,6 +263,21 @@ msgstr "Too many requests. Please try again later."
 #: app/utils/user-validation.ts:10
 msgid "Username is required"
 msgstr "Username is required"
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:13
+msgid "Use at least 3 characters."
+msgstr "Use at least 3 characters."
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:16
+msgid "Use no more than 20 characters."
+msgstr "Use no more than 20 characters."
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:19
+msgid "Use only letters, numbers, or underscores."
+msgstr "Use only letters, numbers, or underscores."
 
 #. js-lingui-explicit-id
 #: app/utils/user-validation.ts:27
@@ -387,7 +392,7 @@ msgstr "Captions must be saved as {encoding} text."
 #: app/routes/$.tsx:14
 #: app/routes/admin+/fragments+/delete.tsx:24
 #: app/routes/admin+/fragments+/delete.tsx:64
-#: app/routes/admin+/fragments+/edit.$id.tsx:136
+#: app/routes/admin+/fragments+/edit.$id.tsx:142
 #: app/routes/admin+/fragments+/languages.tsx:15
 msgid "Not found"
 msgstr "Not found"
@@ -477,25 +482,32 @@ msgstr "Loading Mathews' Algorithm…"
 #. js-lingui-explicit-id
 #: app/routes/admin+/user-created._index.tsx:124
 #: app/routes/admin+/user-created.wheel-poem.$id.tsx:183
-#: app/routes/experiments.wheel-poem.tsx:65
+#: app/routes/experiments.wheel-poem.tsx:60
 msgid "(empty)"
 msgstr "(empty)"
 
 #. js-lingui-explicit-id
-#: app/routes/experiments.wheel-poem.tsx:142
+#: app/routes/experiments.wheel-poem.tsx:140
 msgid "Continue where you left off?"
 msgstr "Continue where you left off?"
 
 #. js-lingui-explicit-id
-#: app/routes/experiments.wheel-poem.tsx:511
-#: app/routes/experiments.wheel-poem.tsx:532
+#: app/routes/experiments.wheel-poem.tsx:509
+#: app/routes/experiments.wheel-poem.tsx:530
 msgid "Wheel Poem"
 msgstr "Wheel Poem"
 
 #. js-lingui-explicit-id
-#: app/routes/experiments.wheel-poem.tsx:563
+#: app/routes/experiments.wheel-poem.tsx:561
 msgid "Loading the interactive wheel poem…"
 msgstr "Loading the interactive wheel poem…"
+
+#. js-lingui-explicit-id
+#: app/routes/fragments+/_index.tsx:220
+#: app/routes/index.tsx:187
+#: app/routes/writing.tsx:177
+msgid "No fragments have been published in this language yet."
+msgstr "No fragments have been published in this language yet."
 
 #. js-lingui-explicit-id
 #: app/routes/software.tsx:6
@@ -797,12 +809,12 @@ msgid "Theme color palate"
 msgstr "Theme color palate"
 
 #. js-lingui-explicit-id
-#: app/routes/writing.tsx:100
+#: app/routes/writing.tsx:104
 msgid "I’m trained as a fiction writer (M.F.A., <0>University of Pittsburgh</0>) and have published fiction, poetry, essays, and genre-bending work in journals and publications including Guernica, diagram, Glimmer Train, The New Guard Review’s BANG!, the Pittsburgh Post-Gazette, Adroit Journal, and Art Review."
 msgstr "I’m trained as a fiction writer (M.F.A., <0>University of Pittsburgh</0>) and have published fiction, poetry, essays, and genre-bending work in journals and publications including Guernica, diagram, Glimmer Train, The New Guard Review’s BANG!, the Pittsburgh Post-Gazette, Adroit Journal, and Art Review."
 
 #. js-lingui-explicit-id
-#: app/routes/writing.tsx:112
+#: app/routes/writing.tsx:116
 msgid "I also write and produce audio documentary, and I’m a founder of the storytelling collective <0>Cool Molecules Media</0>."
 msgstr "I also write and produce audio documentary, and I’m a founder of the storytelling collective <0>Cool Molecules Media</0>."
 
@@ -917,43 +929,43 @@ msgid "Connections"
 msgstr "Connections"
 
 #. js-lingui-explicit-id
-#: app/routes/settings+/profile.connections.tsx:105
+#: app/routes/settings+/profile.connections.tsx:106
 msgid "Invalid intent"
 msgstr "Invalid intent"
 
 #. js-lingui-explicit-id
-#: app/routes/settings+/profile.connections.tsx:108
-#: app/routes/settings+/profile.connections.tsx:222
+#: app/routes/settings+/profile.connections.tsx:109
+#: app/routes/settings+/profile.connections.tsx:223
 msgid "You cannot delete your last connection unless you have a password."
 msgstr "You cannot delete your last connection unless you have a password."
 
 #. js-lingui-explicit-id
-#: app/routes/settings+/profile.connections.tsx:114
+#: app/routes/settings+/profile.connections.tsx:115
 msgid "Invalid connectionId"
 msgstr "Invalid connectionId"
 
 #. js-lingui-explicit-id
-#: app/routes/settings+/profile.connections.tsx:123
+#: app/routes/settings+/profile.connections.tsx:124
 msgid "Deleted"
 msgstr "Deleted"
 
 #. js-lingui-explicit-id
-#: app/routes/settings+/profile.connections.tsx:124
+#: app/routes/settings+/profile.connections.tsx:125
 msgid "Your connection has been deleted."
 msgstr "Your connection has been deleted."
 
 #. js-lingui-explicit-id
-#: app/routes/settings+/profile.connections.tsx:136
+#: app/routes/settings+/profile.connections.tsx:137
 msgid "Here are your current connections:"
 msgstr "Here are your current connections:"
 
 #. js-lingui-explicit-id
-#: app/routes/settings+/profile.connections.tsx:149
+#: app/routes/settings+/profile.connections.tsx:150
 msgid "You don't have any connections yet."
 msgstr "You don't have any connections yet."
 
 #. js-lingui-explicit-id
-#: app/routes/settings+/profile.connections.tsx:210
+#: app/routes/settings+/profile.connections.tsx:211
 msgid "Disconnect this account"
 msgstr "Disconnect this account"
 
@@ -1236,7 +1248,6 @@ msgid "Invalid code"
 msgstr "Invalid code"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/languages.tsx:149
 #: app/routes/settings+/profile.two-factor.verify.tsx:129
 msgid "Enabled"
 msgstr "Enabled"
@@ -1272,26 +1283,31 @@ msgid "Once you've added the account, enter the code from your authenticator app
 msgstr "Once you've added the account, enter the code from your authenticator app below. Once you enable 2FA, you will need to enter a code from your authenticator app every time you log in or perform important actions. Do not lose access to your authenticator app, or you will lose access to your account."
 
 #. js-lingui-explicit-id
+#: app/routes/resources+/ui-language.ts:24
+msgid "Choose a supported language."
+msgstr "Choose a supported language."
+
+#. js-lingui-explicit-id
 #: app/routes/fragments+/$locale.$slug.tsx:118
-#: app/routes/fragments+/$slug.tsx:126
+#: app/routes/fragments+/$slug.tsx:139
 msgid "Fragment Not Found | Joshua D. Graber"
 msgstr "Fragment Not Found | Joshua D. Graber"
 
 #. js-lingui-explicit-id
 #: app/routes/fragments+/$locale.$slug.tsx:119
-#: app/routes/fragments+/$slug.tsx:127
+#: app/routes/fragments+/$slug.tsx:140
 msgid "No fragment found"
 msgstr "No fragment found"
 
 #. js-lingui-explicit-id
-#: app/routes/fragments+/$locale.$slug.tsx:189
-#: app/routes/fragments+/$slug.tsx:203
+#: app/routes/fragments+/$locale.$slug.tsx:204
+#: app/routes/fragments+/$slug.tsx:218
 msgid "Available translations"
 msgstr "Available translations"
 
 #. js-lingui-explicit-id
-#: app/routes/fragments+/$locale.$slug.tsx:192
-#: app/routes/fragments+/$slug.tsx:206
+#: app/routes/fragments+/$locale.$slug.tsx:207
+#: app/routes/fragments+/$slug.tsx:221
 msgid "Also available:"
 msgstr "Also available:"
 
@@ -1307,20 +1323,21 @@ msgstr "Fragments and short posts by Joshua D. Graber"
 
 #. js-lingui-explicit-id
 #: app/routes/fragments+/_index.tsx:53
-#: app/routes/fragments+/_index.tsx:141
-#: app/routes/fragments+/_index.tsx:155
+#: app/routes/fragments+/_index.tsx:145
+#: app/routes/fragments+/_index.tsx:159
 msgid "Fragments | Joshua D. Graber"
 msgstr "Fragments | Joshua D. Graber"
 
 #. js-lingui-explicit-id
-#: app/routes/fragments+/_index.tsx:211
-msgid "Fragment languages"
-msgstr "Fragment languages"
+#: app/routes/fragments+/_index.tsx:219
+msgid "No fragments on this page."
+msgstr "No fragments on this page."
 
 #. js-lingui-explicit-id
-#: app/routes/fragments+/_index.tsx:215
-msgid "Language:"
-msgstr "Language:"
+#: app/content/site-copy.ts:58
+#: app/routes/fragments+/_index.tsx:227
+msgid "First page"
+msgstr "First page"
 
 #. js-lingui-explicit-id
 #: app/content/site-copy.ts:36
@@ -1832,8 +1849,8 @@ msgstr "Descriptive alt text for the image"
 #: app/routes/admin+/fragments+/__video-manager.tsx:135
 #: app/routes/admin+/fragments+/create.tsx:486
 #: app/routes/admin+/fragments+/create.tsx:745
-#: app/routes/admin+/fragments+/edit.$id.tsx:800
-#: app/routes/admin+/fragments+/edit.$id.tsx:1202
+#: app/routes/admin+/fragments+/edit.$id.tsx:811
+#: app/routes/admin+/fragments+/edit.$id.tsx:1215
 msgid "Title"
 msgstr "Title"
 
@@ -2121,78 +2138,78 @@ msgid "Copy Markdown"
 msgstr "Copy Markdown"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:92
-#: app/routes/admin+/fragments+/_index.tsx:114
+#: app/routes/admin+/fragments+/_index.tsx:93
+#: app/routes/admin+/fragments+/_index.tsx:115
 msgid "Published {date}"
 msgstr "Published {date}"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:97
-#: app/routes/admin+/fragments+/_index.tsx:119
-#: app/routes/admin+/fragments+/edit.$id.tsx:253
+#: app/routes/admin+/fragments+/_index.tsx:98
+#: app/routes/admin+/fragments+/_index.tsx:120
+#: app/routes/admin+/fragments+/edit.$id.tsx:259
 msgid "Draft"
 msgstr "Draft"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:108
+#: app/routes/admin+/fragments+/_index.tsx:109
 msgid "Scheduled {date}"
 msgstr "Scheduled {date}"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:146
+#: app/routes/admin+/fragments+/_index.tsx:147
 msgid "Manage Posts"
 msgstr "Manage Posts"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:148
+#: app/routes/admin+/fragments+/_index.tsx:149
 msgid "View fragments"
 msgstr "View fragments"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:154
+#: app/routes/admin+/fragments+/_index.tsx:155
 msgid "Manage posts"
 msgstr "Manage posts"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:158
-#: app/routes/admin+/fragments+/edit.$id.tsx:730
-#: app/routes/admin+/fragments+/edit.$id.tsx:1060
+#: app/routes/admin+/fragments+/_index.tsx:159
+#: app/routes/admin+/fragments+/edit.$id.tsx:736
+#: app/routes/admin+/fragments+/edit.$id.tsx:1071
 #: app/routes/admin+/fragments+/languages.tsx:67
 msgid "Languages"
 msgstr "Languages"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:162
+#: app/routes/admin+/fragments+/_index.tsx:163
 #: app/routes/admin+/fragments+/media.tsx:43
 msgid "Media library"
 msgstr "Media library"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:165
+#: app/routes/admin+/fragments+/_index.tsx:166
 #: app/routes/admin+/fragments+/create.tsx:470
 #: app/routes/admin+/fragments+/create.tsx:735
 msgid "New Post"
 msgstr "New Post"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:182
-#: app/routes/admin+/fragments+/_index.tsx:187
+#: app/routes/admin+/fragments+/_index.tsx:183
+#: app/routes/admin+/fragments+/_index.tsx:188
 msgid "Created {date}"
 msgstr "Created {date}"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:204
+#: app/routes/admin+/fragments+/_index.tsx:205
 msgid "View post"
 msgstr "View post"
 
 #. js-lingui-explicit-id
 #: app/components/mdx/editor.tsx:671
-#: app/routes/admin+/fragments+/_index.tsx:218
+#: app/routes/admin+/fragments+/_index.tsx:219
 msgid "Edit"
 msgstr "Edit"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:230
+#: app/routes/admin+/fragments+/_index.tsx:231
 msgid "Posts pagination"
 msgstr "Posts pagination"
 
@@ -2228,13 +2245,13 @@ msgstr "Open the post to make further publication changes."
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/create.tsx:285
-#: app/routes/admin+/fragments+/edit.$id.tsx:414
+#: app/routes/admin+/fragments+/edit.$id.tsx:420
 msgid "Post scheduled"
 msgstr "Post scheduled"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/create.tsx:286
-#: app/routes/admin+/fragments+/edit.$id.tsx:415
+#: app/routes/admin+/fragments+/edit.$id.tsx:421
 msgid "Post published"
 msgstr "Post published"
 
@@ -2286,7 +2303,7 @@ msgstr "Post \"{title}\" created successfully."
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/create.tsx:409
-#: app/routes/admin+/fragments+/edit.$id.tsx:560
+#: app/routes/admin+/fragments+/edit.$id.tsx:566
 msgid "The connection failed before the save was confirmed. Your changes are still in this editor."
 msgstr "The connection failed before the save was confirmed. Your changes are still in this editor."
 
@@ -2299,22 +2316,22 @@ msgstr "Draft the post first, then publish or schedule it when its translations 
 #: app/components/mdx/editor.tsx:1235
 #: app/routes/admin+/fragments+/create.tsx:496
 #: app/routes/admin+/fragments+/create.tsx:825
-#: app/routes/admin+/fragments+/edit.$id.tsx:812
-#: app/routes/admin+/fragments+/edit.$id.tsx:1291
+#: app/routes/admin+/fragments+/edit.$id.tsx:823
+#: app/routes/admin+/fragments+/edit.$id.tsx:1304
 msgid "Content"
 msgstr "Content"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/create.tsx:525
-#: app/routes/admin+/fragments+/edit.$id.tsx:845
+#: app/routes/admin+/fragments+/edit.$id.tsx:856
 msgid "Details and sharing"
 msgstr "Details and sharing"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/create.tsx:531
 #: app/routes/admin+/fragments+/create.tsx:755
-#: app/routes/admin+/fragments+/edit.$id.tsx:851
-#: app/routes/admin+/fragments+/edit.$id.tsx:1212
+#: app/routes/admin+/fragments+/edit.$id.tsx:862
+#: app/routes/admin+/fragments+/edit.$id.tsx:1225
 msgid "Description"
 msgstr "Description"
 
@@ -2326,52 +2343,52 @@ msgstr "Slug (optional)"
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/create.tsx:553
 #: app/routes/admin+/fragments+/create.tsx:765
-#: app/routes/admin+/fragments+/edit.$id.tsx:868
-#: app/routes/admin+/fragments+/edit.$id.tsx:1222
+#: app/routes/admin+/fragments+/edit.$id.tsx:879
+#: app/routes/admin+/fragments+/edit.$id.tsx:1235
 msgid "Link preview title (optional)"
 msgstr "Link preview title (optional)"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/create.tsx:564
 #: app/routes/admin+/fragments+/create.tsx:775
-#: app/routes/admin+/fragments+/edit.$id.tsx:878
-#: app/routes/admin+/fragments+/edit.$id.tsx:1232
+#: app/routes/admin+/fragments+/edit.$id.tsx:889
+#: app/routes/admin+/fragments+/edit.$id.tsx:1245
 msgid "Link preview description (optional)"
 msgstr "Link preview description (optional)"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/create.tsx:573
-#: app/routes/admin+/fragments+/edit.$id.tsx:887
+#: app/routes/admin+/fragments+/edit.$id.tsx:898
 msgid "Preview image (optional)"
 msgstr "Preview image (optional)"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/create.tsx:594
-#: app/routes/admin+/fragments+/edit.$id.tsx:908
+#: app/routes/admin+/fragments+/edit.$id.tsx:919
 msgid "Selected image: {id}"
 msgstr "Selected image: {id}"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/create.tsx:597
-#: app/routes/admin+/fragments+/edit.$id.tsx:911
+#: app/routes/admin+/fragments+/edit.$id.tsx:922
 msgid "No preview image selected."
 msgstr "No preview image selected."
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/create.tsx:607
-#: app/routes/admin+/fragments+/edit.$id.tsx:921
+#: app/routes/admin+/fragments+/edit.$id.tsx:932
 msgid "Change preview image"
 msgstr "Change preview image"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/create.tsx:608
-#: app/routes/admin+/fragments+/edit.$id.tsx:922
+#: app/routes/admin+/fragments+/edit.$id.tsx:933
 msgid "Choose preview image"
 msgstr "Choose preview image"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/create.tsx:621
-#: app/routes/admin+/fragments+/edit.$id.tsx:935
+#: app/routes/admin+/fragments+/edit.$id.tsx:946
 msgid "Remove preview image"
 msgstr "Remove preview image"
 
@@ -2387,19 +2404,19 @@ msgstr "Open saved draft"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/create.tsx:651
-#: app/routes/admin+/fragments+/edit.$id.tsx:984
+#: app/routes/admin+/fragments+/edit.$id.tsx:995
 msgid "Unsaved changes"
 msgstr "Unsaved changes"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/create.tsx:663
-#: app/routes/admin+/fragments+/edit.$id.tsx:997
+#: app/routes/admin+/fragments+/edit.$id.tsx:1008
 msgid "Save draft"
 msgstr "Save draft"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/create.tsx:672
-#: app/routes/admin+/fragments+/edit.$id.tsx:1011
+#: app/routes/admin+/fragments+/edit.$id.tsx:1022
 msgid "Publish now"
 msgstr "Publish now"
 
@@ -2415,7 +2432,7 @@ msgstr "Create a new blog post or fragment"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/create.tsx:784
-#: app/routes/admin+/fragments+/edit.$id.tsx:1241
+#: app/routes/admin+/fragments+/edit.$id.tsx:1254
 msgid "Link preview image ID (optional)"
 msgstr "Link preview image ID (optional)"
 
@@ -2442,270 +2459,268 @@ msgid "Invalid request"
 msgstr "Invalid request"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:245
+#: app/routes/admin+/fragments+/edit.$id.tsx:251
 msgid "Published"
 msgstr "Published"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:247
+#: app/routes/admin+/fragments+/edit.$id.tsx:253
 msgid "Scheduled"
 msgstr "Scheduled"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:253
+#: app/routes/admin+/fragments+/edit.$id.tsx:259
 msgid "Draft changes"
 msgstr "Draft changes"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:265
+#: app/routes/admin+/fragments+/edit.$id.tsx:271
 msgid "No saved draft"
 msgstr "No saved draft"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:321
+#: app/routes/admin+/fragments+/edit.$id.tsx:327
 msgid "Enter a valid locale."
 msgstr "Enter a valid locale."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:330
+#: app/routes/admin+/fragments+/edit.$id.tsx:336
 msgid "That scheduled publication does not belong to this post."
 msgstr "That scheduled publication does not belong to this post."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:337
+#: app/routes/admin+/fragments+/edit.$id.tsx:343
 msgid "Schedule canceled"
 msgstr "Schedule canceled"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:338
+#: app/routes/admin+/fragments+/edit.$id.tsx:344
 msgid "The current public release was left unchanged."
 msgstr "The current public release was left unchanged."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:349
-#: app/routes/admin+/fragments+/edit.$id.tsx:709
+#: app/routes/admin+/fragments+/edit.$id.tsx:355
+#: app/routes/admin+/fragments+/edit.$id.tsx:715
 msgid "Post unpublished"
 msgstr "Post unpublished"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:350
+#: app/routes/admin+/fragments+/edit.$id.tsx:356
 msgid "The working translations remain available as a draft."
 msgstr "The working translations remain available as a draft."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:416
+#: app/routes/admin+/fragments+/edit.$id.tsx:422
 msgid "The selected translations are now part of the publication snapshot."
 msgstr "The selected translations are now part of the publication snapshot."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:422
+#: app/routes/admin+/fragments+/edit.$id.tsx:428
 msgid "Draft saved."
 msgstr "Draft saved."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:429
+#: app/routes/admin+/fragments+/edit.$id.tsx:435
 msgid "A newer translation was saved. Reload this page to recover your edits and review the latest version."
 msgstr "A newer translation was saved. Reload this page to recover your edits and review the latest version."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:434
+#: app/routes/admin+/fragments+/edit.$id.tsx:440
 msgid "Could not save the post."
 msgstr "Could not save the post."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:509
+#: app/routes/admin+/fragments+/edit.$id.tsx:515
 msgid "Post updated"
 msgstr "Post updated"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:510
+#: app/routes/admin+/fragments+/edit.$id.tsx:516
 msgid "Post \"{title}\" updated successfully."
 msgstr "Post \"{title}\" updated successfully."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:516
+#: app/routes/admin+/fragments+/edit.$id.tsx:522
 msgid "Failed to update post"
 msgstr "Failed to update post"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:658
+#: app/routes/admin+/fragments+/edit.$id.tsx:664
 msgid "English"
 msgstr "English"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:673
+#: app/routes/admin+/fragments+/edit.$id.tsx:679
 msgid "Edit Post <0/>"
 msgstr "Edit Post <0/>"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:683
+#: app/routes/admin+/fragments+/edit.$id.tsx:689
 msgid "Saving a draft leaves the public version unchanged."
 msgstr "Saving a draft leaves the public version unchanged."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:687
+#: app/routes/admin+/fragments+/edit.$id.tsx:693
 msgid " Saving your first draft adds {language} to this post."
 msgstr " Saving your first draft adds {language} to this post."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:695
+#: app/routes/admin+/fragments+/edit.$id.tsx:701
 msgid "Post archived"
 msgstr "Post archived"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:697
+#: app/routes/admin+/fragments+/edit.$id.tsx:703
 msgid "Post published <0/>"
 msgstr "Post published <0/>"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:711
+#: app/routes/admin+/fragments+/edit.$id.tsx:717
 msgid "Post draft"
 msgstr "Post draft"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:716
+#: app/routes/admin+/fragments+/edit.$id.tsx:722
 msgid "Post scheduled for <0/>"
 msgstr "Post scheduled for <0/>"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:769
+#: app/routes/admin+/fragments+/edit.$id.tsx:771
 msgid "English source"
 msgstr "English source"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:777
-#: app/routes/admin+/fragments+/edit.$id.tsx:783
+#: app/routes/admin+/fragments+/edit.$id.tsx:779
+#: app/routes/admin+/fragments+/edit.$id.tsx:785
 msgid "Saved English draft"
 msgstr "Saved English draft"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:778
-#: app/routes/admin+/fragments+/edit.$id.tsx:784
+#: app/routes/admin+/fragments+/edit.$id.tsx:780
+#: app/routes/admin+/fragments+/edit.$id.tsx:786
 msgid "Original English post"
 msgstr "Original English post"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:791
+#: app/routes/admin+/fragments+/edit.$id.tsx:801
 msgid "No English content yet."
 msgstr "No English content yet."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:859
-#: app/routes/admin+/fragments+/edit.$id.tsx:1260
+#: app/routes/admin+/fragments+/edit.$id.tsx:870
+#: app/routes/admin+/fragments+/edit.$id.tsx:1273
 msgid "Slug"
 msgstr "Slug"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:943
+#: app/routes/admin+/fragments+/edit.$id.tsx:954
 msgid "This archived post is available for editing drafts."
 msgstr "This archived post is available for editing drafts."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:946
+#: app/routes/admin+/fragments+/edit.$id.tsx:957
 msgid "Publishing now or scheduling includes all required languages. The other required languages use their last saved drafts."
 msgstr "Publishing now or scheduling includes all required languages. The other required languages use their last saved drafts."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:949
+#: app/routes/admin+/fragments+/edit.$id.tsx:960
 msgid "Publishing now or scheduling this translation also includes saved drafts for required languages that aren’t published yet."
 msgstr "Publishing now or scheduling this translation also includes saved drafts for required languages that aren’t published yet."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:952
+#: app/routes/admin+/fragments+/edit.$id.tsx:963
 msgid "Publishing now or scheduling updates {language}. Other languages keep their published versions."
 msgstr "Publishing now or scheduling updates {language}. Other languages keep their published versions."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:957
+#: app/routes/admin+/fragments+/edit.$id.tsx:968
 msgid " Publishing now or scheduling again replaces the current schedule for this post."
 msgstr " Publishing now or scheduling again replaces the current schedule for this post."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:967
+#: app/routes/admin+/fragments+/edit.$id.tsx:978
 msgid "New schedule date (your local time)"
 msgstr "New schedule date (your local time)"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:968
+#: app/routes/admin+/fragments+/edit.$id.tsx:979
 msgid "Schedule date (your local time)"
 msgstr "Schedule date (your local time)"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1023
+#: app/routes/admin+/fragments+/edit.$id.tsx:1034
 msgid "Schedule"
 msgstr "Schedule"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1036
+#: app/routes/admin+/fragments+/edit.$id.tsx:1047
 msgid "Cancel post schedule"
 msgstr "Cancel post schedule"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1048
+#: app/routes/admin+/fragments+/edit.$id.tsx:1059
 msgid "Unpublish post"
 msgstr "Unpublish post"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1063
+#: app/routes/admin+/fragments+/edit.$id.tsx:1074
 msgid "Statuses reflect saved drafts and releases."
 msgstr "Statuses reflect saved drafts and releases."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1082
+#: app/routes/admin+/fragments+/edit.$id.tsx:1093
 msgid "Required"
 msgstr "Required"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1083
+#: app/routes/admin+/fragments+/edit.$id.tsx:1094
 msgid "Optional"
 msgstr "Optional"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1087
+#: app/routes/admin+/fragments+/edit.$id.tsx:1098
 msgid " · Disabled in settings"
 msgstr " · Disabled in settings"
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:30
-#: app/content/site-copy.ts:155
-#: app/routes/admin+/fragments+/edit.$id.tsx:1091
-msgid "Editing"
-msgstr "Editing"
+#: app/routes/admin+/fragments+/edit.$id.tsx:1103
+msgid "Currently editing"
+msgstr "Currently editing"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1096
 #: app/routes/admin+/fragments+/edit.$id.tsx:1109
+#: app/routes/admin+/fragments+/edit.$id.tsx:1122
 msgid "Edit {language}"
 msgstr "Edit {language}"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1099
 #: app/routes/admin+/fragments+/edit.$id.tsx:1112
+#: app/routes/admin+/fragments+/edit.$id.tsx:1125
 msgid "Add {language}"
 msgstr "Add {language}"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1192
+#: app/routes/admin+/fragments+/edit.$id.tsx:1205
 msgid "Edit Post"
 msgstr "Edit Post"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1194
+#: app/routes/admin+/fragments+/edit.$id.tsx:1207
 msgid "Update your blog post or fragment"
 msgstr "Update your blog post or fragment"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1273
+#: app/routes/admin+/fragments+/edit.$id.tsx:1286
 msgid "Post is published. Edit the publish date?"
 msgstr "Post is published. Edit the publish date?"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1280
+#: app/routes/admin+/fragments+/edit.$id.tsx:1293
 msgid "Update publish date"
 msgstr "Update publish date"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1327
+#: app/routes/admin+/fragments+/edit.$id.tsx:1340
 msgid "Save Changes"
 msgstr "Save Changes"
 
@@ -2762,6 +2777,11 @@ msgid "Back to posts"
 msgstr "Back to posts"
 
 #. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/languages.tsx:73
+msgid "If a required language isn’t published yet, add a complete draft for it before publishing or scheduling. Changes here do not remove published posts or alter scheduled publications."
+msgstr "If a required language isn’t published yet, add a complete draft for it before publishing or scheduling. Changes here do not remove published posts or alter scheduled publications."
+
+#. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/languages.tsx:83
 msgid "Language saved."
 msgstr "Language saved."
@@ -2790,6 +2810,11 @@ msgstr "Left to right"
 #: app/routes/admin+/fragments+/languages.tsx:140
 msgid "Right to left"
 msgstr "Right to left"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/languages.tsx:149
+msgid "Language enabled"
+msgstr "Language enabled"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/languages.tsx:158
@@ -3542,6 +3567,12 @@ msgid "Software"
 msgstr "Software"
 
 #. js-lingui-explicit-id
+#: app/content/site-copy.ts:30
+#: app/content/site-copy.ts:155
+msgid "Editing"
+msgstr "Editing"
+
+#. js-lingui-explicit-id
 #: app/content/site-copy.ts:33
 msgid "Contact"
 msgstr "Contact"
@@ -3570,11 +3601,6 @@ msgstr "System"
 #: app/content/site-copy.ts:55
 msgid "Pagination"
 msgstr "Pagination"
-
-#. js-lingui-explicit-id
-#: app/content/site-copy.ts:58
-msgid "First page"
-msgstr "First page"
 
 #. js-lingui-explicit-id
 #: app/content/site-copy.ts:61
@@ -3818,6 +3844,12 @@ msgstr "{status} {details}"
 #: app/components/error-boundary.tsx:30
 msgid "Unknown Error"
 msgstr "Unknown Error"
+
+#. js-lingui-explicit-id
+#: app/components/link-preview-internal.tsx:73
+#: app/components/link-preview-static.tsx:45
+msgid "link"
+msgstr "link"
 
 #. js-lingui-explicit-id
 #: app/components/ui/sonner.tsx:12

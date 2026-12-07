@@ -20,7 +20,7 @@ import { MDXEditorComponent } from '#app/components/mdx/editor.tsx'
 import { Button } from '#app/components/ui/button'
 import { Label } from '#app/components/ui/label'
 import { StatusButton } from '#app/components/ui/status-button'
-import { i18n, uiLocale } from '#app/i18n/index.ts'
+import { getUiFormatLocale, i18n } from '#app/i18n/index.ts'
 import { Trans } from '#app/i18n/trans.tsx'
 import { getHints, useHints } from '#app/utils/client-hints.tsx'
 import { prisma } from '#app/utils/db.server'
@@ -96,10 +96,16 @@ type PostPreviewFields = {
 function publicationDateFormat(timeZone: string) {
 	const options = { dateStyle: 'medium', timeStyle: 'long' } as const
 	try {
-		return new Intl.DateTimeFormat(uiLocale, { ...options, timeZone })
+		return new Intl.DateTimeFormat(getUiFormatLocale(), {
+			...options,
+			timeZone,
+		})
 	} catch (error) {
 		if (!(error instanceof RangeError)) throw error
-		return new Intl.DateTimeFormat(uiLocale, { ...options, timeZone: 'UTC' })
+		return new Intl.DateTimeFormat(getUiFormatLocale(), {
+			...options,
+			timeZone: 'UTC',
+		})
 	}
 }
 
@@ -760,11 +766,7 @@ function V2EditPost({
 							}
 						>
 							{sourceEnglish ? (
-								<details
-									className="min-w-0 rounded-lg border px-4"
-									lang="en"
-									dir="ltr"
-								>
+								<details className="min-w-0 rounded-lg border px-4">
 									<summary className="cursor-pointer py-3 font-medium">
 										{i18n._('English source')}
 									</summary>
@@ -783,13 +785,22 @@ function V2EditPost({
 												? i18n._('Saved English draft')
 												: i18n._('Original English post')}
 										</p>
-										<p className="break-words font-medium">
+										<p className="break-words font-medium" lang="en" dir="ltr">
 											{sourceEnglish.title}
 										</p>
-										<p className="whitespace-pre-wrap break-words text-sm">
-											{sourceEnglish.content ||
-												i18n._('No English content yet.')}
-										</p>
+										{sourceEnglish.content ? (
+											<p
+												className="whitespace-pre-wrap break-words text-sm"
+												lang="en"
+												dir="ltr"
+											>
+												{sourceEnglish.content}
+											</p>
+										) : (
+											<p className="whitespace-pre-wrap break-words text-sm">
+												{i18n._('No English content yet.')}
+											</p>
+										)}
 									</div>
 								</details>
 							) : null}
@@ -1088,7 +1099,9 @@ function V2EditPost({
 										</p>
 									</div>
 									{editing ? (
-										<span className="text-sm">{i18n._('Editing')}</span>
+										<span className="text-sm">
+											{i18n._('Currently editing')}
+										</span>
 									) : language.enabled ? (
 										isPending ? (
 											<Button variant="outline" className="min-h-11" disabled>
@@ -1167,7 +1180,7 @@ function LegacyEditPost({
 			publishAt: post.publishAt
 				? formatDateStringForPostDefault(
 						// ensure if rendered on server that the date is in client TZ
-						new Date(post.publishAt.toLocaleString(uiLocale, { timeZone })),
+						new Date(post.publishAt.toLocaleString('en-US', { timeZone })),
 					)
 				: null,
 		},

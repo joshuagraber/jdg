@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import { Time } from './time.tsx'
 
 test.each([
+	['en', '16 August 2026'],
 	['fr', '16 août 2026'],
 	['ar-EG', '١٦ أغسطس ٢٠٢٦'],
 ])(

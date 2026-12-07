@@ -146,7 +146,7 @@ function LanguageForm({
 					name="enabled"
 					defaultChecked={language?.enabled ?? true}
 				/>
-				<Label htmlFor={`${id}-enabled`}>{i18n._('Enabled')}</Label>
+				<Label htmlFor={`${id}-enabled`}>{i18n._('Language enabled')}</Label>
 			</div>
 			<div className="flex items-center gap-2">
 				<Checkbox
