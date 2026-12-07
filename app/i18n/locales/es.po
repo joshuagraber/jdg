@@ -235,22 +235,22 @@ msgid "At least one translation is required before publishing."
 msgstr "Se requiere al menos una traducción antes de publicar."
 
 #. js-lingui-explicit-id
-#: app/utils/publication.server.ts:595
+#: app/utils/publication.server.ts:598
 msgid "Translation {locale} is missing."
 msgstr "Falta la traducción de {locale}."
 
 #. js-lingui-explicit-id
-#: app/utils/publication.server.ts:696
+#: app/utils/publication.server.ts:702
 msgid "Publication event was not found."
 msgstr "No se encontró el evento de publicación."
 
 #. js-lingui-explicit-id
-#: app/utils/publication.server.ts:700
+#: app/utils/publication.server.ts:706
 msgid "Only future publication events can be canceled."
 msgstr "Solo se pueden cancelar eventos de publicación futuros."
 
 #. js-lingui-explicit-id
-#: app/utils/publication.server.ts:709
+#: app/utils/publication.server.ts:715
 msgid "Publication event was already canceled."
 msgstr "El evento de publicación ya se canceló."
 
