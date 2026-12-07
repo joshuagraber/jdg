@@ -39,7 +39,7 @@ jobs:
           field: 'app'
 
       - name: 🎈 Setup Fly
-        uses: superfly/flyctl-actions/setup-flyctl@1.5
+        uses: superfly/flyctl-actions/setup-flyctl@1.6
 
       - name: 🏷 Determine release version
         id: release
