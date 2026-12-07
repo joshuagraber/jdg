@@ -218,6 +218,44 @@ test('keeps the live per-locale snapshot stable while a draft changes', async ()
 	).toMatchObject({ content: 'new working English content', version: 2 })
 })
 
+test('refreshes cached fragments when their publication date is corrected', async () => {
+	const fixture = await makeFixture()
+	await saveEnglish(fixture, 'English', 0)
+	await saveFrench(fixture, 'Français', 0)
+	const published = await publishPost({
+		postId: fixture.postId,
+		createdById: fixture.actorId,
+		locales: ['en', 'fr'],
+		effectiveAt: new Date('2020-03-02T00:00:00.000Z'),
+	})
+	const correctedDate = new Date('2020-03-01T00:00:00.000Z')
+	const beforeSlug = await getCachedFragmentBySlug({
+		slug: fixture.frSlug,
+		locale: 'fr',
+	})
+	const beforeIndex = await getCachedFragmentsIndex({
+		top: 5,
+		skip: 0,
+		locale: 'fr',
+	})
+	expect(beforeSlug.post.publishAt).toBe('2020-03-02T00:00:00.000Z')
+	expect(beforeIndex.posts[0]?.publishAt).toBe('2020-03-02T00:00:00.000Z')
+	await prisma.postReleaseEntry.update({
+		where: {
+			releaseId_locale: { releaseId: published.release.id, locale: 'fr' },
+		},
+		data: { publishedAt: correctedDate },
+	})
+	expect(
+		(await getCachedFragmentBySlug({ slug: fixture.frSlug, locale: 'fr' })).post
+			.publishAt,
+	).toBe(correctedDate.toISOString())
+	expect(
+		(await getCachedFragmentsIndex({ top: 5, skip: 0, locale: 'fr' })).posts[0]
+			?.publishAt,
+	).toBe(correctedDate.toISOString())
+})
+
 test('records release media and rejects an unavailable asset without changing the live revision', async () => {
 	const fixture = await makeFixture()
 	const vtt = 'WEBVTT\n\n00:00.000 --> 00:01.000\n[Wind blows]'
@@ -979,7 +1017,7 @@ test('an optional release checks the working version of any required translation
 	])
 })
 
-test('adds an optional French translation without changing English publication date or snapshot', async () => {
+test('a later translation uses the English publication date without changing its snapshot', async () => {
 	const fixture = await makeFixture()
 	const englishDate = new Date('2020-03-01T00:00:00.000Z')
 	const frenchDate = new Date('2020-03-02T00:00:00.000Z')
@@ -1022,7 +1060,7 @@ test('adds an optional French translation without changing English publication d
 
 	expect(release?.entries).toEqual([
 		expect.objectContaining({ locale: 'en', publishedAt: englishDate }),
-		expect.objectContaining({ locale: 'fr', publishedAt: frenchDate }),
+		expect.objectContaining({ locale: 'fr', publishedAt: englishDate }),
 	])
 	expect(english).toMatchObject({
 		content: 'Original English',
@@ -1031,8 +1069,26 @@ test('adds an optional French translation without changing English publication d
 	expect(english?.revisionId).toBe(firstEnglish?.revisionId)
 	expect(french).toMatchObject({
 		content: 'Ajout français',
-		publishAt: frenchDate,
+		publishAt: englishDate,
 	})
+	await saveFrench(fixture, 'Français modifié', 1)
+	const third = await publishPost({
+		postId: fixture.postId,
+		createdById: fixture.actorId,
+		locales: ['fr'],
+		effectiveAt: now,
+		expectedVersions: { fr: 2, en: 1 },
+	})
+	const updatedFrench = await getPublicFragmentBySlug({
+		slug: fixture.frSlug,
+		locale: 'fr',
+		now,
+	})
+	expect(updatedFrench).toMatchObject({
+		content: 'Français modifié',
+		publishAt: englishDate,
+	})
+	expect(third.release.id).not.toBe(second.release.id)
 	const alternates = await getPublicFragmentAlternates({
 		releaseId: second.release.id,
 	})

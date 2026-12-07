@@ -71,6 +71,7 @@ function getPublicFragmentSlugCacheKey({
 	locale,
 	eventId,
 	effectiveAt,
+	publishedAt,
 	nextEventId,
 	nextEffectiveAt,
 }: {
@@ -78,6 +79,7 @@ function getPublicFragmentSlugCacheKey({
 	locale: string
 	eventId: string
 	effectiveAt: Date | number
+	publishedAt: Date
 	nextEventId: string | null
 	nextEffectiveAt: Date | number | null
 }) {
@@ -87,7 +89,7 @@ function getPublicFragmentSlugCacheKey({
 		nextEffectiveAt instanceof Date
 			? nextEffectiveAt.getTime()
 			: (nextEffectiveAt ?? 0)
-	return `${PUBLIC_FRAGMENT_SLUG_CACHE_PREFIX}:${locale}:${slug}:event:${eventId}:effectiveAt:${effectiveAtMs}:nextEvent:${nextEventId ?? 'none'}:nextEffectiveAt:${nextEffectiveAtMs}`
+	return `${PUBLIC_FRAGMENT_SLUG_CACHE_PREFIX}:${locale}:${slug}:event:${eventId}:effectiveAt:${effectiveAtMs}:publishedAt:${publishedAt.getTime()}:nextEvent:${nextEventId ?? 'none'}:nextEffectiveAt:${nextEffectiveAtMs}`
 }
 
 function getPublicFragmentsIndexCacheKey({
@@ -138,6 +140,7 @@ export async function getCachedPublicFragmentBySlug({
 			locale,
 			eventId: post.eventId,
 			effectiveAt: post.eventEffectiveAt,
+			publishedAt: post.publishAt,
 			nextEventId: version.nextEventId,
 			nextEffectiveAt: version.nextEffectiveAt,
 		}),

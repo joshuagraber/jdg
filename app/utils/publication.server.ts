@@ -585,7 +585,10 @@ export async function publishPost({
 						locale,
 						revisionId: inheritedRevision.id,
 						required: required.has(locale),
-						publishedAt: publishedAtByLocale.get(locale) ?? effectiveAt,
+						publishedAt:
+							publishedAtByLocale.get('en') ??
+							publishedAtByLocale.get(locale) ??
+							effectiveAt,
 					},
 				})
 				continue
@@ -626,7 +629,10 @@ export async function publishPost({
 					locale,
 					revisionId: revision.id,
 					required: required.has(locale),
-					publishedAt: publishedAtByLocale.get(locale) ?? effectiveAt,
+					publishedAt:
+						publishedAtByLocale.get('en') ??
+						publishedAtByLocale.get(locale) ??
+						effectiveAt,
 				},
 			})
 		}
