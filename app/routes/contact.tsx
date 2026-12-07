@@ -25,19 +25,21 @@ export const meta: MetaFunction = () => [
 	{ title: `${siteCopy.contact.title} | ${siteCopy.site.name}` },
 ]
 
-const requiredString = () =>
+const requiredString = (message: string) =>
 	z.string({
-		error: (issue) =>
-			issue.input === undefined
-				? i18n._('Invalid input: expected string, received undefined')
-				: undefined,
+		error: (issue) => (issue.input === undefined ? message : undefined),
 	})
 
 const getContactFormSchema = () =>
 	z.object({
-		name: requiredString().min(1, siteCopy.contact.validation.nameRequired),
-		email: requiredString().email(siteCopy.contact.validation.emailInvalid),
-		message: requiredString().min(
+		name: requiredString(siteCopy.contact.validation.nameRequired).min(
+			1,
+			siteCopy.contact.validation.nameRequired,
+		),
+		email: requiredString(siteCopy.contact.validation.emailRequired).email(
+			siteCopy.contact.validation.emailInvalid,
+		),
+		message: requiredString(siteCopy.contact.validation.messageRequired).min(
 			1,
 			siteCopy.contact.validation.messageRequired,
 		),

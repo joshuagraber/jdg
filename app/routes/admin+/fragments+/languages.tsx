@@ -71,7 +71,7 @@ export default function Languages() {
 			</div>
 			<p>
 				{i18n._(
-					'Required languages must be ready before a new release. Changes do not remove published posts or alter scheduled releases.',
+					'If a required language isn’t published yet, add a complete draft for it before publishing or scheduling. Changes here do not remove published posts or alter scheduled publications.',
 				)}
 			</p>
 			{result && 'error' in result ? (
@@ -155,7 +155,7 @@ function LanguageForm({
 					defaultChecked={language?.requiredByDefault ?? false}
 				/>
 				<Label htmlFor={`${id}-required`}>
-					{i18n._('Required for new releases')}
+					{i18n._('Required for new publications')}
 				</Label>
 			</div>
 			<Button type="submit">{i18n._('Save language')}</Button>

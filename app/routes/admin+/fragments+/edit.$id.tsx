@@ -944,13 +944,13 @@ function V2EditPost({
 								: requiresOtherDrafts
 									? requiredLocales.includes(locale)
 										? i18n._(
-												'Publishing or scheduling releases all required languages together, using the saved drafts for the other required languages.',
+												'Publishing now or scheduling includes all required languages. The other required languages use their last saved drafts.',
 											)
 										: i18n._(
-												'Publishing or scheduling this translation also includes saved drafts for required languages that aren’t published yet.',
+												'Publishing now or scheduling this translation also includes saved drafts for required languages that aren’t published yet.',
 											)
 									: i18n._(
-											'Publishing or scheduling updates {language}. Other languages keep their published versions.',
+											'Publishing now or scheduling updates {language}. Other languages keep their published versions.',
 											{ language: languageLabel },
 										)}
 							{scheduledEvent

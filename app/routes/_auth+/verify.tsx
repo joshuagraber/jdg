@@ -57,7 +57,7 @@ export default function VerifyRoute() {
 		<>
 			<h1 className="text-h1">{i18n._('Check your email')}</h1>
 			<p className="mt-3 text-body-md text-muted-foreground">
-				{i18n._("We've sent you a code to verify your email address.")}
+				{i18n._('Enter the code we sent to your email.')}
 			</p>
 		</>
 	)
@@ -137,7 +137,7 @@ export default function VerifyRoute() {
 							type="submit"
 							disabled={isPending}
 						>
-							{i18n._('Submit')}
+							{i18n._('Verify code')}
 						</StatusButton>
 					</Form>
 				</div>

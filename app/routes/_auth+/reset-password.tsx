@@ -94,7 +94,7 @@ export default function ResetPasswordPage() {
 			<div className="text-center">
 				<h1 className="text-h1">{i18n._('Password Reset')}</h1>
 				<p className="mt-3 text-body-md text-muted-foreground">
-					{i18n._('Hi, {username}. No worries. It happens all the time.', {
+					{i18n._('Hi, {username}. Choose a new password.', {
 						username: data.resetPasswordUsername,
 					})}
 				</p>

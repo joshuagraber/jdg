@@ -277,7 +277,7 @@ function MathewsAlgorithmInteractive() {
 					<ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
 						<li>
 							{i18n._(
-								'Use each row as a set, with each cell holding an element equivalent to the others in its column.',
+								'Put each set in a row. Arrange the elements so items in the same column have equivalent roles.',
 							)}
 						</li>
 						<li>

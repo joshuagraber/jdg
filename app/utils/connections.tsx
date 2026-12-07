@@ -52,8 +52,8 @@ export function ProviderConnectionForm({
 						{type === 'Connect'
 							? i18n._('Connect with {provider}', { provider: label })
 							: type === 'Login'
-								? i18n._('Login with {provider}', { provider: label })
-								: i18n._('Signup with {provider}', { provider: label })}
+								? i18n._('Log in with {provider}', { provider: label })
+								: i18n._('Sign up with {provider}', { provider: label })}
 					</span>
 				</span>
 			</StatusButton>

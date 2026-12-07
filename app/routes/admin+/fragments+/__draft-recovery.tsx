@@ -588,7 +588,7 @@ export function DraftRecoveryFields({
 					{draft.storageFailed ? (
 						<p>
 							{i18n._(
-								'This browser could not store your changes for recovery.',
+								'Your changes may be lost if you close or reload this page. Save your draft when you can.',
 							)}
 						</p>
 					) : null}

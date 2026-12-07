@@ -8,19 +8,29 @@ import { i18n } from '#app/i18n/index.ts'
 import { type action as deletePostAction } from '#app/routes/admin+/fragments+/delete.tsx'
 import { type action as deletePostImageAction } from '#app/routes/admin+/fragments+/images.delete.tsx'
 
-export function DeletePost({ postId }: { postId: string }) {
+export function DeletePost({
+	postId,
+	publicationMode,
+}: {
+	postId: string
+	publicationMode: boolean
+}) {
 	const [showConfirmation, setShowConfirmation] = useState(false)
 	const deleteFetcher = useFetcher<typeof deletePostAction>()
 
 	React.useEffect(() => {
 		if (deleteFetcher.data) {
 			toast.success(
-				i18n._('Post "{title}" deleted successfully', {
-					title: deleteFetcher.data.title,
-				}),
+				publicationMode
+					? i18n._('Post "{title}" archived.', {
+							title: deleteFetcher.data.title,
+						})
+					: i18n._('Post "{title}" deleted.', {
+							title: deleteFetcher.data.title,
+						}),
 			)
 		}
-	}, [deleteFetcher])
+	}, [deleteFetcher, publicationMode])
 
 	return (
 		<deleteFetcher.Form method="POST" action="/admin/fragments/delete">
@@ -30,11 +40,19 @@ export function DeletePost({ postId }: { postId: string }) {
 					variant="destructive"
 					type="button"
 				>
-					<Icon name="trash" /> {i18n._('Delete')}
+					<Icon name="trash" />{' '}
+					{publicationMode ? i18n._('Archive post') : i18n._('Delete post')}
 				</Button>
 			)}
 			{showConfirmation && (
 				<div className="flex flex-col items-end">
+					<p className="text-sm">
+						{publicationMode
+							? i18n._(
+									'This removes the post from the site and cancels scheduled publications. Its drafts and history are kept.',
+								)
+							: i18n._('This permanently deletes the post.')}
+					</p>
 					<div className="flex gap-2">
 						<StatusButton
 							variant="destructive"
@@ -44,14 +62,14 @@ export function DeletePost({ postId }: { postId: string }) {
 							status={deleteFetcher.state === 'submitting' ? 'pending' : 'idle'}
 						>
 							<Icon name="trash" />
-							{i18n._('Confirm')}
+							{publicationMode ? i18n._('Archive post') : i18n._('Delete post')}
 						</StatusButton>
 						<Button
 							variant="default"
 							type="button"
 							onClick={() => setShowConfirmation(false)}
 						>
-							{i18n._('No, cancel')}
+							{i18n._('Cancel')}
 						</Button>
 					</div>
 				</div>

@@ -53,7 +53,7 @@ export async function handleVerification({
 
 	void sendEmail({
 		to: preUpdateUser.email,
-		subject: i18n._('Epic Stack email changed'),
+		subject: i18n._('Your account email has changed'),
 		react: <EmailChangeNoticeEmail userId={user.id} />,
 	})
 
@@ -99,12 +99,13 @@ export function EmailChangeEmail({
 					<E.Text>{i18n._('Or click the link:')}</E.Text>
 				</p>
 				<E.Link href={verifyUrl}>{verifyUrl}</E.Link>
+				<E.Text>{i18n._('This code expires in 10 minutes.')}</E.Text>
 			</E.Container>
 		</E.Html>
 	)
 }
 
-function EmailChangeNoticeEmail({ userId }: { userId: string }) {
+export function EmailChangeNoticeEmail({ userId }: { userId: string }) {
 	return (
 		<E.Html lang="en" dir="ltr">
 			<E.Container>
@@ -120,9 +121,12 @@ function EmailChangeNoticeEmail({ userId }: { userId: string }) {
 				</p>
 				<p>
 					<E.Text>
-						{i18n._(
-							'If you changed your email address, then you can safely ignore this. But if you did not change your email address, then please contact support immediately.',
-						)}
+						<Trans
+							id="If you didn't change your email address, please <0>get in touch</0> immediately."
+							components={{
+								0: <E.Link href="https://www.joshuadgraber.com/contact" />,
+							}}
+						/>
 					</E.Text>
 				</p>
 				<p>

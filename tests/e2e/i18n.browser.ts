@@ -155,9 +155,7 @@ test('English and pseudo documents use separate catalogs and hydrate with their 
 			name: await withPseudoUi(() => i18n._('Send message')),
 		})
 		await submit.click()
-		const requiredError = await withPseudoUi(() =>
-			i18n._('Invalid input: expected string, received undefined'),
-		)
+		const requiredError = await withPseudoUi(() => i18n._('Enter your name.'))
 		await expect(
 			page.getByText(requiredError, { exact: true }).first(),
 		).toBeVisible()

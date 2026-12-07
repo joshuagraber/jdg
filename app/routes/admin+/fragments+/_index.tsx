@@ -218,7 +218,10 @@ export default function AdminPosts() {
 										{i18n._('Edit')}
 									</Link>
 								</Button>
-								<DeletePost postId={post.id} />
+								<DeletePost
+									postId={post.id}
+									publicationMode={publicationMode}
+								/>
 							</div>
 						</div>
 					))}

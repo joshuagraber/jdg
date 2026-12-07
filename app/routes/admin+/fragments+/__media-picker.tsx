@@ -239,9 +239,17 @@ function MediaPicker({
 							</div>
 						) : (
 							<p className="py-8 text-center text-sm text-muted-foreground">
-								{media === 'image'
-									? i18n._('No images found.')
-									: i18n._('No videos found.')}
+								{query.trim()
+									? media === 'image'
+										? i18n._('No images match “{query}”.', {
+												query: query.trim(),
+											})
+										: i18n._('No videos match “{query}”.', {
+												query: query.trim(),
+											})
+									: media === 'image'
+										? i18n._('No images in your library yet.')
+										: i18n._('No videos in your library yet.')}
 							</p>
 						)}
 						{!loading && data && (page > 1 || totalPages > 1) ? (

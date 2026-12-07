@@ -78,7 +78,7 @@ export const siteCopy = {
 		},
 		get aside() {
 			return i18n._(
-				"This is a home for sharing creative work I’m playing with and thinking through, and sharing projects I'm proud of.",
+				"This is a home for creative work I’m playing with, ideas I’m thinking through, and projects I'm proud of.",
 			)
 		},
 		get writingLabel() {
@@ -185,7 +185,7 @@ export const siteCopy = {
 		},
 		get availability() {
 			return i18n._(
-				'I’m occasionally available for engineering projects on a freelance basis.',
+				'I’m occasionally available for freelance engineering projects.',
 			)
 		},
 		get sayHello() {
@@ -208,20 +208,23 @@ export const siteCopy = {
 			return i18n._('What is your email address?')
 		},
 		get message() {
-			return i18n._('What is your comment or question?')
+			return i18n._('What would you like to talk about?')
 		},
 		get submit() {
 			return i18n._('Send message')
 		},
 		validation: {
 			get nameRequired() {
-				return i18n._('Name is required')
+				return i18n._('Enter your name.')
 			},
 			get emailInvalid() {
-				return i18n._('Invalid email address')
+				return i18n._('Enter a valid email address.')
+			},
+			get emailRequired() {
+				return i18n._('Enter your email address.')
 			},
 			get messageRequired() {
-				return i18n._('Message is required')
+				return i18n._('Enter a message.')
 			},
 		},
 		get sentTitle() {

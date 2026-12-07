@@ -46,17 +46,12 @@ const DeleteImageSchema = z.object({
 const NewImageSchema = z.object({
 	intent: z.literal('submit'),
 	photoFile: z
-		.instanceof(File, {
-			error: (issue) =>
-				typeof issue.input === 'string'
-					? i18n._('Invalid input: expected File, received string')
-					: undefined,
-		})
+		.instanceof(File, { error: () => i18n._('Choose an image to upload.') })
 		.refine((file) => file.size > 0, {
-			error: () => i18n._('Image is required'),
+			error: () => i18n._('Choose an image to upload.'),
 		})
 		.refine((file) => file.size <= MAX_SIZE, {
-			error: () => i18n._('Image size must be less than 3MB'),
+			error: () => i18n._('Choose an image of 3 MB or less.'),
 		}),
 })
 

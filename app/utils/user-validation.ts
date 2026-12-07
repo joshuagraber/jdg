@@ -9,11 +9,14 @@ export const UsernameSchema = z
 		error: (issue) =>
 			issue.input === undefined ? i18n._('Username is required') : undefined,
 	})
-	.min(USERNAME_MIN_LENGTH, { error: () => i18n._('Username is too short') })
-	.max(USERNAME_MAX_LENGTH, { error: () => i18n._('Username is too long') })
+	.min(USERNAME_MIN_LENGTH, {
+		error: () => i18n._('Use at least 3 characters.'),
+	})
+	.max(USERNAME_MAX_LENGTH, {
+		error: () => i18n._('Use no more than 20 characters.'),
+	})
 	.regex(/^[a-zA-Z0-9_]+$/, {
-		error: () =>
-			i18n._('Username can only include letters, numbers, and underscores'),
+		error: () => i18n._('Use only letters, numbers, or underscores.'),
 	})
 	// users can type the username in any case, but we store it in lowercase
 	.transform((value) => value.toLowerCase())
@@ -23,8 +26,8 @@ export const PasswordSchema = z
 		error: (issue) =>
 			issue.input === undefined ? i18n._('Password is required') : undefined,
 	})
-	.min(6, { error: () => i18n._('Password is too short') })
-	.max(100, { error: () => i18n._('Password is too long') })
+	.min(6, { error: () => i18n._('Use at least 6 characters.') })
+	.max(100, { error: () => i18n._('Use no more than 100 characters.') })
 export const NameSchema = z
 	.string({
 		error: (issue) =>
@@ -59,12 +62,12 @@ export const VerificationCodeSchema = z
 	.string({
 		error: (issue) =>
 			issue.input === undefined
-				? i18n._('Invalid input: expected string, received undefined')
+				? i18n._('Enter the six-character code.')
 				: undefined,
 	})
 	.min(6, {
-		error: () => i18n._('Too small: expected string to have >=6 characters'),
+		error: () => i18n._('Enter the six-character code.'),
 	})
 	.max(6, {
-		error: () => i18n._('Too big: expected string to have <=6 characters'),
+		error: () => i18n._('Enter the six-character code.'),
 	})

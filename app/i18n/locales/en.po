@@ -8,6 +8,26 @@ msgstr ""
 "Language: en\n"
 
 #. js-lingui-explicit-id
+#: app/utils/user-validation.ts:13
+msgid "Use at least 3 characters."
+msgstr "Use at least 3 characters."
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:16
+msgid "Use no more than 20 characters."
+msgstr "Use no more than 20 characters."
+
+#. js-lingui-explicit-id
+#: app/utils/user-validation.ts:19
+msgid "Use only letters, numbers, or underscores."
+msgstr "Use only letters, numbers, or underscores."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/languages.tsx:73
+msgid "If a required language isn’t published yet, add a complete draft for it before publishing or scheduling. Changes here do not remove published posts or alter scheduled publications."
+msgstr "If a required language isn’t published yet, add a complete draft for it before publishing or scheduling. Changes here do not remove published posts or alter scheduled publications."
+
+#. js-lingui-explicit-id
 #: app/root.tsx:182
 msgid "{name}: {description}"
 msgstr "{name}: {description}"
@@ -29,13 +49,13 @@ msgstr "Connect with {provider}"
 
 #. js-lingui-explicit-id
 #: app/utils/connections.tsx:55
-msgid "Login with {provider}"
-msgstr "Login with {provider}"
+msgid "Log in with {provider}"
+msgstr "Log in with {provider}"
 
 #. js-lingui-explicit-id
 #: app/utils/connections.tsx:56
-msgid "Signup with {provider}"
-msgstr "Signup with {provider}"
+msgid "Sign up with {provider}"
+msgstr "Sign up with {provider}"
 
 #. js-lingui-explicit-id
 #: app/utils/contact-email.server.tsx:17
@@ -255,95 +275,67 @@ msgid "Username is required"
 msgstr "Username is required"
 
 #. js-lingui-explicit-id
-#: app/utils/user-validation.ts:12
-msgid "Username is too short"
-msgstr "Username is too short"
-
-#. js-lingui-explicit-id
-#: app/utils/user-validation.ts:13
-msgid "Username is too long"
-msgstr "Username is too long"
-
-#. js-lingui-explicit-id
-#: app/utils/user-validation.ts:16
-msgid "Username can only include letters, numbers, and underscores"
-msgstr "Username can only include letters, numbers, and underscores"
-
-#. js-lingui-explicit-id
-#: app/utils/user-validation.ts:24
+#: app/utils/user-validation.ts:27
 msgid "Password is required"
 msgstr "Password is required"
 
 #. js-lingui-explicit-id
-#: app/utils/user-validation.ts:26
-msgid "Password is too short"
-msgstr "Password is too short"
+#: app/utils/user-validation.ts:29
+msgid "Use at least 6 characters."
+msgstr "Use at least 6 characters."
 
 #. js-lingui-explicit-id
-#: app/utils/user-validation.ts:27
-msgid "Password is too long"
-msgstr "Password is too long"
+#: app/utils/user-validation.ts:30
+msgid "Use no more than 100 characters."
+msgstr "Use no more than 100 characters."
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:218
-#: app/utils/user-validation.ts:31
+#: app/utils/user-validation.ts:34
 msgid "Name is required"
 msgstr "Name is required"
 
 #. js-lingui-explicit-id
-#: app/utils/user-validation.ts:33
+#: app/utils/user-validation.ts:36
 msgid "Name is too short"
 msgstr "Name is too short"
 
 #. js-lingui-explicit-id
-#: app/utils/user-validation.ts:34
+#: app/utils/user-validation.ts:37
 msgid "Name is too long"
 msgstr "Name is too long"
 
 #. js-lingui-explicit-id
-#: app/utils/user-validation.ts:38
+#: app/utils/user-validation.ts:41
 msgid "Email is required"
 msgstr "Email is required"
 
 #. js-lingui-explicit-id
-#: app/utils/user-validation.ts:40
+#: app/utils/user-validation.ts:43
 msgid "Email is invalid"
 msgstr "Email is invalid"
 
 #. js-lingui-explicit-id
-#: app/utils/user-validation.ts:41
+#: app/utils/user-validation.ts:44
 msgid "Email is too short"
 msgstr "Email is too short"
 
 #. js-lingui-explicit-id
-#: app/utils/user-validation.ts:42
+#: app/utils/user-validation.ts:45
 msgid "Email is too long"
 msgstr "Email is too long"
 
 #. js-lingui-explicit-id
 #: app/routes/settings+/profile.password.tsx:46
-#: app/utils/user-validation.ts:53
+#: app/utils/user-validation.ts:56
 msgid "The passwords must match"
 msgstr "The passwords must match"
 
 #. js-lingui-explicit-id
-#: app/routes/contact.tsx:32
-#: app/routes/test.components.tsx:85
-#: app/utils/user-validation.ts:62
-msgid "Invalid input: expected string, received undefined"
-msgstr "Invalid input: expected string, received undefined"
-
-#. js-lingui-explicit-id
-#: app/routes/test.components.tsx:98
-#: app/utils/user-validation.ts:66
-msgid "Too small: expected string to have >=6 characters"
-msgstr "Too small: expected string to have >=6 characters"
-
-#. js-lingui-explicit-id
-#: app/routes/test.components.tsx:99
+#: app/utils/user-validation.ts:65
 #: app/utils/user-validation.ts:69
-msgid "Too big: expected string to have <=6 characters"
-msgstr "Too big: expected string to have <=6 characters"
+#: app/utils/user-validation.ts:72
+msgid "Enter the six-character code."
+msgstr "Enter the six-character code."
 
 #. js-lingui-explicit-id
 #: app/utils/webvtt.ts:36
@@ -411,12 +403,12 @@ msgid "Back to home"
 msgstr "Back to home"
 
 #. js-lingui-explicit-id
-#: app/routes/contact.tsx:72
+#: app/routes/contact.tsx:74
 msgid "Message rejected"
 msgstr "Message rejected"
 
 #. js-lingui-explicit-id
-#: app/routes/contact.tsx:82
+#: app/routes/contact.tsx:84
 msgid "New Contact Form Submission from {name}"
 msgstr "New Contact Form Submission from {name}"
 
@@ -464,8 +456,8 @@ msgstr "Instructions"
 
 #. js-lingui-explicit-id
 #: app/routes/experiments.mathews-algorithm.tsx:279
-msgid "Use each row as a set, with each cell holding an element equivalent to the others in its column."
-msgstr "Use each row as a set, with each cell holding an element equivalent to the others in its column."
+msgid "Put each set in a row. Arrange the elements so items in the same column have equivalent roles."
+msgstr "Put each set in a row. Arrange the elements so items in the same column have equivalent roles."
 
 #. js-lingui-explicit-id
 #: app/routes/experiments.mathews-algorithm.tsx:284
@@ -521,9 +513,24 @@ msgid "Test components | JDG"
 msgstr "Test components | JDG"
 
 #. js-lingui-explicit-id
+#: app/routes/test.components.tsx:85
+msgid "Invalid input: expected string, received undefined"
+msgstr "Invalid input: expected string, received undefined"
+
+#. js-lingui-explicit-id
 #: app/routes/test.components.tsx:93
 msgid "Too small: expected string to have >=2 characters"
 msgstr "Too small: expected string to have >=2 characters"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:98
+msgid "Too small: expected string to have >=6 characters"
+msgstr "Too small: expected string to have >=6 characters"
+
+#. js-lingui-explicit-id
+#: app/routes/test.components.tsx:99
+msgid "Too big: expected string to have <=6 characters"
+msgstr "Too big: expected string to have <=6 characters"
 
 #. js-lingui-explicit-id
 #: app/routes/test.components.tsx:120
@@ -578,7 +585,6 @@ msgid "Code"
 msgstr "Code"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/verify.tsx:140
 #: app/routes/settings+/profile.two-factor.verify.tsx:212
 #: app/routes/test.components.tsx:179
 msgid "Submit"
@@ -807,8 +813,8 @@ msgstr "You must submit the code on the same device that requested the email cha
 
 #. js-lingui-explicit-id
 #: app/routes/settings+/profile.change-email.server.tsx:56
-msgid "Epic Stack email changed"
-msgstr "Epic Stack email changed"
+msgid "Your account email has changed"
+msgstr "Your account email has changed"
 
 #. js-lingui-explicit-id
 #: app/routes/settings+/profile.change-email.server.tsx:63
@@ -838,22 +844,28 @@ msgid "Or click the link:"
 msgstr "Or click the link:"
 
 #. js-lingui-explicit-id
-#: app/routes/settings+/profile.change-email.server.tsx:112
+#: app/routes/_auth+/forgot-password.tsx:128
+#: app/routes/settings+/profile.change-email.server.tsx:102
+msgid "This code expires in 10 minutes."
+msgstr "This code expires in 10 minutes."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.change-email.server.tsx:113
 msgid "Your JDG email has been changed"
 msgstr "Your JDG email has been changed"
 
 #. js-lingui-explicit-id
-#: app/routes/settings+/profile.change-email.server.tsx:116
+#: app/routes/settings+/profile.change-email.server.tsx:117
 msgid "We're writing to let you know that your JDG email has been changed."
 msgstr "We're writing to let you know that your JDG email has been changed."
 
 #. js-lingui-explicit-id
-#: app/routes/settings+/profile.change-email.server.tsx:123
-msgid "If you changed your email address, then you can safely ignore this. But if you did not change your email address, then please contact support immediately."
-msgstr "If you changed your email address, then you can safely ignore this. But if you did not change your email address, then please contact support immediately."
+#: app/routes/settings+/profile.change-email.server.tsx:124
+msgid "If you didn't change your email address, please <0>get in touch</0> immediately."
+msgstr "If you didn't change your email address, please <0>get in touch</0> immediately."
 
 #. js-lingui-explicit-id
-#: app/routes/settings+/profile.change-email.server.tsx:129
+#: app/routes/settings+/profile.change-email.server.tsx:133
 msgid "Your Account ID: {userId}"
 msgstr "Your Account ID: {userId}"
 
@@ -1020,8 +1032,7 @@ msgstr "You must be authenticated to sign out of other sessions"
 
 #. js-lingui-explicit-id
 #: app/routes/settings+/profile.index.tsx:329
-#: app/routes/settings+/profile.index.tsx:371
-#: app/routes/settings+/profile.photo.tsx:255
+#: app/routes/settings+/profile.photo.tsx:250
 #: app/routes/settings+/profile.two-factor.disable.tsx:62
 msgid "Are you sure?"
 msgstr "Are you sure?"
@@ -1038,18 +1049,23 @@ msgstr "This is your only session"
 
 #. js-lingui-explicit-id
 #: app/routes/settings+/profile.index.tsx:348
-msgid "Data Deleted"
-msgstr "Data Deleted"
+msgid "Account deleted"
+msgstr "Account deleted"
 
 #. js-lingui-explicit-id
 #: app/routes/settings+/profile.index.tsx:349
-msgid "All of your data has been deleted"
-msgstr "All of your data has been deleted"
+msgid "Your account has been deleted."
+msgstr "Your account has been deleted."
+
+#. js-lingui-explicit-id
+#: app/routes/settings+/profile.index.tsx:371
+msgid "Permanently delete account"
+msgstr "Permanently delete account"
 
 #. js-lingui-explicit-id
 #: app/routes/settings+/profile.index.tsx:372
-msgid "Delete all your data"
-msgstr "Delete all your data"
+msgid "Delete account"
+msgstr "Delete account"
 
 #. js-lingui-explicit-id
 #: app/routes/_auth+/login.tsx:131
@@ -1094,6 +1110,7 @@ msgstr "Confirm New Password"
 
 #. js-lingui-explicit-id
 #: app/components/mdx/editor.tsx:1223
+#: app/routes/admin+/fragments+/__deleters.tsx:72
 #: app/routes/settings+/profile.password_.create.tsx:120
 #: app/routes/settings+/profile.password.tsx:169
 #: app/routes/settings+/profile.two-factor.verify.tsx:229
@@ -1111,46 +1128,41 @@ msgid "Photo"
 msgstr "Photo"
 
 #. js-lingui-explicit-id
-#: app/routes/settings+/profile.photo.tsx:52
-msgid "Invalid input: expected File, received string"
-msgstr "Invalid input: expected File, received string"
+#: app/routes/settings+/profile.photo.tsx:49
+#: app/routes/settings+/profile.photo.tsx:51
+msgid "Choose an image to upload."
+msgstr "Choose an image to upload."
 
 #. js-lingui-explicit-id
-#: app/routes/settings+/profile.photo.tsx:56
-msgid "Image is required"
-msgstr "Image is required"
+#: app/routes/settings+/profile.photo.tsx:54
+msgid "Choose an image of 3 MB or less."
+msgstr "Choose an image of 3 MB or less."
 
 #. js-lingui-explicit-id
-#: app/routes/settings+/profile.photo.tsx:59
-msgid "Image size must be less than 3MB"
-msgstr "Image size must be less than 3MB"
-
-#. js-lingui-explicit-id
-#: app/routes/settings+/profile.photo.tsx:79
+#: app/routes/settings+/profile.photo.tsx:74
 #: app/routes/settings+/profile.tsx:31
 msgid "User not found"
 msgstr "User not found"
 
 #. js-lingui-explicit-id
-#: app/routes/settings+/profile.photo.tsx:211
+#: app/routes/settings+/profile.photo.tsx:206
 msgid "Change"
 msgstr "Change"
 
 #. js-lingui-explicit-id
-#: app/routes/settings+/profile.photo.tsx:227
+#: app/routes/settings+/profile.photo.tsx:222
 msgid "Save Photo"
 msgstr "Save Photo"
 
 #. js-lingui-explicit-id
-#: app/routes/settings+/profile.photo.tsx:234
+#: app/routes/settings+/profile.photo.tsx:229
 msgid "Reset"
 msgstr "Reset"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/cache.tsx:232
-#: app/routes/admin+/fragments+/__deleters.tsx:33
 #: app/routes/admin+/home-links.tsx:187
-#: app/routes/settings+/profile.photo.tsx:256
+#: app/routes/settings+/profile.photo.tsx:251
 msgid "Delete"
 msgstr "Delete"
 
@@ -1657,40 +1669,65 @@ msgid "Load in Wheel Poem experiment"
 msgstr "Load in Wheel Poem experiment"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/__deleters.tsx:18
-msgid "Post \"{title}\" deleted successfully"
-msgstr "Post \"{title}\" deleted successfully"
+#: app/routes/admin+/fragments+/__deleters.tsx:25
+msgid "Post \"{title}\" archived."
+msgstr "Post \"{title}\" archived."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/__deleters.tsx:47
-#: app/routes/admin+/fragments+/__deleters.tsx:101
-#: app/routes/admin+/fragments+/__deleters.tsx:147
-msgid "Confirm"
-msgstr "Confirm"
+#: app/routes/admin+/fragments+/__deleters.tsx:28
+msgid "Post \"{title}\" deleted."
+msgstr "Post \"{title}\" deleted."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__deleters.tsx:44
+#: app/routes/admin+/fragments+/__deleters.tsx:65
+msgid "Archive post"
+msgstr "Archive post"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__deleters.tsx:44
+#: app/routes/admin+/fragments+/__deleters.tsx:65
+msgid "Delete post"
+msgstr "Delete post"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__deleters.tsx:51
+msgid "This removes the post from the site and cancels scheduled publications. Its drafts and history are kept."
+msgstr "This removes the post from the site and cancels scheduled publications. Its drafts and history are kept."
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/__deleters.tsx:54
-#: app/routes/admin+/fragments+/__deleters.tsx:108
-#: app/routes/admin+/fragments+/__deleters.tsx:154
-msgid "No, cancel"
-msgstr "No, cancel"
+msgid "This permanently deletes the post."
+msgstr "This permanently deletes the post."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/__deleters.tsx:69
+#: app/routes/admin+/fragments+/__deleters.tsx:87
 msgid "Image hidden from the media library."
 msgstr "Image hidden from the media library."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/__deleters.tsx:83
-#: app/routes/admin+/fragments+/__deleters.tsx:129
+#: app/routes/admin+/fragments+/__deleters.tsx:101
+#: app/routes/admin+/fragments+/__deleters.tsx:147
 msgid "Hide from library"
 msgstr "Hide from library"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/__deleters.tsx:89
-#: app/routes/admin+/fragments+/__deleters.tsx:135
+#: app/routes/admin+/fragments+/__deleters.tsx:107
+#: app/routes/admin+/fragments+/__deleters.tsx:153
 msgid "Existing publications keep this asset. Replace it before publishing a new revision that uses it."
 msgstr "Existing publications keep this asset. Replace it before publishing a new revision that uses it."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__deleters.tsx:119
+#: app/routes/admin+/fragments+/__deleters.tsx:165
+msgid "Confirm"
+msgstr "Confirm"
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__deleters.tsx:126
+#: app/routes/admin+/fragments+/__deleters.tsx:172
+msgid "No, cancel"
+msgstr "No, cancel"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/__draft-recovery.tsx:470
@@ -1734,8 +1771,8 @@ msgstr "Recovered unsaved changes from this browser."
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/__draft-recovery.tsx:590
-msgid "This browser could not store your changes for recovery."
-msgstr "This browser could not store your changes for recovery."
+msgid "Your changes may be lost if you close or reload this page. Save your draft when you can."
+msgstr "Your changes may be lost if you close or reload this page. Save your draft when you can."
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/__draft-recovery.tsx:603
@@ -1955,30 +1992,40 @@ msgid "Untitled video"
 msgstr "Untitled video"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/__media-picker.tsx:243
-msgid "No images found."
-msgstr "No images found."
-
-#. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/__media-picker.tsx:244
-msgid "No videos found."
-msgstr "No videos found."
+msgid "No images match “{query}”."
+msgstr "No images match “{query}”."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/__media-picker.tsx:260
+#: app/routes/admin+/fragments+/__media-picker.tsx:247
+msgid "No videos match “{query}”."
+msgstr "No videos match “{query}”."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:251
+msgid "No images in your library yet."
+msgstr "No images in your library yet."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:252
+msgid "No videos in your library yet."
+msgstr "No videos in your library yet."
+
+#. js-lingui-explicit-id
+#: app/routes/admin+/fragments+/__media-picker.tsx:268
 #: app/routes/admin+/fragments+/__pagination-controls.tsx:63
 #: app/routes/admin+/fragments+/__pagination-controls.tsx:68
 msgid "Previous"
 msgstr "Previous"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/__media-picker.tsx:263
+#: app/routes/admin+/fragments+/__media-picker.tsx:271
 #: app/routes/admin+/fragments+/__pagination-controls.tsx:72
 msgid "Page {page} of {totalPages}"
 msgstr "Page {page} of {totalPages}"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/__media-picker.tsx:276
+#: app/routes/admin+/fragments+/__media-picker.tsx:284
 #: app/routes/admin+/fragments+/__pagination-controls.tsx:89
 #: app/routes/admin+/fragments+/__pagination-controls.tsx:94
 msgid "Next"
@@ -2145,7 +2192,7 @@ msgid "Edit"
 msgstr "Edit"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:227
+#: app/routes/admin+/fragments+/_index.tsx:230
 msgid "Posts pagination"
 msgstr "Posts pagination"
 
@@ -2555,18 +2602,18 @@ msgstr "This archived post is available for editing drafts."
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/edit.$id.tsx:946
-msgid "Publishing or scheduling releases all required languages together, using the saved drafts for the other required languages."
-msgstr "Publishing or scheduling releases all required languages together, using the saved drafts for the other required languages."
+msgid "Publishing now or scheduling includes all required languages. The other required languages use their last saved drafts."
+msgstr "Publishing now or scheduling includes all required languages. The other required languages use their last saved drafts."
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/edit.$id.tsx:949
-msgid "Publishing or scheduling this translation also includes saved drafts for required languages that aren’t published yet."
-msgstr "Publishing or scheduling this translation also includes saved drafts for required languages that aren’t published yet."
+msgid "Publishing now or scheduling this translation also includes saved drafts for required languages that aren’t published yet."
+msgstr "Publishing now or scheduling this translation also includes saved drafts for required languages that aren’t published yet."
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/edit.$id.tsx:952
-msgid "Publishing or scheduling updates {language}. Other languages keep their published versions."
-msgstr "Publishing or scheduling updates {language}. Other languages keep their published versions."
+msgid "Publishing now or scheduling updates {language}. Other languages keep their published versions."
+msgstr "Publishing now or scheduling updates {language}. Other languages keep their published versions."
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/edit.$id.tsx:957
@@ -2715,11 +2762,6 @@ msgid "Back to posts"
 msgstr "Back to posts"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/languages.tsx:73
-msgid "Required languages must be ready before a new release. Changes do not remove published posts or alter scheduled releases."
-msgstr "Required languages must be ready before a new release. Changes do not remove published posts or alter scheduled releases."
-
-#. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/languages.tsx:83
 msgid "Language saved."
 msgstr "Language saved."
@@ -2751,8 +2793,8 @@ msgstr "Right to left"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/languages.tsx:158
-msgid "Required for new releases"
-msgstr "Required for new releases"
+msgid "Required for new publications"
+msgstr "Required for new publications"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/languages.tsx:161
@@ -2890,32 +2932,32 @@ msgid "JDG Password Reset"
 msgstr "JDG Password Reset"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/forgot-password.tsx:134
+#: app/routes/_auth+/forgot-password.tsx:135
 msgid "Password Recovery for JDG"
 msgstr "Password Recovery for JDG"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/forgot-password.tsx:154
+#: app/routes/_auth+/forgot-password.tsx:155
 msgid "Forgot Password"
 msgstr "Forgot Password"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/forgot-password.tsx:156
+#: app/routes/_auth+/forgot-password.tsx:157
 msgid "No worries, we'll send you reset instructions."
 msgstr "No worries, we'll send you reset instructions."
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/forgot-password.tsx:166
+#: app/routes/_auth+/forgot-password.tsx:167
 msgid "Username or Email"
 msgstr "Username or Email"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/forgot-password.tsx:188
+#: app/routes/_auth+/forgot-password.tsx:189
 msgid "Recover password"
 msgstr "Recover password"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/forgot-password.tsx:196
+#: app/routes/_auth+/forgot-password.tsx:197
 msgid "Back to Login"
 msgstr "Back to Login"
 
@@ -3039,8 +3081,8 @@ msgstr "Password Reset"
 
 #. js-lingui-explicit-id
 #: app/routes/_auth+/reset-password.tsx:97
-msgid "Hi, {username}. No worries. It happens all the time."
-msgstr "Hi, {username}. No worries. It happens all the time."
+msgid "Hi, {username}. Choose a new password."
+msgstr "Hi, {username}. Choose a new password."
 
 #. js-lingui-explicit-id
 #: app/routes/_auth+/reset-password.tsx:136
@@ -3064,8 +3106,8 @@ msgstr "Check your email"
 
 #. js-lingui-explicit-id
 #: app/routes/_auth+/verify.tsx:60
-msgid "We've sent you a code to verify your email address."
-msgstr "We've sent you a code to verify your email address."
+msgid "Enter the code we sent to your email."
+msgstr "Enter the code we sent to your email."
 
 #. js-lingui-explicit-id
 #: app/routes/_auth+/verify.tsx:71
@@ -3081,6 +3123,11 @@ msgstr "Please enter your 2FA code to verify your identity."
 #: app/routes/_auth+/verify.tsx:97
 msgid "Invalid Verification Type"
 msgstr "Invalid Verification Type"
+
+#. js-lingui-explicit-id
+#: app/routes/_auth+/verify.tsx:140
+msgid "Verify code"
+msgstr "Verify code"
 
 #. js-lingui-explicit-id
 #: app/digital-poetics/Controls.tsx:19
@@ -3333,37 +3380,42 @@ msgid "Text is too short. Please enter at least 100 characters."
 msgstr "Text is too short. Please enter at least 100 characters."
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/TextInput.tsx:33
-msgid "Text is too long. Please enter less than 10,000 characters."
-msgstr "Text is too long. Please enter less than 10,000 characters."
+#: app/digital-poetics/TextInput.tsx:32
+msgid "Enter no more than 10,000 characters."
+msgstr "Enter no more than 10,000 characters."
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/TextInput.tsx:39
+#: app/digital-poetics/TextInput.tsx:35
 msgid "Invalid text"
 msgstr "Invalid text"
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/TextInput.tsx:59
+#: app/digital-poetics/TextInput.tsx:55
 msgid "Your Text"
 msgstr "Your Text"
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/TextInput.tsx:65
+#: app/digital-poetics/TextInput.tsx:61
 msgid "Enter your poem, story, or any text you'd like to transform..."
 msgstr "Enter your poem, story, or any text you'd like to transform..."
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/TextInput.tsx:81
+#: app/digital-poetics/TextInput.tsx:71
+msgid "Enter 100–10,000 characters."
+msgstr "Enter 100–10,000 characters."
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/TextInput.tsx:86
 msgid "Processing..."
 msgstr "Processing..."
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/TextInput.tsx:82
+#: app/digital-poetics/TextInput.tsx:87
 msgid "Create Wheel Poem"
 msgstr "Create Wheel Poem"
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/TextInput.tsx:90
+#: app/digital-poetics/TextInput.tsx:95
 msgid "Clear"
 msgstr "Clear"
 
@@ -3384,8 +3436,8 @@ msgstr "No text to display"
 
 #. js-lingui-explicit-id
 #: app/digital-poetics/TextPreview.tsx:39
-msgid "{lines} lines, {characters} characters"
-msgstr "{lines} lines, {characters} characters"
+msgid "{lines, plural, one {# line} other {# lines}}, {characters, plural, one {# character} other {# characters}}"
+msgstr "{lines, plural, one {# line} other {# lines}}, {characters, plural, one {# character} other {# characters}}"
 
 #. js-lingui-explicit-id
 #: app/digital-poetics/Wheel.tsx:101
@@ -3472,14 +3524,14 @@ msgstr "Writing"
 #. js-lingui-explicit-id
 #: app/content/site-copy.ts:21
 #: app/content/site-copy.ts:102
-#: app/content/site-copy.ts:241
+#: app/content/site-copy.ts:244
 msgid "Fragments"
 msgstr "Fragments"
 
 #. js-lingui-explicit-id
 #: app/content/site-copy.ts:24
 #: app/content/site-copy.ts:111
-#: app/content/site-copy.ts:252
+#: app/content/site-copy.ts:255
 msgid "Experiments"
 msgstr "Experiments"
 
@@ -3551,8 +3603,8 @@ msgstr "I create writing, collage art, and software. I have done a lot of jobs."
 
 #. js-lingui-explicit-id
 #: app/content/site-copy.ts:80
-msgid "This is a home for sharing creative work I’m playing with and thinking through, and sharing projects I'm proud of."
-msgstr "This is a home for sharing creative work I’m playing with and thinking through, and sharing projects I'm proud of."
+msgid "This is a home for creative work I’m playing with, ideas I’m thinking through, and projects I'm proud of."
+msgstr "This is a home for creative work I’m playing with, ideas I’m thinking through, and projects I'm proud of."
 
 #. js-lingui-explicit-id
 #: app/content/site-copy.ts:88
@@ -3663,8 +3715,8 @@ msgstr "Open project"
 
 #. js-lingui-explicit-id
 #: app/content/site-copy.ts:187
-msgid "I’m occasionally available for engineering projects on a freelance basis."
-msgstr "I’m occasionally available for engineering projects on a freelance basis."
+msgid "I’m occasionally available for freelance engineering projects."
+msgstr "I’m occasionally available for freelance engineering projects."
 
 #. js-lingui-explicit-id
 #: app/content/site-copy.ts:192
@@ -3688,8 +3740,8 @@ msgstr "What is your email address?"
 
 #. js-lingui-explicit-id
 #: app/content/site-copy.ts:211
-msgid "What is your comment or question?"
-msgstr "What is your comment or question?"
+msgid "What would you like to talk about?"
+msgstr "What would you like to talk about?"
 
 #. js-lingui-explicit-id
 #: app/content/site-copy.ts:214
@@ -3697,52 +3749,62 @@ msgid "Send message"
 msgstr "Send message"
 
 #. js-lingui-explicit-id
+#: app/content/site-copy.ts:218
+msgid "Enter your name."
+msgstr "Enter your name."
+
+#. js-lingui-explicit-id
 #: app/content/site-copy.ts:221
-msgid "Invalid email address"
-msgstr "Invalid email address"
+msgid "Enter a valid email address."
+msgstr "Enter a valid email address."
 
 #. js-lingui-explicit-id
 #: app/content/site-copy.ts:224
-msgid "Message is required"
-msgstr "Message is required"
+msgid "Enter your email address."
+msgstr "Enter your email address."
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:228
+#: app/content/site-copy.ts:227
+msgid "Enter a message."
+msgstr "Enter a message."
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:231
 msgid "Message sent"
 msgstr "Message sent"
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:231
+#: app/content/site-copy.ts:234
 msgid "Thank you for saying hello. I'll get back to you as quickly as possible."
 msgstr "Thank you for saying hello. I'll get back to you as quickly as possible."
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:236
+#: app/content/site-copy.ts:239
 msgid "Unable to send your message right now. Please try again."
 msgstr "Unable to send your message right now. Please try again."
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:244
+#: app/content/site-copy.ts:247
 msgid "The closest I'll ever come to blogging."
 msgstr "The closest I'll ever come to blogging."
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:247
+#: app/content/site-copy.ts:250
 msgid "Read fragment"
 msgstr "Read fragment"
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:255
+#: app/content/site-copy.ts:258
 msgid "Experiments in digital poetics and programming."
 msgstr "Experiments in digital poetics and programming."
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:258
+#: app/content/site-copy.ts:261
 msgid "Digital poetics"
 msgstr "Digital poetics"
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:261
+#: app/content/site-copy.ts:264
 msgid "Try experiment"
 msgstr "Try experiment"
 
@@ -4018,8 +4080,8 @@ msgstr "Caption file (optional)"
 
 #. js-lingui-explicit-id
 #: app/components/mdx/editor.tsx:1048
-msgid "Add a WebVTT (.vtt) file up to 256 KB. Its text fills an empty transcript."
-msgstr "Add a WebVTT (.vtt) file up to 256 KB. Its text fills an empty transcript."
+msgid "Add a WebVTT (.vtt) file up to 256 KB. If the transcript is empty, the captions create a draft transcript. Review and edit it before inserting the video."
+msgstr "Add a WebVTT (.vtt) file up to 256 KB. If the transcript is empty, the captions create a draft transcript. Review and edit it before inserting the video."
 
 #. js-lingui-explicit-id
 #: app/components/mdx/editor.tsx:1057

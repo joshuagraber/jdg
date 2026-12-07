@@ -125,6 +125,7 @@ function ForgotPasswordEmail({
 					<E.Text>{i18n._('Or click the link:')}</E.Text>
 				</p>
 				<E.Link href={onboardingUrl}>{onboardingUrl}</E.Link>
+				<E.Text>{i18n._('This code expires in 10 minutes.')}</E.Text>
 			</E.Container>
 		</E.Html>
 	)

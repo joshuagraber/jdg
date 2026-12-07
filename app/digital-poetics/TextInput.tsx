@@ -29,11 +29,7 @@ function WheelPoemTextInput({
 					)
 					break
 				case 'Text is too long. Please enter less than 10,000 characters.':
-					setError(
-						i18n._(
-							'Text is too long. Please enter less than 10,000 characters.',
-						),
-					)
+					setError(i18n._('Enter no more than 10,000 characters.'))
 					break
 				default:
 					setError(i18n._('Invalid text'))
@@ -67,8 +63,17 @@ function WheelPoemTextInput({
 						)}
 						className="dipo-text-input__textarea"
 						disabled={isProcessing}
+						aria-describedby={
+							error ? 'text-input-help text-input-error' : 'text-input-help'
+						}
+						aria-invalid={Boolean(error)}
 					/>
-					{error && <p className="dipo-text-input__error">{error}</p>}
+					<p id="text-input-help">{i18n._('Enter 100–10,000 characters.')}</p>
+					{error && (
+						<p id="text-input-error" className="dipo-text-input__error">
+							{error}
+						</p>
+					)}
 				</div>
 
 				<div className="dipo-text-input__actions flex-wrap">

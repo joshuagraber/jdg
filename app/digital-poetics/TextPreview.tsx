@@ -36,10 +36,13 @@ function WheelPoemTextPreview({
 
 			{text && (
 				<div className="dipo-text-preview__stats">
-					{i18n._('{lines} lines, {characters} characters', {
-						lines: text.split('\n').filter((line) => line.trim()).length,
-						characters: text.length,
-					})}
+					{i18n._(
+						'{lines, plural, one {# line} other {# lines}}, {characters, plural, one {# character} other {# characters}}',
+						{
+							lines: text.split('\n').filter((line) => line.trim()).length,
+							characters: text.length,
+						},
+					)}
 				</div>
 			)}
 		</div>

@@ -1046,7 +1046,7 @@ export function MDXEditorComponent({
 									className="text-sm text-muted-foreground"
 								>
 									{i18n._(
-										'Add a WebVTT (.vtt) file up to 256 KB. Its text fills an empty transcript.',
+										'Add a WebVTT (.vtt) file up to 256 KB. If the transcript is empty, the captions create a draft transcript. Review and edit it before inserting the video.',
 									)}
 								</p>
 								{missingCaptionFile ? (

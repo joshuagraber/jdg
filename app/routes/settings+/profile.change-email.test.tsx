@@ -1,7 +1,10 @@
 import { render } from '@react-email/components'
 import { expect, test } from 'vitest'
 import { withPseudoUi } from '#app/i18n/request.server.ts'
-import { EmailChangeEmail } from './profile.change-email.server.tsx'
+import {
+	EmailChangeEmail,
+	EmailChangeNoticeEmail,
+} from './profile.change-email.server.tsx'
 
 test('the account verification email localizes its copy and preserves the code and link', async () => {
 	const code = 'AB1234'
@@ -19,5 +22,17 @@ test('the account verification email localizes its copy and preserves the code a
 	for (const html of [english, pseudo]) {
 		expect(html).toContain(`<strong>${code}</strong>`)
 		expect(html).toContain(`href="${url}"`)
+	}
+})
+
+test('the account change notice links to the trusted public contact page', async () => {
+	const email = <EmailChangeNoticeEmail userId="user-123" />
+	const [english, pseudo] = await Promise.all([
+		render(email),
+		withPseudoUi(() => render(email)),
+	])
+	for (const html of [english, pseudo]) {
+		expect(html).toContain('href="https://www.joshuadgraber.com/contact"')
+		expect(html).toContain('user-123')
 	}
 })

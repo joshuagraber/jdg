@@ -345,8 +345,8 @@ async function deleteDataAction({ userId }: ProfileActionArgs) {
 	await prisma.user.delete({ where: { id: userId } })
 	return redirectWithToast('/', {
 		type: 'success',
-		title: i18n._('Data Deleted'),
-		description: i18n._('All of your data has been deleted'),
+		title: i18n._('Account deleted'),
+		description: i18n._('Your account has been deleted.'),
 	})
 }
 
@@ -368,8 +368,8 @@ function DeleteData() {
 				>
 					<Icon name="trash">
 						{dc.doubleCheck
-							? i18n._('Are you sure?')
-							: i18n._('Delete all your data')}
+							? i18n._('Permanently delete account')
+							: i18n._('Delete account')}
 					</Icon>
 				</StatusButton>
 			</fetcher.Form>
