@@ -86,17 +86,17 @@
     "express": "^4.21.1",
     "express-rate-limit": "^7.4.1",
     "get-port": "^7.1.0",
-    "glob": "^11.0.0",
+    "glob": "^14.0.9",
     "gray-matter": "^4.0.3",
     "helmet": "^8.0.0",
     "input-otp": "^1.2.4",
     "intl-parse-accept-language": "^1.0.0",
     "isbot": "^5.1.17",
-    "litefs-js": "^1.1.2",
+    "litefs-js": "^2.0.2",
     "lru-cache": "^11.0.1",
     "mdast-util-directive": "^3.0.0",
     "morgan": "^1.10.0",
-    "node-html-parser": "^7.0.1",
+    "node-html-parser": "^9.0.22",
     "prisma": "^5.22.0",
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
@@ -196,5 +196,10 @@
     "fsevents@2.3.2": true,
     "msw@2.7.0": true,
     "prisma@5.22.0": true
+  },
+  "overrides": {
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "^6.1.6"
+    }
   }
 }
