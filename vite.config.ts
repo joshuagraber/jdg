@@ -71,10 +71,7 @@ export default defineConfig({
 							process.env.COMMIT_SHA ??
 							'MISSING_RELEASE',
 						dist: process.env.COMMIT_SHA,
-						setCommits: {
-							repo: 'joshuagraber/jdg',
-							commit: process.env.COMMIT_SHA!,
-						},
+						setCommits: false,
 					},
 					sourcemaps: {
 						filesToDeleteAfterUpload: await glob(['./build/client/**/*.map']),
