@@ -51,6 +51,9 @@ export default defineConfig({
 		process.env.SENTRY_AUTH_TOKEN
 			? sentryVitePlugin({
 					disable: MODE !== 'production',
+					errorHandler(error) {
+						throw error
+					},
 					authToken: process.env.SENTRY_AUTH_TOKEN,
 					org: process.env.SENTRY_ORG,
 					project: process.env.SENTRY_PROJECT,
