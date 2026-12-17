@@ -9,6 +9,14 @@ import { defineConfig } from 'vitest/config'
 
 const MODE = process.env.NODE_ENV
 
+if (
+	MODE === 'production' &&
+	process.env.SENTRY_AUTH_TOKEN &&
+	!process.env.COMMIT_SHA
+) {
+	throw new Error('COMMIT_SHA is required for Sentry release commits')
+}
+
 export default defineConfig({
 	build: {
 		cssMinify: MODE === 'production',
@@ -64,7 +72,8 @@ export default defineConfig({
 							'MISSING_RELEASE',
 						dist: process.env.COMMIT_SHA,
 						setCommits: {
-							auto: true,
+							repo: 'joshuagraber/jdg',
+							commit: process.env.COMMIT_SHA!,
 						},
 					},
 					sourcemaps: {

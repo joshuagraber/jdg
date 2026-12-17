@@ -61,7 +61,7 @@ jobs:
       - name: ⎔ Setup node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Install deps
         run: npm ci
@@ -71,6 +71,9 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Check Sentry-enabled production build
+        run: node scripts/check-sentry-build.mjs
 
   i18n-browser:
     needs: setup
