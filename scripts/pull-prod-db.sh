@@ -19,7 +19,7 @@ usage() {
 Usage:
   scripts/pull-prod-db.sh [options]
 
-This syncs CONTENT ONLY (Post, PostImage, PostVideo, HomeLink)
+This syncs content, translations, publication history, media and languages
 from source app DB into local/staging DBs. It does NOT overwrite User/Session/Auth tables.
 
 Options:
@@ -217,6 +217,55 @@ resolve_target_author_id_local() {
 	echo "$author_id"
 }
 
+# Both databases must have the current content schema. SQLite rolls back the
+# transaction on any error, including a failed foreign-key check.
+write_content_sync_sql() {
+	local source_db="$1" source_path="$2" author_id="$3"
+	local table columns values column i
+	local tables=(Language PostImage PostVideo PostVideoCaption Post PostLocale PostTranslation PostRevision PostRelease PostReleaseEntry PostPublicationEvent PostRevisionImage PostRevisionVideo PublicationCutover HomeLink)
+	for table in "${tables[@]}"; do
+		if ! table_exists "$source_db" "$table"; then
+			echo "Source database is missing $table; migrate and reconcile it before syncing." >&2
+			return 1
+		fi
+	done
+	author_id=${author_id//\'/\'\'}
+	source_path=${source_path//\'/\'\'}
+	cat <<SQL
+.bail on
+ATTACH DATABASE '$source_path' AS src;
+PRAGMA foreign_keys=OFF;
+BEGIN;
+CREATE TEMP TABLE sync_schema_check (matches INTEGER CHECK (matches = 1));
+SQL
+	for table in "${tables[@]}"; do
+		echo "INSERT INTO sync_schema_check SELECT (SELECT group_concat(name || ':' || type || ':' || [notnull] || ':' || pk, '|') FROM pragma_table_info('$table', 'main')) IS (SELECT group_concat(name || ':' || type || ':' || [notnull] || ':' || pk, '|') FROM pragma_table_info('$table', 'src'));"
+	done
+	echo 'DROP TABLE sync_schema_check;'
+	for ((i=${#tables[@]}-1; i>=0; i--)); do
+		echo "DELETE FROM \"${tables[i]}\";"
+	done
+	for table in "${tables[@]}"; do
+		columns=""; values=""
+		while IFS= read -r column; do
+			columns+="\"$column\","
+			if [[ "$column" == "authorId" && "$table" == "Post" ]] || [[ "$column" == "createdById" && ( "$table" == "PostRevision" || "$table" == "PostRelease" || "$table" == "PostPublicationEvent" ) ]]; then
+				values+="'$author_id',"
+			else
+				values+="\"$column\","
+			fi
+		done < <(sqlite3 "$source_db" "SELECT name FROM pragma_table_info('$table') ORDER BY cid;")
+		echo "INSERT INTO \"$table\" (${columns%,}) SELECT ${values%,} FROM src.\"$table\";"
+	done
+	cat <<'SQL'
+CREATE TEMP TABLE sync_foreign_key_check (violations INTEGER CHECK (violations = 0));
+INSERT INTO sync_foreign_key_check SELECT count(*) FROM pragma_foreign_key_check;
+DROP TABLE sync_foreign_key_check;
+COMMIT;
+DETACH DATABASE src;
+SQL
+}
+
 sync_content_into_local() {
 	local source_db="$1"
 	local target_db="$2"
@@ -225,56 +274,32 @@ sync_content_into_local() {
 		log "Running prisma migrate deploy before local content sync"
 		npx prisma migrate deploy >/dev/null
 	fi
-	if table_exists "$source_db" "PostTranslation" || table_exists "$target_db" "PostTranslation"; then
-		echo "Content sync does not yet support fragment translations and publication history; refusing to overwrite either database." >&2
-		return 1
-	fi
 
-	local author_id
+	local author_id sql_file
 	author_id=$(resolve_target_author_id_local "$target_db")
 	if [[ -z "$author_id" ]]; then
 		echo "No local user found to own synced posts. Create a local user/admin first." >&2
-		exit 1
+		return 1
 	fi
-
-	local include_home_link_sql=""
-	if table_exists "$source_db" "HomeLink" && table_exists "$target_db" "HomeLink"; then
-		include_home_link_sql=$(cat <<'SQL'
-DELETE FROM "HomeLink";
-INSERT INTO "HomeLink" ("id","section","url","position","createdAt","updatedAt")
-  SELECT "id","section","url","position","createdAt","updatedAt" FROM src."HomeLink";
-SQL
-)
+	sql_file=$(mktemp)
+	if ! write_content_sync_sql "$source_db" "$source_db" "$author_id" > "$sql_file"; then
+		rm -f "$sql_file"
+		return 1
 	fi
-
-	sqlite3 "$target_db" <<SQL
-ATTACH DATABASE '$source_db' AS src;
-PRAGMA foreign_keys=OFF;
-BEGIN;
-DELETE FROM "Post";
-DELETE FROM "PostVideo";
-DELETE FROM "PostImage";
-${include_home_link_sql}
-INSERT INTO "PostImage" ("id","altText","title","contentType","s3Key","width","height","createdAt","updatedAt")
-  SELECT "id","altText","title","contentType","s3Key","width","height","createdAt","updatedAt" FROM src."PostImage";
-INSERT INTO "PostVideo" ("id","altText","title","contentType","s3Key","createdAt","updatedAt")
-  SELECT "id","altText","title","contentType","s3Key","createdAt","updatedAt" FROM src."PostVideo";
-INSERT INTO "Post" ("id","title","slug","content","description","previewTitle","previewDescription","previewImageId","createdAt","publishAt","updatedAt","authorId")
-  SELECT "id","title","slug","content","description","previewTitle","previewDescription","previewImageId","createdAt","publishAt","updatedAt",'$author_id' FROM src."Post";
-COMMIT;
-PRAGMA foreign_keys=ON;
-DETACH DATABASE src;
-SQL
+	if ! sqlite3 "$target_db" < "$sql_file"; then
+		rm -f "$sql_file"
+		return 1
+	fi
+	rm -f "$sql_file"
 
 	local integrity
 	integrity=$(sqlite3 "$target_db" "pragma integrity_check;")
 	if [[ "$integrity" != "ok" ]]; then
 		echo "Local DB integrity check failed after content sync: $integrity" >&2
-		exit 1
+		return 1
 	fi
-
 	local counts
-	counts=$(sqlite3 "$target_db" "select (select count(*) from \"User\"),(select count(*) from \"Post\"),(select count(*) from \"HomeLink\");")
+	counts=$(sqlite3 "$target_db" 'select (select count(*) from "User"),(select count(*) from "Post"),(select count(*) from "HomeLink");')
 	log "Local DB counts (User|Post|HomeLink): $counts"
 }
 
@@ -312,12 +337,6 @@ sync_content_into_staging() {
 	fi
 
 	log "Using staging machine: $staging_machine"
-	local staging_has_translations
-	staging_has_translations=$(fly ssh console -a "$STAGING_APP" --machine "$staging_machine" -C "sqlite3 '$DB_PATH' \"SELECT count(*) FROM sqlite_master WHERE type='table' AND name='PostTranslation';\"" | tr -d '\r')
-	if table_exists "$source_db" "PostTranslation" || [[ "$staging_has_translations" != "0" ]]; then
-		echo "Content sync does not yet support fragment translations and publication history; refusing to overwrite either database." >&2
-		return 1
-	fi
 
 	local author_id
 	author_id=$(resolve_target_author_id_remote "$STAGING_APP" "$staging_machine" "$DB_PATH")
@@ -333,55 +352,25 @@ sync_content_into_staging() {
 	local remote_backup="/tmp/sqlite.db.pre-content-sync.${ts}.bak"
 	local local_sql="/tmp/content-sync-${ts}.sql"
 
-	local include_home_link_sql=""
-	if table_exists "$source_db" "HomeLink"; then
-		include_home_link_sql=$(cat <<'SQL'
-CREATE TABLE IF NOT EXISTS "HomeLink" (
-  "id" TEXT NOT NULL PRIMARY KEY,
-  "section" TEXT NOT NULL,
-  "url" TEXT NOT NULL,
-  "position" INTEGER NOT NULL DEFAULT 0,
-  "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updatedAt" DATETIME NOT NULL
-);
-CREATE UNIQUE INDEX IF NOT EXISTS "HomeLink_section_url_key" ON "HomeLink"("section", "url");
-CREATE INDEX IF NOT EXISTS "HomeLink_section_position_createdAt_idx" ON "HomeLink"("section", "position", "createdAt");
-DELETE FROM "HomeLink";
-INSERT INTO "HomeLink" ("id","section","url","position","createdAt","updatedAt")
-  SELECT "id","section","url","position","createdAt","updatedAt" FROM src."HomeLink";
-SQL
-)
+	if ! write_content_sync_sql "$source_db" "$remote_source_db" "$author_id" > "$local_sql"; then
+		rm -f "$local_sql"
+		return 1
 	fi
-
-	cat > "$local_sql" <<SQL
-ATTACH DATABASE '$remote_source_db' AS src;
-PRAGMA foreign_keys=OFF;
-BEGIN;
-DELETE FROM "Post";
-DELETE FROM "PostVideo";
-DELETE FROM "PostImage";
-${include_home_link_sql}
-INSERT INTO "PostImage" ("id","altText","title","contentType","s3Key","width","height","createdAt","updatedAt")
-  SELECT "id","altText","title","contentType","s3Key","width","height","createdAt","updatedAt" FROM src."PostImage";
-INSERT INTO "PostVideo" ("id","altText","title","contentType","s3Key","createdAt","updatedAt")
-  SELECT "id","altText","title","contentType","s3Key","createdAt","updatedAt" FROM src."PostVideo";
-INSERT INTO "Post" ("id","title","slug","content","description","previewTitle","previewDescription","previewImageId","createdAt","publishAt","updatedAt","authorId")
-  SELECT "id","title","slug","content","description","previewTitle","previewDescription","previewImageId","createdAt","publishAt","updatedAt",'$author_id' FROM src."Post";
-COMMIT;
-PRAGMA foreign_keys=ON;
-DETACH DATABASE src;
-SQL
 
 	log "Creating staging backup at $remote_backup"
 	fly ssh console -a "$STAGING_APP" --machine "$staging_machine" -C "sh -lc 'sqlite3 $DB_PATH \".backup $remote_backup\"'" >/dev/null
 
-	log "Uploading source content DB to staging"
-	upload_file_to_machine "$STAGING_APP" "$staging_machine" "$source_db" "$remote_source_db"
-	log "Uploading sync SQL to staging"
-	upload_file_to_machine "$STAGING_APP" "$staging_machine" "$local_sql" "$remote_sql"
+	log "Uploading source content DB and sync SQL to staging"
+	if ! upload_file_to_machine "$STAGING_APP" "$staging_machine" "$source_db" "$remote_source_db" ||
+		! upload_file_to_machine "$STAGING_APP" "$staging_machine" "$local_sql" "$remote_sql" ||
+		! fly ssh console -a "$STAGING_APP" --machine "$staging_machine" -C "sh -lc 'sqlite3 $DB_PATH < $remote_sql'" >/dev/null; then
+		fly ssh console -a "$STAGING_APP" --machine "$staging_machine" -C "sh -lc 'rm -f $remote_source_db $remote_sql'" >/dev/null || true
+		rm -f "$local_sql"
+		return 1
+	fi
 
-	log "Applying content-only sync SQL on staging"
-	fly ssh console -a "$STAGING_APP" --machine "$staging_machine" -C "sh -lc 'sqlite3 $DB_PATH < $remote_sql'" >/dev/null
+	fly ssh console -a "$STAGING_APP" --machine "$staging_machine" -C "sh -lc 'rm -f $remote_source_db $remote_sql'" >/dev/null || true
+	rm -f "$local_sql"
 
 	local integrity
 	integrity=$(fly ssh console -a "$STAGING_APP" --machine "$staging_machine" -C "sqlite3 $DB_PATH \"pragma integrity_check;\"" | tr -d '\r')
@@ -394,8 +383,6 @@ SQL
 	counts=$(fly ssh console -a "$STAGING_APP" --machine "$staging_machine" -C "sqlite3 $DB_PATH \"select (select count(*) from \\\"User\\\"),(select count(*) from \\\"Post\\\"),(select count(*) from \\\"HomeLink\\\");\"" | tr -d '\r')
 	log "Staging DB counts (User|Post|HomeLink): $counts"
 
-	fly ssh console -a "$STAGING_APP" --machine "$staging_machine" -C "sh -lc 'rm -f $remote_source_db $remote_sql'" >/dev/null || true
-	rm -f "$local_sql"
 
 	if (( RESTART_STAGING == 1 )); then
 		log "Restarting staging machine $staging_machine"

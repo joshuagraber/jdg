@@ -270,13 +270,13 @@ function useHeaderVisibility() {
 		function updateVisibility() {
 			frameRef.current = null
 
-			const scrollY = window.scrollY
+			const scrollY = Math.max(0, window.scrollY)
 			const hideThreshold = window.innerHeight * 0.1
 			const isScrollingUp = scrollY < lastScrollYRef.current
 
 			if (scrollY <= hideThreshold || isScrollingUp) {
 				setIsVisible(true)
-			} else {
+			} else if (scrollY > lastScrollYRef.current) {
 				setIsVisible(false)
 			}
 
@@ -440,19 +440,19 @@ function App() {
 		'sticky top-0 z-30 border-b border-border/40 bg-background/90 backdrop-blur transition-transform duration-200 ease-out will-change-transform motion-reduce:transition-none',
 		isHeaderVisible
 			? 'translate-y-0'
-			: '-translate-y-full focus-within:translate-y-0',
+			: '-translate-y-full [&:has(:focus-visible)]:translate-y-0',
 	)
 	const brandWrapperClass = cn(
 		'relative inline-flex shrink-0 overflow-hidden whitespace-nowrap leading-[1.35] transition-[width] duration-300 ease-out',
-		showFullName ? 'w-[14.5rem]' : 'w-[3.5rem]',
+		showFullName ? 'w-[3.5rem] sm:w-[14.5rem]' : 'w-[3.5rem]',
 	)
 	const collapsedLabelClass = cn(
 		'transition-opacity duration-200 ease-out',
-		showFullName ? 'opacity-0' : 'opacity-100',
+		showFullName ? 'opacity-100 sm:opacity-0' : 'opacity-100',
 	)
 	const expandedLabelClass = cn(
 		'absolute left-0 transition-opacity duration-200 ease-out',
-		showFullName ? 'opacity-100' : 'opacity-0',
+		showFullName ? 'opacity-0 sm:opacity-100' : 'opacity-0',
 	)
 
 	return (
@@ -460,8 +460,8 @@ function App() {
 			<div className="flex min-h-screen flex-col justify-between">
 				<header className={headerClassName}>
 					<div className="container py-6">
-						<nav className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
-							<div className="flex w-full items-center justify-between gap-4 lg:w-auto">
+						<nav className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-4 lg:grid-cols-[auto_1fr_auto] lg:gap-x-8">
+							<div>
 								<NavLink
 									aria-label={siteCopy.site.name}
 									className={({ isActive }) =>
@@ -479,105 +479,103 @@ function App() {
 									</span>
 								</NavLink>
 							</div>
-							<div className="flex w-full items-center justify-between gap-4 lg:w-auto lg:justify-end">
-								<div className="text-sm lowercase [&>*]:no-underline">
-									<NavLink
-										className={({ isActive }) =>
-											cn(
-												'no-underline hover:underline focus:underline md:text-body-md',
-												isActive && 'text-secondary-foreground',
-											)
-										}
-										to="/writing"
-									>
-										{siteCopy.nav.writing}
-									</NavLink>{' '}
-									/{' '}
-									<NavLink
-										className={({ isActive }) =>
-											cn(
-												'no-underline hover:underline focus:underline md:text-body-md',
-												isActive && 'text-secondary-foreground',
-											)
-										}
-										to="/fragments"
-									>
-										{siteCopy.nav.fragments}
-									</NavLink>{' '}
-									/{' '}
-									<NavLink
-										className={({ isActive }) =>
-											cn(
-												'no-underline hover:underline focus:underline md:text-body-md',
-												isActive && 'text-secondary-foreground',
-											)
-										}
-										to="/experiments"
-									>
-										{siteCopy.nav.experiments}
-									</NavLink>{' '}
-									/{' '}
-									<NavLink
-										className={({ isActive }) =>
-											cn(
-												'no-underline hover:underline focus:underline md:text-body-md',
-												isActive && 'text-secondary-foreground',
-											)
-										}
-										to="/software"
-									>
-										{siteCopy.nav.software}
-									</NavLink>{' '}
-									/{' '}
-									<NavLink
-										className={({ isActive }) =>
-											cn(
-												'no-underline hover:underline focus:underline md:text-body-md',
-												isActive && 'text-secondary-foreground',
-											)
-										}
-										to="/editing"
-									>
-										{siteCopy.nav.editing}
-									</NavLink>{' '}
-									/{' '}
-									<NavLink
-										className={({ isActive }) =>
-											cn(
-												'no-underline hover:underline focus:underline md:text-body-md',
-												isActive && 'text-secondary-foreground',
-											)
-										}
-										to="contact"
-									>
-										{siteCopy.nav.contact}
-									</NavLink>
-									{user?.roles.some(({ name }) => name === 'admin') && (
-										<>
-											{' '}
-											/{' '}
-											<NavLink
-												className={({ isActive }) =>
-													cn(
-														'no-underline hover:underline focus:underline md:text-body-md',
-														isActive && 'text-secondary-foreground',
-													)
-												}
-												to="/admin"
-											>
-												{siteCopy.nav.admin}
-											</NavLink>
-										</>
-									)}
-								</div>
-								<div className="ml-auto flex shrink-0 items-center gap-1">
-									<SiteLanguageSwitch savedLocale={data.savedUiLocale} />
-									<ThemeSwitch
-										align="end"
-										side="bottom"
-										userPreference={data.requestInfo.userPrefs.theme}
-									/>
-								</div>
+							<div className="col-span-2 row-start-2 text-sm lowercase leading-loose lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:text-right [&>*]:no-underline">
+								<NavLink
+									className={({ isActive }) =>
+										cn(
+											'no-underline hover:underline focus:underline md:text-body-md',
+											isActive && 'text-secondary-foreground',
+										)
+									}
+									to="/fragments"
+								>
+									{siteCopy.nav.fragments}
+								</NavLink>{' '}
+								/{' '}
+								<NavLink
+									className={({ isActive }) =>
+										cn(
+											'no-underline hover:underline focus:underline md:text-body-md',
+											isActive && 'text-secondary-foreground',
+										)
+									}
+									to="/experiments"
+								>
+									{siteCopy.nav.experiments}
+								</NavLink>{' '}
+								/{' '}
+                								<NavLink
+									className={({ isActive }) =>
+										cn(
+											'no-underline hover:underline focus:underline md:text-body-md',
+											isActive && 'text-secondary-foreground',
+										)
+									}
+									to="/writing"
+								>
+									{siteCopy.nav.writing}
+								</NavLink>{' '}
+								/{' '}
+								<NavLink
+									className={({ isActive }) =>
+										cn(
+											'no-underline hover:underline focus:underline md:text-body-md',
+											isActive && 'text-secondary-foreground',
+										)
+									}
+									to="/software"
+								>
+									{siteCopy.nav.software}
+								</NavLink>{' '}
+								/{' '}
+								<NavLink
+									className={({ isActive }) =>
+										cn(
+											'no-underline hover:underline focus:underline md:text-body-md',
+											isActive && 'text-secondary-foreground',
+										)
+									}
+									to="/editing"
+								>
+									{siteCopy.nav.editing}
+								</NavLink>{' '}
+								/{' '}
+								<NavLink
+									className={({ isActive }) =>
+										cn(
+											'no-underline hover:underline focus:underline md:text-body-md',
+											isActive && 'text-secondary-foreground',
+										)
+									}
+									to="contact"
+								>
+									{siteCopy.nav.contact}
+								</NavLink>
+								{user?.roles.some(({ name }) => name === 'admin') && (
+									<>
+										{' '}
+										/{' '}
+										<NavLink
+											className={({ isActive }) =>
+												cn(
+													'no-underline hover:underline focus:underline md:text-body-md',
+													isActive && 'text-secondary-foreground',
+												)
+											}
+											to="/admin"
+										>
+											{siteCopy.nav.admin}
+										</NavLink>
+									</>
+								)}
+							</div>
+							<div className="col-start-2 row-start-1 flex items-center gap-1 lg:col-start-3">
+								<SiteLanguageSwitch savedLocale={data.savedUiLocale} />
+								<ThemeSwitch
+									align="end"
+									side="bottom"
+									userPreference={data.requestInfo.userPrefs.theme}
+								/>
 							</div>
 						</nav>
 					</div>

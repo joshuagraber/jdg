@@ -86,17 +86,17 @@
     "express": "^4.21.1",
     "express-rate-limit": "^7.4.1",
     "get-port": "^7.1.0",
-    "glob": "^11.0.0",
+    "glob": "^14.0.9",
     "gray-matter": "^4.0.3",
     "helmet": "^8.0.0",
     "input-otp": "^1.2.4",
     "intl-parse-accept-language": "^1.0.0",
     "isbot": "^5.1.17",
-    "litefs-js": "^1.1.2",
+    "litefs-js": "^2.0.2",
     "lru-cache": "^11.0.1",
     "mdast-util-directive": "^3.0.0",
     "morgan": "^1.10.0",
-    "node-html-parser": "^7.0.1",
+    "node-html-parser": "^9.0.22",
     "prisma": "^5.22.0",
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
@@ -131,7 +131,7 @@
     "@playwright/test": "^1.48.1",
     "@react-router/dev": "7.15.0",
     "@react-router/remix-routes-option-adapter": "7.15.0",
-    "@sentry/vite-plugin": "^2.22.6",
+    "@sentry/vite-plugin": "^11.27.0",
     "@sly-cli/sly": "^2.1.1",
     "@starcart.com/optional-deps-validate": "^1.0.0",
     "@tailwindcss/typography": "^0.5.15",
@@ -162,7 +162,7 @@
     "conventional-changelog-angular": "^7.0.0",
     "dotenv": "^17.2.2",
     "enforce-unique": "^1.3.0",
-    "eslint": "^8.57.1",
+    "eslint": "^9.39.5",
     "fs-extra": "^11.2.0",
     "jsdom": "^27.3.0",
     "msw": "^2.4.12",
@@ -196,5 +196,13 @@
     "fsevents@2.3.2": true,
     "msw@2.7.0": true,
     "prisma@5.22.0": true
+  },
+  "overrides": {
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "^6.1.6"
+    },
+    "@sly-cli/sly": {
+      "rimraf": "^6.1.5"
+    }
   }
 }

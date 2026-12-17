@@ -7,6 +7,7 @@ import { isbot } from 'isbot'
 import { renderToPipeableStream } from 'react-dom/server'
 import {
 	ServerRouter,
+	isRouteErrorResponse,
 	type LoaderFunctionArgs,
 	type ActionFunctionArgs,
 	type HandleDocumentRequestFunction,
@@ -108,7 +109,15 @@ export function handleError(
 ): void {
 	// Skip capturing if the request is aborted as Remix docs suggest
 	// Ref: https://remix.run/docs/en/main/file-conventions/entry.server#handleerror
-	if (request.signal.aborted) {
+	if (
+		request.signal.aborted ||
+		(isRouteErrorResponse(error) &&
+			error.status === 405 &&
+			request.method === 'POST' &&
+			new URL(request.url).pathname === '/' &&
+			'internal' in error &&
+			error.internal === true)
+	) {
 		return
 	}
 	if (error instanceof Error) {

@@ -4,6 +4,10 @@ import { i18n, uiLanguageCookie } from '#app/i18n/index.ts'
 
 const localOrigin = 'https://localhost'
 
+export function loader() {
+	return new Response(null, { status: 405, headers: { Allow: 'POST' } })
+}
+
 function localReturnPath(value: FormDataEntryValue | null) {
 	if (typeof value !== 'string' || !value.startsWith('/')) return '/'
 	try {

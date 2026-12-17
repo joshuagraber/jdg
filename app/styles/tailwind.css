@@ -233,21 +233,6 @@
 		outline: 2px solid hsl(var(--ring));
 		outline-offset: 0.2em;
 	}
-
-	header nav > div:last-child > div {
-		line-height: 2;
-	}
-
-	@media (max-width: 767px) {
-		header nav > div:last-child {
-			align-items: flex-start;
-			flex-wrap: wrap;
-		}
-
-		header nav > div:last-child > div {
-			max-width: 20rem;
-		}
-	}
 }
 
 /* TODO: find a more "tailwindy" way of doing this */
