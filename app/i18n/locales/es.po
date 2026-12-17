@@ -23,12 +23,12 @@ msgid "Use browser language"
 msgstr "Usar el idioma del navegador"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:591
+#: app/root.tsx:589
 msgid "© {name} {year}"
 msgstr "© {name} {year}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:601
+#: app/root.tsx:599
 msgid "Notifications"
 msgstr "Notificaciones"
 
@@ -1283,7 +1283,7 @@ msgid "Once you've added the account, enter the code from your authenticator app
 msgstr "Una vez que hayas agregado la cuenta, introduce abajo el código de tu aplicación de autenticación. Cuando actives la autenticación de dos factores, necesitarás introducir un código de tu aplicación cada vez que inicies sesión o realices acciones importantes. No pierdas el acceso a tu aplicación de autenticación, o perderás el acceso a tu cuenta."
 
 #. js-lingui-explicit-id
-#: app/routes/resources+/ui-language.ts:24
+#: app/routes/resources+/ui-language.ts:28
 msgid "Choose a supported language."
 msgstr "Elige un idioma disponible."
 
