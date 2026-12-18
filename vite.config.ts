@@ -17,7 +17,26 @@ if (
 	throw new Error('COMMIT_SHA is required for Sentry release commits')
 }
 
+// Bundle the dependencies every page needs together so dozens of module
+// preloads don't queue ahead of images. Leave route code split by default.
+const clientGroups = [
+	{
+		name: 'framework',
+		test: /[\\/]node_modules[\\/](react|react-dom|react-router)[\\/]/,
+	},
+	{ name: 'shell', test: /[\\/]app[\\/]root\.tsx$/ },
+]
+
 export default defineConfig({
+	environments: {
+		client: {
+			build: {
+				rolldownOptions: {
+					output: { codeSplitting: { groups: clientGroups } },
+				},
+			},
+		},
+	},
 	build: {
 		cssMinify: MODE === 'production',
 
