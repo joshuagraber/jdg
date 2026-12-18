@@ -25,11 +25,13 @@ const clientGroups = [
 		test: /[\\/]node_modules[\\/](react|react-dom|react-router)[\\/]/,
 	},
 	{ name: 'shell', test: /[\\/]app[\\/]root\.tsx$/ },
+	{ name: 'validation', test: /[\\/]node_modules[\\/](@conform-to|zod)[\\/]/ },
 ]
 
 export default defineConfig({
 	environments: {
 		client: {
+			define: MODE === 'production' ? { __SENTRY_DEBUG__: false } : {},
 			build: {
 				rolldownOptions: {
 					output: { codeSplitting: { groups: clientGroups } },

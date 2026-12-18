@@ -1,4 +1,3 @@
-import { useForm, getFormProps } from '@conform-to/react'
 import { parseWithZod } from '@conform-to/zod/v4'
 import { invariantResponse } from '@epic-web/invariant'
 import { type ComponentProps, useEffect } from 'react'
@@ -30,13 +29,8 @@ import { type Theme, setTheme } from '#app/utils/theme.server.ts'
 const THEME_COOKIE_NAME = 'en_theme'
 const THEME_COOKIE_MAX_AGE = 31_536_000
 
-const ThemeFormSchema = z.object({
-	theme: z.enum(['system', 'light', 'dark']),
-	// this is useful for progressive enhancement
-	redirectTo: z.string().optional(),
-})
-
-type ThemePreference = z.infer<typeof ThemeFormSchema>['theme']
+const themePreferences = ['system', 'light', 'dark'] as const
+type ThemePreference = (typeof themePreferences)[number]
 
 function applyClientThemePreference(theme: ThemePreference) {
 	if (typeof document === 'undefined') return
@@ -60,7 +54,10 @@ function applyClientThemePreference(theme: ThemePreference) {
 export async function action({ request }: ActionFunctionArgs) {
 	const formData = await request.formData()
 	const submission = parseWithZod(formData, {
-		schema: ThemeFormSchema,
+		schema: z.object({
+			theme: z.enum(themePreferences),
+			redirectTo: z.string().optional(),
+		}),
 	})
 
 	invariantResponse(submission.status === 'success', 'Invalid theme received')
@@ -90,11 +87,6 @@ export function ThemeSwitch({
 }) {
 	const fetcher = useFetcher<typeof action>()
 	const requestInfo = useRequestInfo()
-
-	const [form] = useForm({
-		id: 'theme-switch',
-		lastResult: fetcher.data?.result,
-	})
 
 	const optimisticMode = useOptimisticThemeMode()
 	const mode = optimisticMode ?? userPreference ?? 'system'
@@ -150,8 +142,8 @@ export function ThemeSwitch({
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align={align} side={side}>
 				<fetcher.Form
+					id="theme-switch"
 					method="POST"
-					{...getFormProps(form)}
 					action="/resources/theme-switch"
 				>
 					<ServerOnly>
@@ -220,15 +212,8 @@ export function useOptimisticThemeMode() {
 		(f) => f.formAction === '/resources/theme-switch',
 	)
 
-	if (themeFetcher && themeFetcher.formData) {
-		const submission = parseWithZod(themeFetcher.formData, {
-			schema: ThemeFormSchema,
-		})
-
-		if (submission.status === 'success') {
-			return submission.value.theme
-		}
-	}
+	const theme = themeFetcher?.formData?.get('theme')
+	return themePreferences.find((preference) => preference === theme)
 }
 
 /**

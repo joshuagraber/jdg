@@ -255,6 +255,36 @@ test('publication cards are in the document without browser preview requests', a
 	expect(requests).toEqual([])
 })
 
+test('theme choices persist on the writing page and system mode follows the browser', async ({
+	page,
+}, testInfo) => {
+	const origin = String(testInfo.config.metadata.productionURL)
+	await page.goto(origin + '/writing', { waitUntil: 'networkidle' })
+	const trigger = page.getByRole('button', { name: 'Change theme' })
+	const html = page.locator('html')
+	for (const choice of ['Dark', 'Light', 'System']) {
+		await trigger.click()
+		const response = page.waitForResponse(
+			(response) =>
+				response.request().method() === 'POST' &&
+				new URL(response.url()).pathname === '/resources/theme-switch.data',
+		)
+		await page.getByRole('menuitem', { name: choice }).click()
+		await expect(trigger).toContainText(choice)
+		expect((await response).ok()).toBe(true)
+		await page.reload({ waitUntil: 'networkidle' })
+		await expect(trigger).toContainText(choice)
+		await expect(html).toHaveClass(choice === 'Dark' ? /\bdark\b/ : /\blight\b/)
+	}
+	await page.emulateMedia({ colorScheme: 'dark' })
+	await expect(html).toHaveClass(/\bdark\b/)
+	const invalid = await page.request.post(origin + '/resources/theme-switch', {
+		form: { theme: 'invalid' },
+	})
+	expect(invalid.status()).toBe(400)
+	expect(invalid.headers()['set-cookie']).toBeUndefined()
+})
+
 test('switches the production UI language and keeps requests isolated', async ({
 	browser,
 }, testInfo) => {
