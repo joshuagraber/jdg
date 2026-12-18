@@ -88,7 +88,7 @@
     "get-port": "^7.1.0",
     "glob": "^14.0.9",
     "gray-matter": "^4.0.3",
-    "helmet": "^8.0.0",
+    "helmet": "^9.0.0",
     "input-otp": "^1.2.4",
     "intl-parse-accept-language": "^1.0.0",
     "isbot": "^5.1.17",
