@@ -99,13 +99,6 @@ test('English and pseudo documents use separate catalogs and hydrate with their 
 		expect(await pseudo.text()).toContain('data-ui-mode="pseudo"')
 		expect(pseudo.headers()['cache-control']).toContain('no-store')
 		expect(pseudo.headers()['x-robots-tag']).toContain('noindex')
-		for (const browserPage of [plainPage, page]) {
-			await browserPage.route(/\/resources\/link-preview(?:\?|$)/, (route) =>
-				route.fulfill({
-					json: { url: 'https://example.test', title: 'Preview' },
-				}),
-			)
-		}
 		// Warm Vite using the English context before measuring the pseudo flow.
 		await openHydratedPage(plainPage, '/contact')
 		await openHydratedPage(plainPage, '/fragments')
@@ -216,9 +209,6 @@ test('pseudo mode stays active in a route error and is disabled on the productio
 
 	const productionURL = String(testInfo.config.metadata.productionURL)
 	await page.context().addCookies([{ ...pseudoCookie, url: productionURL }])
-	await page.route(/\/resources\/link-preview(?:\?|$)/, (route) =>
-		route.fulfill({ json: { url: 'https://example.test', title: 'Preview' } }),
-	)
 	const production = await page.goto(`${productionURL}/writing`)
 	expect(production?.status()).toBe(200)
 	await expect(page.locator('html')).not.toHaveAttribute(
@@ -232,6 +222,37 @@ test('pseudo mode stays active in a route error and is disabled on the productio
 	await page.locator('nav a[href="/fragments"]').click()
 	expect((await productionData).status()).toBe(200)
 	await expect(page.getByRole('heading', { name: 'Fragments' })).toBeVisible()
+})
+
+test('publication cards are in the document without browser preview requests', async ({
+	page,
+	browser,
+}, testInfo) => {
+	const origin = String(testInfo.config.metadata.productionURL)
+	const requests: string[] = []
+	page.on('request', (request) => {
+		if (new URL(request.url()).pathname === '/resources/link-preview')
+			requests.push(request.url())
+	})
+	await openHydratedPage(page, origin + '/writing')
+	await expect(
+		page.getByText('Sample publication', { exact: true }),
+	).toHaveCount(6)
+	const noScript = await browser.newPage({ javaScriptEnabled: false })
+	try {
+		for (const [path, count] of [
+			['/', 4],
+			['/writing', 6],
+		] as const) {
+			await noScript.goto(origin + path)
+			await expect(
+				noScript.getByText('Sample publication', { exact: true }),
+			).toHaveCount(count)
+		}
+	} finally {
+		await noScript.close()
+	}
+	expect(requests).toEqual([])
 })
 
 test('switches the production UI language and keeps requests isolated', async ({
@@ -254,11 +275,6 @@ test('switches the production UI language and keeps requests isolated', async ({
 				errors.push(message.text())
 			}
 		})
-		await page.route(/\/resources\/link-preview(?:\?|$)/, (route) =>
-			route.fulfill({
-				json: { url: 'https://example.test', title: 'Preview' },
-			}),
-		)
 		await page.goto('/writing?sample=1#recent-fragments')
 		await expect(page.getByRole('heading', { name: 'Writing' })).toBeVisible()
 		const switcher = page.locator('nav details > summary')

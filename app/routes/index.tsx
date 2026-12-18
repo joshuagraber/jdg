@@ -5,8 +5,8 @@ import {
 	type HeadersFunction,
 	type LoaderFunctionArgs,
 } from 'react-router'
-import { LinkPreview } from '#app/components/link-preview'
 import { InternalLinkPreview } from '#app/components/link-preview-internal'
+import { PublicationLink } from '#app/components/publication-link.tsx'
 import { siteCopy } from '#app/content/site-copy'
 import {
 	HOME_EXPERIMENT_PREVIEWS,
@@ -16,7 +16,10 @@ import { getUiLocale, i18n } from '#app/i18n/index.ts'
 import { getHints } from '#app/utils/client-hints.tsx'
 import { prisma } from '#app/utils/db.server'
 import { getFragmentPreviewData } from '#app/utils/fragments.ts'
-import { getHomeLinkUrls } from '#app/utils/home-links.server.ts'
+import {
+	getHomeLinkPreviews,
+	getHomeLinkUrls,
+} from '#app/utils/home-links.server.ts'
 import { makeTimings, time } from '#app/utils/timing.server.ts'
 import {
 	getPublicFragments,
@@ -74,7 +77,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 		timings,
 		type: 'db:home-link-urls',
 	})
-	const siteHostname = new URL(request.url).hostname
+	const siteUrl = new URL(request.url)
 	const hints = getHints(request)
 	const experimentPreviews = HOME_EXPERIMENT_PREVIEWS.map((preview) => ({
 		to: preview.to,
@@ -86,14 +89,17 @@ export async function loader({ request }: LoaderFunctionArgs) {
 			imageLight: preview.images?.light ?? null,
 			imageDark: preview.images?.dark ?? null,
 			imageAlt: preview.imageAlt,
-			domain: siteHostname,
+			domain: siteUrl.hostname,
 		},
 	}))
 	return data(
 		{
 			fragments,
 			fragmentLocale,
-			publicationUrls: publicationUrls.slice(0, 4),
+			publications: getHomeLinkPreviews(
+				publicationUrls.slice(0, 4),
+				siteUrl.origin,
+			),
 			experimentPreviews,
 		},
 		{ headers: { 'Server-Timing': timings.toString() } },
@@ -133,9 +139,9 @@ export default function Index() {
 						{siteCopy.home.publicationHeading}
 					</p>
 					<ul className="grid gap-4">
-						{data.publicationUrls.map((url) => (
-							<li key={url}>
-								<LinkPreview url={url} className="w-full" />
+						{data.publications.map((publication) => (
+							<li key={publication.url}>
+								<PublicationLink {...publication} />
 							</li>
 						))}
 					</ul>

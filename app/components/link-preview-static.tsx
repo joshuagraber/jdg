@@ -6,6 +6,7 @@ export interface LinkPreviewStaticProps {
 	title?: string
 	description?: string
 	image?: string
+	loading?: 'eager' | 'lazy'
 	domain?: string
 	className?: string
 }
@@ -15,6 +16,7 @@ export function LinkPreviewStatic({
 	title,
 	description,
 	image,
+	loading = 'lazy',
 	domain,
 	className,
 }: LinkPreviewStaticProps) {
@@ -53,7 +55,7 @@ export function LinkPreviewStatic({
 								src={image}
 								alt={title || ''}
 								className="h-full w-full object-cover opacity-60 transition-opacity duration-300 group-hover:opacity-100 group-focus:opacity-100"
-								loading="lazy"
+								loading={loading}
 							/>
 						</div>
 					)}

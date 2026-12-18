@@ -504,8 +504,8 @@ msgstr "Loading the interactive wheel poem…"
 
 #. js-lingui-explicit-id
 #: app/routes/fragments+/_index.tsx:220
-#: app/routes/index.tsx:187
-#: app/routes/writing.tsx:177
+#: app/routes/index.tsx:193
+#: app/routes/writing.tsx:184
 msgid "No fragments have been published in this language yet."
 msgstr "No fragments have been published in this language yet."
 
@@ -809,12 +809,12 @@ msgid "Theme color palate"
 msgstr "Theme color palate"
 
 #. js-lingui-explicit-id
-#: app/routes/writing.tsx:104
+#: app/routes/writing.tsx:111
 msgid "I’m trained as a fiction writer (M.F.A., <0>University of Pittsburgh</0>) and have published fiction, poetry, essays, and genre-bending work in journals and publications including Guernica, diagram, Glimmer Train, The New Guard Review’s BANG!, the Pittsburgh Post-Gazette, Adroit Journal, and Art Review."
 msgstr "I’m trained as a fiction writer (M.F.A., <0>University of Pittsburgh</0>) and have published fiction, poetry, essays, and genre-bending work in journals and publications including Guernica, diagram, Glimmer Train, The New Guard Review’s BANG!, the Pittsburgh Post-Gazette, Adroit Journal, and Art Review."
 
 #. js-lingui-explicit-id
-#: app/routes/writing.tsx:116
+#: app/routes/writing.tsx:123
 msgid "I also write and produce audio documentary, and I’m a founder of the storytelling collective <0>Cool Molecules Media</0>."
 msgstr "I also write and produce audio documentary, and I’m a founder of the storytelling collective <0>Cool Molecules Media</0>."
 
@@ -3847,7 +3847,7 @@ msgstr "Unknown Error"
 
 #. js-lingui-explicit-id
 #: app/components/link-preview-internal.tsx:73
-#: app/components/link-preview-static.tsx:45
+#: app/components/link-preview-static.tsx:47
 msgid "link"
 msgstr "link"
 

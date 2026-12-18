@@ -2,17 +2,21 @@ import {
 	data,
 	type HeadersFunction,
 	Link,
+	type LoaderFunctionArgs,
 	type MetaFunction,
 	useLoaderData,
 } from 'react-router'
-import { LinkPreview } from '#app/components/link-preview'
 import { InternalLinkPreview } from '#app/components/link-preview-internal'
+import { PublicationLink } from '#app/components/publication-link.tsx'
 import { siteCopy } from '#app/content/site-copy'
 import { getUiLocale, i18n } from '#app/i18n/index.ts'
 import { Trans } from '#app/i18n/trans.tsx'
 import { prisma } from '#app/utils/db.server'
 import { getFragmentPreviewData } from '#app/utils/fragments.ts'
-import { getHomeLinkUrls } from '#app/utils/home-links.server.ts'
+import {
+	getHomeLinkPreviews,
+	getHomeLinkUrls,
+} from '#app/utils/home-links.server.ts'
 import { makeTimings, time } from '#app/utils/timing.server.ts'
 import {
 	getPublicFragments,
@@ -24,7 +28,7 @@ export const meta: MetaFunction = () => [
 	{ title: `${siteCopy.writing.title} | ${siteCopy.site.name}` },
 ]
 
-export async function loader() {
+export async function loader({ request }: LoaderFunctionArgs) {
 	const timings = makeTimings('writing loader')
 	const locale = getUiLocale()
 	const recentFragments = await time(
@@ -80,7 +84,10 @@ export async function loader() {
 		{
 			fragments: recentFragments,
 			locale,
-			publicationUrls,
+			publications: getHomeLinkPreviews(
+				publicationUrls,
+				new URL(request.url).origin,
+			),
 		},
 		{ headers: { 'Server-Timing': timings.toString() } },
 	)
@@ -134,9 +141,9 @@ export default function WritingRoute() {
 					{siteCopy.writing.publications}
 				</h2>
 				<ul className="grid gap-4 md:grid-cols-2">
-					{data.publicationUrls.map((url) => (
-						<li key={url}>
-							<LinkPreview url={url} className="w-full" />
+					{data.publications.map((publication) => (
+						<li key={publication.url}>
+							<PublicationLink {...publication} />
 						</li>
 					))}
 				</ul>

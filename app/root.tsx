@@ -331,7 +331,7 @@ function Document({
 					<meta name="robots" content="noindex, nofollow" />
 				)}
 				<Meta />
-				<Links />
+				<Links nonce={nonce} />
 			</head>
 			<body className="bg-background text-foreground">
 				{children}

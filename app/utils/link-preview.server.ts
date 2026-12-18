@@ -140,6 +140,20 @@ const settleWithin = async <T>(
 			})
 	})
 
+// Return hits synchronously so the first HTML contains the card. A miss can
+// stream independently while the underlying fetch continues to fill the cache.
+export function getStreamingLinkPreview(url: string) {
+	const cached = getCachedLinkPreview(url)
+	if (cached?.freshness === 'fresh') return cached.data
+
+	const refresh = ensureLinkPreviewFetch(url, { forceFresh: true })
+	if (cached) return cached.data
+
+	return settleWithin(refresh, 500).then((result) =>
+		result.status === 'success' ? result.value : null,
+	)
+}
+
 export async function getLinkPreviewForRequest(
 	url: string,
 	{ maxWaitMs = 350 }: { maxWaitMs?: number } = {},
