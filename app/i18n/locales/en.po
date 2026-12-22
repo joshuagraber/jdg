@@ -389,7 +389,7 @@ msgstr "Captions must be saved as {encoding} text."
 
 #. js-lingui-explicit-id
 #: app/components/error-boundary.tsx:22
-#: app/routes/$.tsx:14
+#: app/routes/$.tsx:13
 #: app/routes/admin+/fragments+/delete.tsx:24
 #: app/routes/admin+/fragments+/delete.tsx:64
 #: app/routes/admin+/fragments+/edit.$id.tsx:142
@@ -398,12 +398,12 @@ msgid "Not found"
 msgstr "Not found"
 
 #. js-lingui-explicit-id
-#: app/routes/$.tsx:31
+#: app/routes/$.tsx:32
 msgid "We can't find this page:"
 msgstr "We can't find this page:"
 
 #. js-lingui-explicit-id
-#: app/routes/$.tsx:37
+#: app/routes/$.tsx:38
 msgid "Back to home"
 msgstr "Back to home"
 
@@ -1025,7 +1025,7 @@ msgid "A user already exists with this username"
 msgstr "A user already exists with this username"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:120
+#: app/routes/_auth+/login.tsx:131
 #: app/routes/_auth+/onboarding_.$provider.tsx:234
 #: app/routes/_auth+/onboarding.tsx:178
 #: app/routes/settings+/profile.index.tsx:254
@@ -1080,7 +1080,7 @@ msgid "Delete account"
 msgstr "Delete account"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:131
+#: app/routes/_auth+/login.tsx:142
 #: app/routes/_auth+/onboarding.tsx:198
 #: app/routes/settings+/profile.password_.create.tsx:25
 #: app/routes/settings+/profile.password.tsx:31
@@ -2453,7 +2453,7 @@ msgstr "Create Post"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/delete.tsx:17
-#: app/routes/admin+/fragments+/images.delete.tsx:14
+#: app/routes/admin+/fragments+/images.delete.tsx:18
 #: app/routes/admin+/fragments+/images.edit.tsx:17
 msgid "Invalid request"
 msgstr "Invalid request"
@@ -2887,13 +2887,13 @@ msgid "Error uploading video"
 msgstr "Error uploading video"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/videos.delete.tsx:13
+#: app/routes/admin+/fragments+/videos.delete.tsx:17
 #: app/routes/admin+/fragments+/videos.edit.tsx:13
 msgid "Video ID is required"
 msgstr "Video ID is required"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/videos.delete.tsx:24
+#: app/routes/admin+/fragments+/videos.delete.tsx:28
 msgid "Error deleting video"
 msgstr "Error deleting video"
 
@@ -2997,53 +2997,53 @@ msgid "Could not find session to verify. Please try again."
 msgstr "Could not find session to verify. Please try again."
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:60
+#: app/routes/_auth+/login.tsx:71
 msgid "Invalid username or password"
 msgstr "Invalid username or password"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:108
+#: app/routes/_auth+/login.tsx:119
 msgid "Welcome back!"
 msgstr "Welcome back!"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:110
+#: app/routes/_auth+/login.tsx:121
 #: app/routes/_auth+/onboarding_.$provider.tsx:209
 #: app/routes/_auth+/onboarding.tsx:165
 msgid "Please enter your details."
 msgstr "Please enter your details."
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:145
+#: app/routes/_auth+/login.tsx:156
 #: app/routes/_auth+/onboarding_.$provider.tsx:268
 #: app/routes/_auth+/onboarding.tsx:235
 msgid "Remember me"
 msgstr "Remember me"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:157
+#: app/routes/_auth+/login.tsx:168
 msgid "Forgot password?"
 msgstr "Forgot password?"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:174
+#: app/routes/_auth+/login.tsx:185
 msgid "Log in"
 msgstr "Log in"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:191
+#: app/routes/_auth+/login.tsx:202
 msgid "New here?"
 msgstr "New here?"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:200
+#: app/routes/_auth+/login.tsx:211
 #: app/routes/_auth+/onboarding_.$provider.tsx:287
 #: app/routes/_auth+/onboarding.tsx:251
 msgid "Create an account"
 msgstr "Create an account"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:211
+#: app/routes/_auth+/login.tsx:222
 msgid "Login to JDG"
 msgstr "Login to JDG"
 

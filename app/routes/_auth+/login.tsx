@@ -46,6 +46,17 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export async function action({ request }: ActionFunctionArgs) {
 	await requireAnonymous(request)
+	const contentType = request.headers
+		.get('Content-Type')
+		?.split(';')[0]
+		?.trim()
+		.toLowerCase()
+	if (
+		contentType !== 'application/x-www-form-urlencoded' &&
+		contentType !== 'multipart/form-data'
+	) {
+		throw new Response(null, { status: 415 })
+	}
 	const formData = await request.formData()
 	await checkHoneypot(formData)
 	const submission = await parseWithZod(formData, {
