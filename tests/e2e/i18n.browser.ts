@@ -255,6 +255,42 @@ test('publication cards are in the document without browser preview requests', a
 	expect(requests).toEqual([])
 })
 
+test('a public visit records the local time zone without a document reload', async ({
+	browser,
+}, testInfo) => {
+	const baseURL = String(testInfo.config.metadata.productionURL)
+	const timezoneId = 'America/New_York'
+	const context = await browser.newContext({
+		baseURL,
+		timezoneId,
+		colorScheme: 'light',
+	})
+	try {
+		const page = await context.newPage()
+		let documents = 0
+		page.on('request', (request) => {
+			if (request.isNavigationRequest()) documents++
+		})
+		await openHydratedPage(page, '/writing')
+		expect(documents).toBe(1)
+		expect(await context.cookies()).toContainEqual(
+			expect.objectContaining({
+				name: 'CH-time-zone',
+				value: encodeURIComponent(timezoneId),
+			}),
+		)
+		await expect(page.locator('nav button svg use')).toBeVisible()
+		await expect(
+			page.getByRole('button', { name: 'Change theme' }),
+		).toContainText('System')
+		await page.emulateMedia({ colorScheme: 'dark' })
+		await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+		expect(documents).toBe(1)
+	} finally {
+		await context.close()
+	}
+})
+
 test('theme choices persist on the writing page and system mode follows the browser', async ({
 	page,
 }, testInfo) => {
@@ -551,7 +587,11 @@ test('fragment feeds follow the selected UI language and keep explicit links wor
 	const baseURL = String(testInfo.config.metadata.productionURL)
 	const db = fixtureDb('production')
 	const spanish = await browser.newContext({ baseURL, locale: 'es-MX' })
-	const unsupported = await browser.newContext({ baseURL, locale: 'de-DE' })
+	const unsupported = await browser.newContext({
+		baseURL,
+		locale: 'de-DE',
+		timezoneId: 'UTC',
+	})
 	try {
 		const spanishPage = await spanish.newPage()
 		const noFragments = await withUiMode('es', () =>
@@ -695,6 +735,9 @@ test('fragment feeds follow the selected UI language and keep explicit links wor
 		await expect(
 			englishPage.getByRole('heading', { name: 'Fixture English title' }),
 		).toBeVisible()
+		await expect(
+			englishPage.getByText('1 February 2026', { exact: true }),
+		).toBeVisible()
 
 		const explicitFrench = await spanishPage.goto(
 			'/fragments?lang=fr&top=1&skip=20&sample=1',
@@ -766,35 +809,35 @@ test('the pseudo-localized editor keeps inputs and media dialog usable on phone 
 	}
 })
 
-test('the English editor list keeps the browser time zone across a date boundary', async ({
+test('the editor list and scheduled publication use the browser time zone across a date boundary', async ({
 	browser,
 }, testInfo) => {
 	const baseURL = String(testInfo.config.metadata.productionURL)
 	const db = fixtureDb('production')
 	const user = await createEditor(db, 'i18n-timezone-editor')
 	try {
-		await db.post.create({
+		const scheduledAt = new Date('2099-12-06T00:15:00Z')
+		const post = await db.post.create({
 			data: {
 				authorId: user.id,
 				title: 'Timezone boundary',
 				slug: 'timezone-boundary',
 				content: 'Fixture',
 				createdAt: new Date('2026-12-06T00:15:00Z'),
+				publicationEvents: {
+					create: { effectiveAt: scheduledAt, createdById: user.id },
+				},
 			},
 		})
-		for (const [timezoneId, expected] of [
-			['America/Los_Angeles', 'Created 05 Dec 2026'],
-			['UTC', 'Created 06 Dec 2026'],
+		for (const [timezoneId, expected, scheduledDate] of [
+			['America/Los_Angeles', 'Created 05 Dec 2026', 'Dec 5, 2099'],
+			['UTC', 'Created 06 Dec 2026', 'Dec 6, 2099'],
 		] as const) {
 			const context = await browser.newContext({ baseURL, timezoneId })
 			try {
 				await context.addCookies([
 					await signedSession(user.sessions[0]!.id, baseURL),
-					{
-						name: 'CH-time-zone',
-						value: encodeURIComponent(timezoneId),
-						url: baseURL,
-					},
+					{ name: 'CH-time-zone', value: 'UTC', url: baseURL },
 				])
 				const page = await context.newPage()
 				const errors: string[] = []
@@ -804,14 +847,33 @@ test('the English editor list keeps the browser time zone across a date boundary
 						errors.push(message.text())
 					}
 				})
-				expect((await page.goto('/admin/fragments'))?.status()).toBe(200)
+				const response = await page.goto('/admin/fragments', {
+					waitUntil: 'commit',
+				})
+				expect(response?.status()).toBe(200)
 				await expect(page.getByText(expected, { exact: true })).toBeVisible()
+				const edit = `/admin/fragments/edit/${post.id}`
+				const schedule = page.locator(
+					`time[datetime="${scheduledAt.toISOString()}"]`,
+				)
+				await page.waitForLoadState('networkidle')
+				const navigation = page.waitForResponse(
+					(r) => new URL(r.url()).pathname === edit + '.data',
+				)
+				await page.locator(`a[href="${edit}"]`).click()
+				await navigation
+				await expect(schedule).toContainText(scheduledDate)
+				await page.reload()
+				await expect(schedule).toContainText(scheduledDate)
 				expect(errors).toEqual([])
 			} finally {
 				await context.close()
 			}
 		}
 	} finally {
+		await db.postPublicationEvent.deleteMany({
+			where: { createdById: user.id },
+		})
 		await db.user.delete({ where: { id: user.id } })
 		await db.$disconnect()
 	}

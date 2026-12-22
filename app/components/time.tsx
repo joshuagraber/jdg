@@ -1,4 +1,3 @@
-import { format } from 'date-fns'
 import { ClientOnly } from 'remix-utils/client-only'
 import { getUiFormatLocale } from '#app/i18n/index.ts'
 
@@ -23,16 +22,12 @@ function formatTime(date: Date, formatStyle: TimeFormat, locale?: string) {
 		}).format(date)
 	}
 
-	if (locale === 'en') {
-		return format(date, 'd MMMM yyyy')
-	}
-
-	if (locale || getUiFormatLocale() !== 'en-US') {
-		return new Intl.DateTimeFormat(locale ?? getUiFormatLocale(), {
-			dateStyle: 'long',
-		}).format(date)
-	}
-	return format(date, 'd MMMM yyyy')
+	// Keep the site's day-first English dates, including on the default UI.
+	const dateLocale =
+		locale === 'en' || (!locale && getUiFormatLocale() === 'en-US')
+			? 'en-GB'
+			: (locale ?? getUiFormatLocale())
+	return new Intl.DateTimeFormat(dateLocale, { dateStyle: 'long' }).format(date)
 }
 
 export function Time({
