@@ -22,7 +22,6 @@ import { GeneralErrorBoundary } from './components/error-boundary.tsx'
 import { Progress } from './components/progress-bar.tsx'
 import { type Notifications } from './components/toaster.tsx'
 import { Button, buttonVariants } from './components/ui/button.tsx'
-import { href as iconsHref } from './components/ui/icon.tsx'
 import { siteCopy } from './content/site-copy.ts'
 import { getUiLocale, i18n, isPseudoUi } from './i18n/index.ts'
 import { getSavedUiLocale } from './i18n/request.server.ts'
@@ -53,8 +52,6 @@ export const links: Route.LinksFunction = () => {
 			type: 'font/woff2',
 			crossOrigin: 'anonymous',
 		} as const,
-		// Preload svg sprite as a resource to avoid render blocking
-		{ rel: 'preload', href: iconsHref, as: 'image' },
 		{
 			rel: 'icon',
 			href: '/favicon.ico',
@@ -377,7 +374,7 @@ function SiteLanguageSwitch({
 		returnSearch = query ? `?${query}` : ''
 	}
 	return (
-		<details className="relative">
+		<details className="group relative">
 			<summary
 				aria-label={i18n._('Site language: {language}', { language })}
 				className={cn(
@@ -391,7 +388,7 @@ function SiteLanguageSwitch({
 			<form
 				method="post"
 				action="/resources/ui-language"
-				className="absolute right-0 z-10 mt-1 flex min-w-max flex-col rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+				className="absolute right-0 z-10 mt-1 hidden min-w-max flex-col rounded-md border bg-popover p-1 text-popover-foreground shadow-md group-open:flex"
 			>
 				<input
 					type="hidden"

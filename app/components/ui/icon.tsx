@@ -1,6 +1,7 @@
 import { type SVGProps } from 'react'
 import { cn } from '#app/utils/misc.tsx'
 import href from './icons/sprite.svg'
+import themeHref from './icons/theme-sprite.svg'
 import { type IconName } from '@/icon-name'
 
 export { href }
@@ -65,13 +66,15 @@ export function Icon({
 			</span>
 		)
 	}
+	const sprite =
+		name === 'laptop' || name === 'moon' || name === 'sun' ? themeHref : href
 	return (
 		<svg
 			{...props}
 			className={cn(sizeClassName[size], 'inline self-center', className)}
 		>
 			{title ? <title>{title}</title> : null}
-			<use href={`${href}#${name}`} />
+			<use href={`${sprite}#${name}`} />
 		</svg>
 	)
 }

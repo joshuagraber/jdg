@@ -8,22 +8,22 @@ msgstr ""
 "Language: en\n"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:184
+#: app/root.tsx:181
 msgid "{name}: {description}"
 msgstr "{name}: {description}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:382
+#: app/root.tsx:379
 msgid "Site language: {language}"
 msgstr "Site language: {language}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:403
+#: app/root.tsx:400
 msgid "Use browser language"
 msgstr "Use browser language"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:632
+#: app/root.tsx:629
 msgid "© {name} {year}"
 msgstr "© {name} {year}"
 

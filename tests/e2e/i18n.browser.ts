@@ -302,13 +302,25 @@ test('reading skips the menu and notifications until needed, and a slow menu res
 		if (
 			menuScript.test(path) ||
 			/\/assets\/toaster-.*\.js$/.test(path) ||
-			path === '/fonts/yantramanav/medium.woff2'
+			path.startsWith('/fonts/yantramanav/medium')
 		) {
 			optionalAssets.push(path)
 		}
 	})
 	await page.goto(origin + '/writing', { waitUntil: 'networkidle' })
 	expect(optionalAssets).toEqual([])
+	const assets = await page.evaluate(() =>
+		performance
+			.getEntriesByType('resource')
+			.map(({ name }) => new URL(name).pathname),
+	)
+	expect(assets.filter((path) => path.includes('/yantramanav/'))).toEqual([
+		'/fonts/yantramanav/regular-latin.woff2',
+	])
+	expect(assets.filter((path) => path.includes('sprite-'))).toEqual([
+		expect.stringContaining('/theme-sprite-'),
+	])
+	await expect(page.locator('nav button svg use')).toBeVisible()
 	let release!: () => void
 	const delayed = new Promise<void>((resolve) => {
 		release = resolve
