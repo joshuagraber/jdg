@@ -125,14 +125,21 @@ export const cache: CachifiedCache = {
 			void updatePrimaryCacheValue({
 				key,
 				cacheValue: entry,
-			}).then((response) => {
-				if (!response.ok) {
-					console.error(
-						`Error updating cache value for key "${key}" on primary instance (${primaryInstance}): ${response.status} ${response.statusText}`,
-						{ entry },
-					)
-				}
 			})
+				.then((response) => {
+					if (!response.ok) {
+						console.error(
+							`Error updating cache value for key "${key}" on primary instance (${primaryInstance}): ${response.status} ${response.statusText}`,
+							{ entry },
+						)
+					}
+				})
+				.catch((error: unknown) => {
+					console.error(
+						`Error updating cache value for key "${key}" on primary instance (${primaryInstance})`,
+						error,
+					)
+				})
 		}
 	},
 	async delete(key) {
@@ -144,13 +151,20 @@ export const cache: CachifiedCache = {
 			void updatePrimaryCacheValue({
 				key,
 				cacheValue: undefined,
-			}).then((response) => {
-				if (!response.ok) {
-					console.error(
-						`Error deleting cache value for key "${key}" on primary instance (${primaryInstance}): ${response.status} ${response.statusText}`,
-					)
-				}
 			})
+				.then((response) => {
+					if (!response.ok) {
+						console.error(
+							`Error deleting cache value for key "${key}" on primary instance (${primaryInstance}): ${response.status} ${response.statusText}`,
+						)
+					}
+				})
+				.catch((error: unknown) => {
+					console.error(
+						`Error deleting cache value for key "${key}" on primary instance (${primaryInstance})`,
+						error,
+					)
+				})
 		}
 	},
 }
