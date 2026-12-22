@@ -7,6 +7,7 @@ import {
 	useLoaderData,
 } from 'react-router'
 import { ClientOnly } from 'remix-utils/client-only'
+import { Notifications } from '#app/components/toaster.tsx'
 import { Button } from '#app/components/ui/button.tsx'
 import { getUiLocale, i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server'
@@ -19,7 +20,8 @@ import { getPageParam, PaginationControls } from './__pagination-controls.tsx'
 
 const POSTS_PAGE_SIZE = 20
 
-export const handle: SEOHandle = {
+export const handle: SEOHandle & { Notifications: typeof Notifications } = {
+	Notifications,
 	getSitemapEntries: () => null,
 }
 

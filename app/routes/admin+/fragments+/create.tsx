@@ -19,6 +19,7 @@ import {
 } from 'react-router'
 import { Field, ErrorList, TextareaField } from '#app/components/forms'
 import { MDXEditorComponent } from '#app/components/mdx/editor.tsx'
+import { Notifications } from '#app/components/toaster.tsx'
 import { Button } from '#app/components/ui/button'
 import { Label } from '#app/components/ui/label'
 import { StatusButton } from '#app/components/ui/status-button'
@@ -61,7 +62,8 @@ import { useFileUploader } from './__useFileUploader'
 
 const IMAGES_PAGE_SIZE = 12
 
-export const handle: SEOHandle = {
+export const handle: SEOHandle & { Notifications: typeof Notifications } = {
+	Notifications,
 	getSitemapEntries: () => null,
 }
 

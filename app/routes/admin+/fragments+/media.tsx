@@ -1,4 +1,5 @@
 import { Link, useLoaderData } from 'react-router'
+import { Notifications } from '#app/components/toaster.tsx'
 import { Button } from '#app/components/ui/button.tsx'
 import { i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server.ts'
@@ -9,6 +10,8 @@ import { getPageParam } from './__pagination-controls.tsx'
 import { PostVideoManager } from './__video-manager.tsx'
 
 const PAGE_SIZE = 12
+
+export const handle = { Notifications }
 
 export async function loader({ request }: Route.LoaderArgs) {
 	await requireUserWithRole(request, 'admin')

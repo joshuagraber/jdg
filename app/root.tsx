@@ -1,5 +1,5 @@
 import { withSentry } from '@sentry/remix'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
 	data,
 	Links,
@@ -11,6 +11,7 @@ import {
 	ScrollRestoration,
 	useLoaderData,
 	useLocation,
+	useMatches,
 	type ShouldRevalidateFunctionArgs,
 } from 'react-router'
 import { HoneypotProvider } from 'remix-utils/honeypot/react'
@@ -19,17 +20,15 @@ import appleTouchIconAssetUrl from './assets/favicons/apple-touch-icon.png'
 import faviconAssetUrl from './assets/favicons/favicon.svg'
 import { GeneralErrorBoundary } from './components/error-boundary.tsx'
 import { Progress } from './components/progress-bar.tsx'
-import { useToast } from './components/toaster.tsx'
+import { type Notifications } from './components/toaster.tsx'
 import { Button, buttonVariants } from './components/ui/button.tsx'
 import { href as iconsHref } from './components/ui/icon.tsx'
-import { Toaster } from './components/ui/sonner.tsx'
 import { siteCopy } from './content/site-copy.ts'
 import { getUiLocale, i18n, isPseudoUi } from './i18n/index.ts'
 import { getSavedUiLocale } from './i18n/request.server.ts'
 import {
 	ThemeSwitch,
 	useOptionalTheme,
-	useTheme,
 } from './routes/resources+/theme-switch.tsx'
 import tailwindStyleSheetUrl from './styles/tailwind.css?url'
 import { getUserId, logout } from './utils/auth.server.ts'
@@ -41,7 +40,7 @@ import { cn, combineHeaders, getDomainUrl } from './utils/misc.tsx'
 import { useNonce } from './utils/nonce-provider.ts'
 import { type Theme, getTheme } from './utils/theme.server.ts'
 import { makeTimings, time } from './utils/timing.server.ts'
-import { getToast } from './utils/toast.server.ts'
+import { getToast, type Toast } from './utils/toast.server.ts'
 import { useOptionalUser } from './utils/user.ts'
 
 export const links: Route.LinksFunction = () => {
@@ -427,13 +426,56 @@ function SiteLanguageSwitch({
 	)
 }
 
+function NotificationOutlet({ toast }: { toast: Toast | null }) {
+	// Routes that emit client-side toasts supply the listener immediately.
+	// Keep it mounted across navigations once a notification has been shown.
+	const routeListener = useMatches()
+		.map(
+			({ handle }) =>
+				(handle as { Notifications?: typeof Notifications } | undefined)
+					?.Notifications,
+		)
+		.find(Boolean)
+	const [loaded, setLoaded] = useState(() => routeListener)
+	const [failed, setFailed] = useState(false)
+	const [pending, setPending] = useState<Toast[]>([])
+	const onShown = useCallback((shown: Toast[]) => {
+		setPending((queue) => queue.filter((toast) => !shown.includes(toast)))
+	}, [])
+	const Listener = loaded ?? routeListener
+
+	useEffect(() => {
+		if (!toast) return
+		setPending((queue) =>
+			queue.some(({ id }) => id === toast.id) ? queue : [...queue, toast],
+		)
+	}, [toast])
+
+	const needsListener = pending.length > 0 && !Listener && !failed
+	useEffect(() => {
+		if (routeListener && !loaded) setLoaded(() => routeListener)
+		if (!needsListener) return
+		void import('./components/toaster.tsx').then(
+			({ Notifications }) => setLoaded(() => Notifications),
+			() => setFailed(true),
+		)
+	}, [needsListener, routeListener, loaded])
+
+	if (Listener) return <Listener pending={pending} onShown={onShown} />
+	if (failed)
+		return pending.map((flash) => (
+			<p key={flash.id} role="alert">
+				{flash.title} {flash.description}
+			</p>
+		))
+	return null
+}
+
 function App() {
 	const data = useLoaderData<typeof loader>()
 	const location = useLocation()
 	const user = useOptionalUser()
-	const theme = useTheme()
 	const isHeaderVisible = useHeaderVisibility()
-	useToast(data.toast)
 
 	const showFullName = location.pathname !== '/'
 	const headerClassName = cn(
@@ -457,6 +499,7 @@ function App() {
 
 	return (
 		<>
+			<NotificationOutlet toast={data.toast} />
 			<div className="flex min-h-screen flex-col justify-between">
 				<header className={headerClassName}>
 					<div className="container py-6">
@@ -504,7 +547,7 @@ function App() {
 									{siteCopy.nav.experiments}
 								</NavLink>{' '}
 								/{' '}
-                								<NavLink
+								<NavLink
 									className={({ isActive }) =>
 										cn(
 											'no-underline hover:underline focus:underline md:text-body-md',
@@ -592,12 +635,6 @@ function App() {
 					})}
 				</footer>
 			</div>
-			<Toaster
-				closeButton
-				position="top-center"
-				theme={theme}
-				containerAriaLabel={i18n._('Notifications')}
-			/>
 			<Progress />
 		</>
 	)

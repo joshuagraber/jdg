@@ -291,6 +291,150 @@ test('a public visit records the local time zone without a document reload', asy
 	}
 })
 
+test('reading skips the menu and notifications until needed, and a slow menu respects focus', async ({
+	page,
+}, testInfo) => {
+	const origin = String(testInfo.config.metadata.productionURL)
+	const optionalAssets: string[] = []
+	const menuScript = /\/assets\/theme-menu-.*\.js$/
+	page.on('request', (request) => {
+		const path = new URL(request.url()).pathname
+		if (
+			menuScript.test(path) ||
+			/\/assets\/toaster-.*\.js$/.test(path) ||
+			path === '/fonts/yantramanav/medium.woff2'
+		) {
+			optionalAssets.push(path)
+		}
+	})
+	await page.goto(origin + '/writing', { waitUntil: 'networkidle' })
+	expect(optionalAssets).toEqual([])
+	let release!: () => void
+	const delayed = new Promise<void>((resolve) => {
+		release = resolve
+	})
+	await page.route(menuScript, async (route) => {
+		await delayed
+		await route.continue()
+	})
+	try {
+		const trigger = page.getByRole('button', { name: 'Change theme' })
+		await trigger.press('ArrowDown')
+		await expect(trigger).toHaveAttribute('aria-busy', 'true')
+		await page.keyboard.press('Escape')
+		await expect(trigger).toHaveAttribute('aria-busy', 'false')
+		await trigger.press('Enter')
+		await page.keyboard.press('Tab')
+		await expect(trigger).not.toBeFocused()
+		const downloaded = page.waitForResponse(menuScript)
+		release()
+		await (await downloaded).finished()
+		await expect(trigger).toHaveAttribute('aria-busy', 'false')
+		await expect(page.getByRole('menu')).toHaveCount(0)
+		await trigger.press('Space')
+		await expect(page.getByRole('menuitem', { name: 'System' })).toBeFocused()
+		await page.keyboard.press('ArrowDown')
+		await expect(page.getByRole('menuitem', { name: 'Light' })).toBeFocused()
+		await page.keyboard.press('Escape')
+		await expect(trigger).toBeFocused()
+		expect(optionalAssets.filter((path) => path.endsWith('.js'))).toEqual([
+			expect.stringContaining('/theme-menu-'),
+		])
+	} finally {
+		release()
+	}
+})
+
+test('a failed menu download still allows a theme change', async ({
+	page,
+}, testInfo) => {
+	const origin = String(testInfo.config.metadata.productionURL)
+	await page.route(/\/assets\/theme-menu-.*\.js$/, (route) => route.abort())
+	await page.goto(origin + '/writing', { waitUntil: 'networkidle' })
+	const name = 'Change theme'
+	const trigger = page.getByRole('button', { name })
+	await trigger.focus()
+	await expect(trigger).toBeFocused()
+	await trigger.press('Enter')
+	const select = page.getByRole('combobox', { name })
+	await expect(select).toBeFocused()
+	await select.selectOption({ label: 'Dark' })
+	await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+	await expect
+		.poll(
+			async () =>
+				(await page.context().cookies()).find(
+					(cookie) => cookie.name === 'en_theme',
+				)?.value,
+		)
+		.toBe('dark')
+	await page.reload()
+	await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+})
+
+test('routes that send toasts on mount have a listener ready', async ({
+	page,
+}, testInfo) => {
+	const origin = String(testInfo.config.metadata.productionURL)
+	await page.goto(origin + '/test/components')
+	await expect(page.locator('[data-sonner-toast]')).toHaveCount(3)
+})
+
+test('a second flash during a slow notification download preserves both messages', async ({
+	page,
+}, testInfo) => {
+	const url = String(testInfo.config.metadata.productionURL)
+	const { SESSION_SECRET } = parse(readFileSync('.env.example'))
+	const sessions = createCookieSessionStorage({
+		cookie: { name: 'en_toast', secrets: [SESSION_SECRET!] },
+	})
+	async function flash(description: string) {
+		const session = await sessions.getSession()
+		session.flash('toast', { id: description, type: 'message', description })
+		const { name, value } = parseString(await sessions.commitSession(session), {
+			decodeValues: false,
+		})
+		await page.context().addCookies([{ name, value, url }])
+	}
+
+	const script = /\/assets\/toaster-.*\.js$/
+	let release!: () => void
+	const delayed = new Promise<void>((resolve) => {
+		release = resolve
+	})
+	await page.route(script, async (route) => {
+		await delayed
+		await route.continue()
+	})
+	try {
+		await flash('First notification')
+		const loading = page.waitForRequest(script)
+		await page.goto(url + '/writing', { waitUntil: 'domcontentloaded' })
+		await loading
+		await flash('Second notification')
+		await page.getByRole('button', { name: 'Change theme' }).click()
+		// Saving the preference revalidates the root loader without a reload.
+		await page.getByRole('menuitem', { name: 'Dark' }).click()
+		await expect
+			.poll(async () =>
+				(await page.context().cookies()).some(
+					(cookie) => cookie.name === 'en_toast',
+				),
+			)
+			.toBe(false)
+	} finally {
+		release()
+	}
+	const messages = page.locator('[data-sonner-toast]')
+	await expect(messages).toHaveCount(2)
+	await expect(messages.filter({ hasText: 'First notification' })).toHaveCount(
+		1,
+	)
+	await expect(messages.filter({ hasText: 'Second notification' })).toHaveCount(
+		1,
+	)
+})
+
 test('theme choices persist on the writing page and system mode follows the browser', async ({
 	page,
 }, testInfo) => {

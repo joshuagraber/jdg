@@ -17,6 +17,7 @@ import {
 } from 'react-router'
 import { Field, ErrorList, TextareaField } from '#app/components/forms'
 import { MDXEditorComponent } from '#app/components/mdx/editor.tsx'
+import { Notifications } from '#app/components/toaster.tsx'
 import { Button } from '#app/components/ui/button'
 import { Label } from '#app/components/ui/label'
 import { StatusButton } from '#app/components/ui/status-button'
@@ -108,6 +109,8 @@ function publicationDateFormat(timeZone: string) {
 		})
 	}
 }
+
+export const handle = { Notifications }
 
 export async function loader({ params, request }: Route.LoaderArgs) {
 	const userId = await requireUserWithRole(request, 'admin')

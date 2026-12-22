@@ -8,29 +8,24 @@ msgstr ""
 "Language: es\n"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:185
+#: app/root.tsx:184
 msgid "{name}: {description}"
 msgstr "{name}: {description}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:383
+#: app/root.tsx:382
 msgid "Site language: {language}"
 msgstr "Idioma del sitio: {language}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:404
+#: app/root.tsx:403
 msgid "Use browser language"
 msgstr "Usar el idioma del navegador"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:589
+#: app/root.tsx:632
 msgid "© {name} {year}"
 msgstr "© {name} {year}"
-
-#. js-lingui-explicit-id
-#: app/root.tsx:599
-msgid "Notifications"
-msgstr "Notificaciones"
 
 #. js-lingui-explicit-id
 #: app/utils/connections.tsx:53
@@ -178,7 +173,7 @@ msgid "{field} must be a non-negative integer."
 msgstr "{field} debe ser un número entero no negativo."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:367
+#: app/routes/admin+/fragments+/edit.$id.tsx:370
 #: app/utils/publication.server.ts:312
 #: app/utils/publication.server.ts:489
 msgid "Locale {locale} is not enabled."
@@ -392,7 +387,7 @@ msgstr "Los subtítulos deben guardarse como texto {encoding}."
 #: app/routes/$.tsx:14
 #: app/routes/admin+/fragments+/delete.tsx:24
 #: app/routes/admin+/fragments+/delete.tsx:64
-#: app/routes/admin+/fragments+/edit.$id.tsx:142
+#: app/routes/admin+/fragments+/edit.$id.tsx:145
 #: app/routes/admin+/fragments+/languages.tsx:15
 msgid "Not found"
 msgstr "No se encontró"
@@ -520,52 +515,52 @@ msgid "{projectName} Project preview"
 msgstr "Vista previa del proyecto {projectName}"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:78
+#: app/routes/test.components.tsx:80
 msgid "Test components | JDG"
 msgstr "Componentes de prueba | JDG"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:85
+#: app/routes/test.components.tsx:87
 msgid "Invalid input: expected string, received undefined"
 msgstr "Entrada no válida: se esperaba una cadena y se recibió undefined"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:93
+#: app/routes/test.components.tsx:95
 msgid "Too small: expected string to have >=2 characters"
 msgstr "Demasiado corto: se esperaba una cadena de al menos 2 caracteres"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:98
+#: app/routes/test.components.tsx:100
 msgid "Too small: expected string to have >=6 characters"
 msgstr "Demasiado corto: se esperaba una cadena de al menos 6 caracteres"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:99
+#: app/routes/test.components.tsx:101
 msgid "Too big: expected string to have <=6 characters"
 msgstr "Demasiado largo: se esperaba una cadena de 6 caracteres como máximo"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:120
+#: app/routes/test.components.tsx:122
 msgid "test success"
 msgstr "prueba de éxito"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:121
+#: app/routes/test.components.tsx:123
 msgid "test into"
 msgstr "prueba de información"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:122
+#: app/routes/test.components.tsx:124
 msgid "test error"
 msgstr "prueba de error"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:127
+#: app/routes/test.components.tsx:129
 msgid "Test and re-style components"
 msgstr "Probar y cambiar el estilo de los componentes"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:128
+#: app/routes/test.components.tsx:130
 msgid "Forms"
 msgstr "Formularios"
 
@@ -574,17 +569,17 @@ msgstr "Formularios"
 #: app/routes/_auth+/onboarding.tsx:188
 #: app/routes/admin+/fragments+/languages.tsx:122
 #: app/routes/settings+/profile.index.tsx:261
-#: app/routes/test.components.tsx:134
+#: app/routes/test.components.tsx:136
 msgid "Name"
 msgstr "Nombre"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:145
+#: app/routes/test.components.tsx:147
 msgid "Do you like ice cream?"
 msgstr "¿Te gusta el helado?"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:153
+#: app/routes/test.components.tsx:155
 msgid "Favorite flavors?"
 msgstr "¿Sabores favoritos?"
 
@@ -592,219 +587,219 @@ msgstr "¿Sabores favoritos?"
 #: app/components/mdx/editor.tsx:706
 #: app/routes/_auth+/verify.tsx:113
 #: app/routes/settings+/profile.two-factor.verify.tsx:183
-#: app/routes/test.components.tsx:162
+#: app/routes/test.components.tsx:164
 msgid "Code"
 msgstr "Código"
 
 #. js-lingui-explicit-id
 #: app/routes/settings+/profile.two-factor.verify.tsx:212
-#: app/routes/test.components.tsx:179
+#: app/routes/test.components.tsx:181
 msgid "Submit"
 msgstr "Enviar"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:185
+#: app/routes/test.components.tsx:187
 msgid "Buttons"
 msgstr "Botones"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:186
+#: app/routes/test.components.tsx:188
 msgid "Status buttons"
 msgstr "Botones de estado"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:188
+#: app/routes/test.components.tsx:190
 msgid "Error"
 msgstr "Error"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:189
+#: app/routes/test.components.tsx:191
 msgid "Pending"
 msgstr "Pendiente"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:190
+#: app/routes/test.components.tsx:192
 msgid "Idle"
 msgstr "Inactivo"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:191
+#: app/routes/test.components.tsx:193
 msgid "Success"
 msgstr "Éxito"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:196
+#: app/routes/test.components.tsx:198
 msgid "Variant buttons"
 msgstr "Variantes de botones"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:198
+#: app/routes/test.components.tsx:200
 msgid "Default"
 msgstr "Predeterminado"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:199
-#: app/routes/test.components.tsx:241
+#: app/routes/test.components.tsx:201
+#: app/routes/test.components.tsx:243
 msgid "Destructive"
 msgstr "Destructivo"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:200
+#: app/routes/test.components.tsx:202
 msgid "Ghost"
 msgstr "Sin fondo"
 
 #. js-lingui-explicit-id
 #: app/components/mdx/editor.tsx:708
 #: app/components/mdx/editor.tsx:709
-#: app/routes/test.components.tsx:201
+#: app/routes/test.components.tsx:203
 msgid "Link"
 msgstr "Enlace"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:202
+#: app/routes/test.components.tsx:204
 msgid "Outline"
 msgstr "Contorno"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:203
-#: app/routes/test.components.tsx:235
+#: app/routes/test.components.tsx:205
+#: app/routes/test.components.tsx:237
 msgid "Secondary"
 msgstr "Secundario"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:208
+#: app/routes/test.components.tsx:210
 msgid "Tooltip"
 msgstr "Información emergente"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:211
+#: app/routes/test.components.tsx:213
 msgid "Tooltip trigger"
 msgstr "Activador de información emergente"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:212
-#: app/routes/test.components.tsx:225
+#: app/routes/test.components.tsx:214
+#: app/routes/test.components.tsx:227
 msgid "Tooltip content"
 msgstr "Contenido de información emergente"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:221
+#: app/routes/test.components.tsx:223
 msgid "Tooltip trigger (as child)"
 msgstr "Activador de información emergente (como elemento secundario)"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:231
+#: app/routes/test.components.tsx:233
 msgid "Other Colors"
 msgstr "Otros colores"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:232
+#: app/routes/test.components.tsx:234
 msgid "Border"
 msgstr "Borde"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:233
+#: app/routes/test.components.tsx:235
 msgid "Accent"
 msgstr "Acento"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:238
-#: app/routes/test.components.tsx:254
+#: app/routes/test.components.tsx:240
+#: app/routes/test.components.tsx:256
 msgid "Primary"
 msgstr "Primario"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:244
+#: app/routes/test.components.tsx:246
 msgid "Foreground destructive"
 msgstr "Primer plano destructivo"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:246
+#: app/routes/test.components.tsx:248
 msgid "Muted"
 msgstr "Atenuado"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:247
+#: app/routes/test.components.tsx:249
 msgid "Card"
 msgstr "Tarjeta"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:249
+#: app/routes/test.components.tsx:251
 msgid "Popover"
 msgstr "Ventana emergente"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:251
+#: app/routes/test.components.tsx:253
 msgid "Input"
 msgstr "Campo de entrada"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:252
+#: app/routes/test.components.tsx:254
 msgid "Background"
 msgstr "Fondo"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:259
+#: app/routes/test.components.tsx:261
 msgid "Miscellaneous"
 msgstr "Varios"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:262
+#: app/routes/test.components.tsx:264
 msgid "Headings"
 msgstr "Encabezados"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:264
+#: app/routes/test.components.tsx:266
 msgid "This is an h1 by default"
 msgstr "Este es un h1 predeterminado"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:265
+#: app/routes/test.components.tsx:267
 msgid "This is an h2 by default"
 msgstr "Este es un h2 predeterminado"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:266
+#: app/routes/test.components.tsx:268
 msgid "This is an h3 by default"
 msgstr "Este es un h3 predeterminado"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:267
+#: app/routes/test.components.tsx:269
 msgid "This is an h4 by default"
 msgstr "Este es un h4 predeterminado"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:268
+#: app/routes/test.components.tsx:270
 msgid "This is an h5 by default"
 msgstr "Este es un h5 predeterminado"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:269
+#: app/routes/test.components.tsx:271
 msgid "This is an h6 by default"
 msgstr "Este es un h6 predeterminado"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:273
+#: app/routes/test.components.tsx:275
 msgid "Links"
 msgstr "Enlaces"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:274
+#: app/routes/test.components.tsx:276
 msgid "This is how a link is styled"
 msgstr "Así se muestra un enlace"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:275
+#: app/routes/test.components.tsx:277
 msgid "Another one for seeing the difference"
 msgstr "Otro para ver la diferencia"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:279
+#: app/routes/test.components.tsx:281
 msgid "Mono"
 msgstr "Monoespaciado"
 
 #. js-lingui-explicit-id
-#: app/routes/test.components.tsx:285
+#: app/routes/test.components.tsx:287
 msgid "Theme color palate"
 msgstr "Paleta de colores del tema"
 
@@ -1847,10 +1842,10 @@ msgstr "Texto alternativo descriptivo para la imagen"
 #: app/routes/admin+/fragments+/__image-manager.tsx:210
 #: app/routes/admin+/fragments+/__video-manager.tsx:64
 #: app/routes/admin+/fragments+/__video-manager.tsx:135
-#: app/routes/admin+/fragments+/create.tsx:486
-#: app/routes/admin+/fragments+/create.tsx:745
-#: app/routes/admin+/fragments+/edit.$id.tsx:811
-#: app/routes/admin+/fragments+/edit.$id.tsx:1215
+#: app/routes/admin+/fragments+/create.tsx:488
+#: app/routes/admin+/fragments+/create.tsx:747
+#: app/routes/admin+/fragments+/edit.$id.tsx:814
+#: app/routes/admin+/fragments+/edit.$id.tsx:1218
 msgid "Title"
 msgstr "Título"
 
@@ -2138,316 +2133,316 @@ msgid "Copy Markdown"
 msgstr "Copiar Markdown"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:93
-#: app/routes/admin+/fragments+/_index.tsx:115
+#: app/routes/admin+/fragments+/_index.tsx:95
+#: app/routes/admin+/fragments+/_index.tsx:117
 msgid "Published {date}"
 msgstr "Publicado el {date}"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:98
-#: app/routes/admin+/fragments+/_index.tsx:120
-#: app/routes/admin+/fragments+/edit.$id.tsx:259
+#: app/routes/admin+/fragments+/_index.tsx:100
+#: app/routes/admin+/fragments+/_index.tsx:122
+#: app/routes/admin+/fragments+/edit.$id.tsx:262
 msgid "Draft"
 msgstr "Borrador"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:109
+#: app/routes/admin+/fragments+/_index.tsx:111
 msgid "Scheduled {date}"
 msgstr "Programado para {date}"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:147
+#: app/routes/admin+/fragments+/_index.tsx:149
 msgid "Manage Posts"
 msgstr "Administrar publicaciones"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:149
+#: app/routes/admin+/fragments+/_index.tsx:151
 msgid "View fragments"
 msgstr "Ver fragmentos"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:155
+#: app/routes/admin+/fragments+/_index.tsx:157
 msgid "Manage posts"
 msgstr "Administrar publicaciones"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:159
-#: app/routes/admin+/fragments+/edit.$id.tsx:736
-#: app/routes/admin+/fragments+/edit.$id.tsx:1071
+#: app/routes/admin+/fragments+/_index.tsx:161
+#: app/routes/admin+/fragments+/edit.$id.tsx:739
+#: app/routes/admin+/fragments+/edit.$id.tsx:1074
 #: app/routes/admin+/fragments+/languages.tsx:67
 msgid "Languages"
 msgstr "Idiomas"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:163
-#: app/routes/admin+/fragments+/media.tsx:43
+#: app/routes/admin+/fragments+/_index.tsx:165
+#: app/routes/admin+/fragments+/media.tsx:46
 msgid "Media library"
 msgstr "Biblioteca multimedia"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:166
-#: app/routes/admin+/fragments+/create.tsx:470
-#: app/routes/admin+/fragments+/create.tsx:735
+#: app/routes/admin+/fragments+/_index.tsx:168
+#: app/routes/admin+/fragments+/create.tsx:472
+#: app/routes/admin+/fragments+/create.tsx:737
 msgid "New Post"
 msgstr "Nueva publicación"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:183
-#: app/routes/admin+/fragments+/_index.tsx:188
+#: app/routes/admin+/fragments+/_index.tsx:185
+#: app/routes/admin+/fragments+/_index.tsx:190
 msgid "Created {date}"
 msgstr "Creado el {date}"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:205
+#: app/routes/admin+/fragments+/_index.tsx:207
 msgid "View post"
 msgstr "Ver publicación"
 
 #. js-lingui-explicit-id
 #: app/components/mdx/editor.tsx:671
-#: app/routes/admin+/fragments+/_index.tsx:219
+#: app/routes/admin+/fragments+/_index.tsx:221
 msgid "Edit"
 msgstr "Editar"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/_index.tsx:231
+#: app/routes/admin+/fragments+/_index.tsx:233
 msgid "Posts pagination"
 msgstr "Paginación de publicaciones"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:179
+#: app/routes/admin+/fragments+/create.tsx:181
 msgid "Another post already uses this slug. Choose a different slug in Details and sharing."
 msgstr "Otra publicación ya usa este slug. Elige otro en Detalles y compartir."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:214
+#: app/routes/admin+/fragments+/create.tsx:216
 msgid "Reload the editor before trying to create this post."
 msgstr "Recarga el editor antes de intentar crear esta publicación."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:231
+#: app/routes/admin+/fragments+/create.tsx:233
 msgid "This creation request already saved a different version. Copy any changes you want to keep before opening the saved draft."
 msgstr "Esta solicitud de creación ya guardó una versión diferente. Copia los cambios que quieras conservar antes de abrir el borrador guardado."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:256
+#: app/routes/admin+/fragments+/create.tsx:258
 msgid "This creation request already saved a different publication. Open the saved post to change its publication."
 msgstr "Esta solicitud de creación ya guardó una publicación diferente. Abre la publicación guardada para cambiar su estado de publicación."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:262
+#: app/routes/admin+/fragments+/create.tsx:264
 msgid "Publication already saved"
 msgstr "Publicación ya guardada"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:263
+#: app/routes/admin+/fragments+/create.tsx:265
 msgid "Open the post to make further publication changes."
 msgstr "Abre la publicación para hacer más cambios en su estado de publicación."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:285
-#: app/routes/admin+/fragments+/edit.$id.tsx:420
+#: app/routes/admin+/fragments+/create.tsx:287
+#: app/routes/admin+/fragments+/edit.$id.tsx:423
 msgid "Post scheduled"
 msgstr "Publicación programada"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:286
-#: app/routes/admin+/fragments+/edit.$id.tsx:421
+#: app/routes/admin+/fragments+/create.tsx:288
+#: app/routes/admin+/fragments+/edit.$id.tsx:424
 msgid "Post published"
 msgstr "Publicada"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:287
+#: app/routes/admin+/fragments+/create.tsx:289
 msgid "Post \"{title}\" is ready."
 msgstr "La publicación \"{title}\" está lista."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:288
+#: app/routes/admin+/fragments+/create.tsx:290
 msgid "Untitled draft"
 msgstr "Borrador sin título"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:293
+#: app/routes/admin+/fragments+/create.tsx:295
 msgid "Draft saved"
 msgstr "Borrador guardado"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:294
+#: app/routes/admin+/fragments+/create.tsx:296
 msgid "Continue editing the working draft."
 msgstr "Continúa editando el borrador de trabajo."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:302
+#: app/routes/admin+/fragments+/create.tsx:304
 msgid "Draft created"
 msgstr "Borrador creado"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:306
+#: app/routes/admin+/fragments+/create.tsx:308
 msgid "The draft was saved, but publishing failed. Please try again."
 msgstr "Se guardó el borrador, pero no se pudo publicar. Inténtalo de nuevo."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:314
-#: app/routes/admin+/fragments+/create.tsx:379
+#: app/routes/admin+/fragments+/create.tsx:316
+#: app/routes/admin+/fragments+/create.tsx:381
 msgid "Failed to create post"
 msgstr "No se pudo crear la publicación"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:372
+#: app/routes/admin+/fragments+/create.tsx:374
 msgid "Post created"
 msgstr "Publicación creada"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:373
+#: app/routes/admin+/fragments+/create.tsx:375
 msgid "Post \"{title}\" created successfully."
 msgstr "La publicación \"{title}\" se creó correctamente."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:409
-#: app/routes/admin+/fragments+/edit.$id.tsx:566
+#: app/routes/admin+/fragments+/create.tsx:411
+#: app/routes/admin+/fragments+/edit.$id.tsx:569
 msgid "The connection failed before the save was confirmed. Your changes are still in this editor."
 msgstr "Falló la conexión antes de confirmar que se guardó. Tus cambios siguen en este editor."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:472
+#: app/routes/admin+/fragments+/create.tsx:474
 msgid "Draft the post first, then publish or schedule it when its translations are ready."
 msgstr "Primero crea el borrador de la publicación y luego publícala o prográmala cuando sus traducciones estén listas."
 
 #. js-lingui-explicit-id
 #: app/components/mdx/editor.tsx:1235
-#: app/routes/admin+/fragments+/create.tsx:496
-#: app/routes/admin+/fragments+/create.tsx:825
-#: app/routes/admin+/fragments+/edit.$id.tsx:823
-#: app/routes/admin+/fragments+/edit.$id.tsx:1304
+#: app/routes/admin+/fragments+/create.tsx:498
+#: app/routes/admin+/fragments+/create.tsx:827
+#: app/routes/admin+/fragments+/edit.$id.tsx:826
+#: app/routes/admin+/fragments+/edit.$id.tsx:1307
 msgid "Content"
 msgstr "Contenido"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:525
-#: app/routes/admin+/fragments+/edit.$id.tsx:856
+#: app/routes/admin+/fragments+/create.tsx:527
+#: app/routes/admin+/fragments+/edit.$id.tsx:859
 msgid "Details and sharing"
 msgstr "Detalles y compartir"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:531
-#: app/routes/admin+/fragments+/create.tsx:755
-#: app/routes/admin+/fragments+/edit.$id.tsx:862
-#: app/routes/admin+/fragments+/edit.$id.tsx:1225
+#: app/routes/admin+/fragments+/create.tsx:533
+#: app/routes/admin+/fragments+/create.tsx:757
+#: app/routes/admin+/fragments+/edit.$id.tsx:865
+#: app/routes/admin+/fragments+/edit.$id.tsx:1228
 msgid "Description"
 msgstr "Descripción"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:542
+#: app/routes/admin+/fragments+/create.tsx:544
 msgid "Slug (optional)"
 msgstr "Slug (opcional)"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:553
-#: app/routes/admin+/fragments+/create.tsx:765
-#: app/routes/admin+/fragments+/edit.$id.tsx:879
-#: app/routes/admin+/fragments+/edit.$id.tsx:1235
+#: app/routes/admin+/fragments+/create.tsx:555
+#: app/routes/admin+/fragments+/create.tsx:767
+#: app/routes/admin+/fragments+/edit.$id.tsx:882
+#: app/routes/admin+/fragments+/edit.$id.tsx:1238
 msgid "Link preview title (optional)"
 msgstr "Título de vista previa del enlace (opcional)"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:564
-#: app/routes/admin+/fragments+/create.tsx:775
-#: app/routes/admin+/fragments+/edit.$id.tsx:889
-#: app/routes/admin+/fragments+/edit.$id.tsx:1245
+#: app/routes/admin+/fragments+/create.tsx:566
+#: app/routes/admin+/fragments+/create.tsx:777
+#: app/routes/admin+/fragments+/edit.$id.tsx:892
+#: app/routes/admin+/fragments+/edit.$id.tsx:1248
 msgid "Link preview description (optional)"
 msgstr "Descripción de vista previa del enlace (opcional)"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:573
-#: app/routes/admin+/fragments+/edit.$id.tsx:898
+#: app/routes/admin+/fragments+/create.tsx:575
+#: app/routes/admin+/fragments+/edit.$id.tsx:901
 msgid "Preview image (optional)"
 msgstr "Imagen de vista previa (opcional)"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:594
-#: app/routes/admin+/fragments+/edit.$id.tsx:919
+#: app/routes/admin+/fragments+/create.tsx:596
+#: app/routes/admin+/fragments+/edit.$id.tsx:922
 msgid "Selected image: {id}"
 msgstr "Imagen seleccionada: {id}"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:597
-#: app/routes/admin+/fragments+/edit.$id.tsx:922
+#: app/routes/admin+/fragments+/create.tsx:599
+#: app/routes/admin+/fragments+/edit.$id.tsx:925
 msgid "No preview image selected."
 msgstr "No se ha seleccionado una imagen de vista previa."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:607
-#: app/routes/admin+/fragments+/edit.$id.tsx:932
+#: app/routes/admin+/fragments+/create.tsx:609
+#: app/routes/admin+/fragments+/edit.$id.tsx:935
 msgid "Change preview image"
 msgstr "Cambiar imagen de vista previa"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:608
-#: app/routes/admin+/fragments+/edit.$id.tsx:933
+#: app/routes/admin+/fragments+/create.tsx:610
+#: app/routes/admin+/fragments+/edit.$id.tsx:936
 msgid "Choose preview image"
 msgstr "Elegir imagen de vista previa"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:621
-#: app/routes/admin+/fragments+/edit.$id.tsx:946
+#: app/routes/admin+/fragments+/create.tsx:623
+#: app/routes/admin+/fragments+/edit.$id.tsx:949
 msgid "Remove preview image"
 msgstr "Quitar imagen de vista previa"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:630
+#: app/routes/admin+/fragments+/create.tsx:632
 msgid "Schedule (optional)"
 msgstr "Fecha y hora de publicación (opcional)"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:645
+#: app/routes/admin+/fragments+/create.tsx:647
 msgid "Open saved draft"
 msgstr "Abrir borrador guardado"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:651
-#: app/routes/admin+/fragments+/edit.$id.tsx:995
+#: app/routes/admin+/fragments+/create.tsx:653
+#: app/routes/admin+/fragments+/edit.$id.tsx:998
 msgid "Unsaved changes"
 msgstr "Cambios sin guardar"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:663
-#: app/routes/admin+/fragments+/edit.$id.tsx:1008
+#: app/routes/admin+/fragments+/create.tsx:665
+#: app/routes/admin+/fragments+/edit.$id.tsx:1011
 msgid "Save draft"
 msgstr "Guardar borrador"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:672
-#: app/routes/admin+/fragments+/edit.$id.tsx:1022
+#: app/routes/admin+/fragments+/create.tsx:674
+#: app/routes/admin+/fragments+/edit.$id.tsx:1025
 msgid "Publish now"
 msgstr "Publicar ahora"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:681
+#: app/routes/admin+/fragments+/create.tsx:683
 msgid "Schedule after saving"
 msgstr "Programar después de guardar"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:737
+#: app/routes/admin+/fragments+/create.tsx:739
 msgid "Create a new blog post or fragment"
 msgstr "Crear una publicación de blog o un fragmento"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:784
-#: app/routes/admin+/fragments+/edit.$id.tsx:1254
+#: app/routes/admin+/fragments+/create.tsx:786
+#: app/routes/admin+/fragments+/edit.$id.tsx:1257
 msgid "Link preview image ID (optional)"
 msgstr "ID de la imagen de vista previa del enlace (opcional)"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:803
+#: app/routes/admin+/fragments+/create.tsx:805
 msgid "Slug (optional - defaults to kebab-cased title)"
 msgstr "Slug (opcional: por defecto se usa el título con guiones)"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:815
+#: app/routes/admin+/fragments+/create.tsx:817
 msgid "Publish date (leave blank to save as a draft)"
 msgstr "Fecha de publicación (déjala en blanco para guardar como borrador)"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/create.tsx:860
+#: app/routes/admin+/fragments+/create.tsx:862
 msgid "Create Post"
 msgstr "Crear publicación"
 
@@ -2459,268 +2454,268 @@ msgid "Invalid request"
 msgstr "Solicitud no válida"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:251
+#: app/routes/admin+/fragments+/edit.$id.tsx:254
 msgid "Published"
 msgstr "Publicado"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:253
+#: app/routes/admin+/fragments+/edit.$id.tsx:256
 msgid "Scheduled"
 msgstr "Programado"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:259
+#: app/routes/admin+/fragments+/edit.$id.tsx:262
 msgid "Draft changes"
 msgstr "Cambios en el borrador"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:271
+#: app/routes/admin+/fragments+/edit.$id.tsx:274
 msgid "No saved draft"
 msgstr "No hay borrador guardado"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:327
+#: app/routes/admin+/fragments+/edit.$id.tsx:330
 msgid "Enter a valid locale."
 msgstr "Ingresa una configuración regional válida."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:336
+#: app/routes/admin+/fragments+/edit.$id.tsx:339
 msgid "That scheduled publication does not belong to this post."
 msgstr "Esa publicación programada no pertenece a esta publicación."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:343
+#: app/routes/admin+/fragments+/edit.$id.tsx:346
 msgid "Schedule canceled"
 msgstr "Programación cancelada"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:344
+#: app/routes/admin+/fragments+/edit.$id.tsx:347
 msgid "The current public release was left unchanged."
 msgstr "La versión pública actual no cambió."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:355
-#: app/routes/admin+/fragments+/edit.$id.tsx:715
+#: app/routes/admin+/fragments+/edit.$id.tsx:358
+#: app/routes/admin+/fragments+/edit.$id.tsx:718
 msgid "Post unpublished"
 msgstr "Publicación retirada"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:356
+#: app/routes/admin+/fragments+/edit.$id.tsx:359
 msgid "The working translations remain available as a draft."
 msgstr "Las traducciones de trabajo siguen disponibles como borrador."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:422
+#: app/routes/admin+/fragments+/edit.$id.tsx:425
 msgid "The selected translations are now part of the publication snapshot."
 msgstr "Las traducciones seleccionadas ahora forman parte de la versión guardada para publicar."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:428
+#: app/routes/admin+/fragments+/edit.$id.tsx:431
 msgid "Draft saved."
 msgstr "Borrador guardado."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:435
+#: app/routes/admin+/fragments+/edit.$id.tsx:438
 msgid "A newer translation was saved. Reload this page to recover your edits and review the latest version."
 msgstr "Se guardó una traducción más reciente. Recarga esta página para recuperar tus cambios y revisar la versión más reciente."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:440
+#: app/routes/admin+/fragments+/edit.$id.tsx:443
 msgid "Could not save the post."
 msgstr "No se pudo guardar la publicación."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:515
+#: app/routes/admin+/fragments+/edit.$id.tsx:518
 msgid "Post updated"
 msgstr "Publicación actualizada"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:516
+#: app/routes/admin+/fragments+/edit.$id.tsx:519
 msgid "Post \"{title}\" updated successfully."
 msgstr "La publicación \"{title}\" se actualizó correctamente."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:522
+#: app/routes/admin+/fragments+/edit.$id.tsx:525
 msgid "Failed to update post"
 msgstr "No se pudo actualizar la publicación"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:664
+#: app/routes/admin+/fragments+/edit.$id.tsx:667
 msgid "English"
 msgstr "Inglés"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:679
+#: app/routes/admin+/fragments+/edit.$id.tsx:682
 msgid "Edit Post <0/>"
 msgstr "Editar publicación <0/>"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:689
+#: app/routes/admin+/fragments+/edit.$id.tsx:692
 msgid "Saving a draft leaves the public version unchanged."
 msgstr "Guardar un borrador no cambia la versión pública."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:693
+#: app/routes/admin+/fragments+/edit.$id.tsx:696
 msgid " Saving your first draft adds {language} to this post."
 msgstr " Al guardar tu primer borrador, se agrega {language} a esta publicación."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:701
+#: app/routes/admin+/fragments+/edit.$id.tsx:704
 msgid "Post archived"
 msgstr "Publicación archivada"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:703
+#: app/routes/admin+/fragments+/edit.$id.tsx:706
 msgid "Post published <0/>"
 msgstr "Publicada el <0/>"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:717
+#: app/routes/admin+/fragments+/edit.$id.tsx:720
 msgid "Post draft"
 msgstr "Borrador de publicación"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:722
+#: app/routes/admin+/fragments+/edit.$id.tsx:725
 msgid "Post scheduled for <0/>"
 msgstr "Publicación programada para <0/>"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:771
+#: app/routes/admin+/fragments+/edit.$id.tsx:774
 msgid "English source"
 msgstr "Original en inglés"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:779
-#: app/routes/admin+/fragments+/edit.$id.tsx:785
+#: app/routes/admin+/fragments+/edit.$id.tsx:782
+#: app/routes/admin+/fragments+/edit.$id.tsx:788
 msgid "Saved English draft"
 msgstr "Borrador guardado en inglés"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:780
-#: app/routes/admin+/fragments+/edit.$id.tsx:786
+#: app/routes/admin+/fragments+/edit.$id.tsx:783
+#: app/routes/admin+/fragments+/edit.$id.tsx:789
 msgid "Original English post"
 msgstr "Publicación original en inglés"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:801
+#: app/routes/admin+/fragments+/edit.$id.tsx:804
 msgid "No English content yet."
 msgstr "Aún no hay contenido en inglés."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:870
-#: app/routes/admin+/fragments+/edit.$id.tsx:1273
+#: app/routes/admin+/fragments+/edit.$id.tsx:873
+#: app/routes/admin+/fragments+/edit.$id.tsx:1276
 msgid "Slug"
 msgstr "Slug"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:954
+#: app/routes/admin+/fragments+/edit.$id.tsx:957
 msgid "This archived post is available for editing drafts."
 msgstr "Esta publicación archivada está disponible para editar borradores."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:957
+#: app/routes/admin+/fragments+/edit.$id.tsx:960
 msgid "Publishing now or scheduling includes all required languages. The other required languages use their last saved drafts."
 msgstr "Publicar ahora o programar incluye todos los idiomas obligatorios. Los demás idiomas obligatorios usan sus últimos borradores guardados."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:960
+#: app/routes/admin+/fragments+/edit.$id.tsx:963
 msgid "Publishing now or scheduling this translation also includes saved drafts for required languages that aren’t published yet."
 msgstr "Publicar ahora o programar esta traducción también incluye los borradores guardados de los idiomas obligatorios que aún no se han publicado."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:963
+#: app/routes/admin+/fragments+/edit.$id.tsx:966
 msgid "Publishing now or scheduling updates {language}. Other languages keep their published versions."
 msgstr "Publicar ahora o programar actualiza {language}. Los demás idiomas conservan sus versiones publicadas."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:968
+#: app/routes/admin+/fragments+/edit.$id.tsx:971
 msgid " Publishing now or scheduling again replaces the current schedule for this post."
 msgstr " Publicar ahora o volver a programar reemplaza la programación actual de esta publicación."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:978
+#: app/routes/admin+/fragments+/edit.$id.tsx:981
 msgid "New schedule date (your local time)"
 msgstr "Nueva fecha programada (tu hora local)"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:979
+#: app/routes/admin+/fragments+/edit.$id.tsx:982
 msgid "Schedule date (your local time)"
 msgstr "Fecha programada (tu hora local)"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1034
+#: app/routes/admin+/fragments+/edit.$id.tsx:1037
 msgid "Schedule"
 msgstr "Programar"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1047
+#: app/routes/admin+/fragments+/edit.$id.tsx:1050
 msgid "Cancel post schedule"
 msgstr "Cancelar programación de la publicación"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1059
+#: app/routes/admin+/fragments+/edit.$id.tsx:1062
 msgid "Unpublish post"
 msgstr "Retirar publicación"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1074
+#: app/routes/admin+/fragments+/edit.$id.tsx:1077
 msgid "Statuses reflect saved drafts and releases."
 msgstr "Los estados reflejan los borradores y las versiones guardadas para publicar."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1093
+#: app/routes/admin+/fragments+/edit.$id.tsx:1096
 msgid "Required"
 msgstr "Obligatorio"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1094
+#: app/routes/admin+/fragments+/edit.$id.tsx:1097
 msgid "Optional"
 msgstr "Opcional"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1098
+#: app/routes/admin+/fragments+/edit.$id.tsx:1101
 msgid " · Disabled in settings"
 msgstr " · Deshabilitado en la configuración"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1103
+#: app/routes/admin+/fragments+/edit.$id.tsx:1106
 msgid "Currently editing"
 msgstr "En edición"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1109
-#: app/routes/admin+/fragments+/edit.$id.tsx:1122
+#: app/routes/admin+/fragments+/edit.$id.tsx:1112
+#: app/routes/admin+/fragments+/edit.$id.tsx:1125
 msgid "Edit {language}"
 msgstr "Editar {language}"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1112
-#: app/routes/admin+/fragments+/edit.$id.tsx:1125
+#: app/routes/admin+/fragments+/edit.$id.tsx:1115
+#: app/routes/admin+/fragments+/edit.$id.tsx:1128
 msgid "Add {language}"
 msgstr "Agregar {language}"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1205
+#: app/routes/admin+/fragments+/edit.$id.tsx:1208
 msgid "Edit Post"
 msgstr "Editar publicación"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1207
+#: app/routes/admin+/fragments+/edit.$id.tsx:1210
 msgid "Update your blog post or fragment"
 msgstr "Actualiza tu publicación de blog o fragmento"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1286
+#: app/routes/admin+/fragments+/edit.$id.tsx:1289
 msgid "Post is published. Edit the publish date?"
 msgstr "Esta publicación ya está en línea. ¿Editar la fecha de publicación?"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1293
+#: app/routes/admin+/fragments+/edit.$id.tsx:1296
 msgid "Update publish date"
 msgstr "Actualizar fecha de publicación"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/edit.$id.tsx:1340
+#: app/routes/admin+/fragments+/edit.$id.tsx:1343
 msgid "Save Changes"
 msgstr "Guardar cambios"
 
@@ -2772,7 +2767,7 @@ msgstr "Un idioma obligatorio debe estar habilitado."
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/languages.tsx:69
-#: app/routes/admin+/fragments+/media.tsx:45
+#: app/routes/admin+/fragments+/media.tsx:48
 msgid "Back to posts"
 msgstr "Volver a publicaciones"
 
@@ -2827,17 +2822,17 @@ msgid "Save language"
 msgstr "Guardar idioma"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/media.tsx:49
+#: app/routes/admin+/fragments+/media.tsx:52
 msgid "Hidden assets stay visible in existing publications. Replace hidden assets before publishing a new revision."
 msgstr "Los archivos ocultos siguen visibles en las publicaciones existentes. Reemplázalos antes de publicar una nueva versión que los use."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/media.tsx:54
+#: app/routes/admin+/fragments+/media.tsx:57
 msgid "Images"
 msgstr "Imágenes"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/media.tsx:62
+#: app/routes/admin+/fragments+/media.tsx:65
 msgid "Videos"
 msgstr "Videos"
 
@@ -3850,6 +3845,11 @@ msgstr "Error desconocido"
 #: app/components/link-preview-static.tsx:47
 msgid "link"
 msgstr "enlace"
+
+#. js-lingui-explicit-id
+#: app/components/toaster.tsx:34
+msgid "Notifications"
+msgstr "Notificaciones"
 
 #. js-lingui-explicit-id
 #: app/components/ui/sonner.tsx:12

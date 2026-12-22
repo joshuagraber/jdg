@@ -1,4 +1,3 @@
-import { i18n } from '#app/i18n/index.ts'
 import {
 	getFormProps,
 	getInputProps,
@@ -26,6 +25,7 @@ import {
 	TextareaField,
 } from '#app/components/forms.tsx'
 import { Spacer } from '#app/components/spacer.tsx'
+import { Notifications } from '#app/components/toaster.tsx'
 import { Button } from '#app/components/ui/button.tsx'
 import { Icon } from '#app/components/ui/icon.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
@@ -35,11 +35,13 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from '#app/components/ui/tooltip.tsx'
+import { i18n } from '#app/i18n/index.ts'
 import { checkHoneypot } from '#app/utils/honeypot.server.ts'
 import { useIsPending } from '#app/utils/misc.tsx'
 import { type SEOHandle } from '#app/utils/seo.ts'
 
-export const handle: SEOHandle = {
+export const handle: SEOHandle & { Notifications: typeof Notifications } = {
+	Notifications,
 	getSitemapEntries: () => null,
 }
 

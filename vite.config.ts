@@ -26,6 +26,12 @@ const clientGroups = [
 	},
 	{ name: 'shell', test: /[\\/]app[\\/]root\.tsx$/ },
 	{ name: 'validation', test: /[\\/]node_modules[\\/](@conform-to|zod)[\\/]/ },
+	// Keep the small dependencies of cards and dates out of the request queue.
+	{
+		name: 'previews',
+		test: /[\\/]app[\\/]components[\\/]publication-link\.tsx$/,
+	},
+	{ name: 'time', test: /[\\/]app[\\/]components[\\/]time\.tsx$/ },
 ]
 
 export default defineConfig({
@@ -100,9 +106,8 @@ export default defineConfig({
 				})
 			: null,
 	],
-	// optimizeDeps: {
-	// 	exclude: ['@prisma/client'],
-	// },
+	// Avoid a dev server reload the first time a deferred control opens.
+	optimizeDeps: { include: ['@radix-ui/react-dropdown-menu', 'sonner'] },
 	test: {
 		include: ['./app/**/*.test.{ts,tsx}'],
 		setupFiles: ['./tests/setup/setup-test-env.ts'],

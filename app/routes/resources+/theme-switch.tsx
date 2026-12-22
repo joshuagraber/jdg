@@ -1,6 +1,6 @@
 import { parseWithZod } from '@conform-to/zod/v4'
 import { invariantResponse } from '@epic-web/invariant'
-import { type ComponentProps, useEffect } from 'react'
+import { type ComponentProps, useEffect, useState } from 'react'
 import {
 	data,
 	type ActionFunctionArgs,
@@ -8,14 +8,10 @@ import {
 	useFetcher,
 	useFetchers,
 } from 'react-router'
-import { ServerOnly } from 'remix-utils/server-only'
 import { z } from 'zod'
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from '#app/components/ui/dropdown-menu.tsx'
+import { type ThemeMenu } from '#app/components/theme-menu.tsx'
+import { Button } from '#app/components/ui/button.tsx'
+import { type DropdownMenuContent } from '#app/components/ui/dropdown-menu.tsx'
 import { Icon } from '#app/components/ui/icon.tsx'
 import { siteCopy } from '#app/content/site-copy.ts'
 import { useHints, useOptionalHints } from '#app/utils/client-hints.tsx'
@@ -26,30 +22,13 @@ import {
 } from '#app/utils/request-info.ts'
 import { type Theme, setTheme } from '#app/utils/theme.server.ts'
 
-const THEME_COOKIE_NAME = 'en_theme'
-const THEME_COOKIE_MAX_AGE = 31_536_000
-
-const themePreferences = ['system', 'light', 'dark'] as const
-type ThemePreference = (typeof themePreferences)[number]
-
-function applyClientThemePreference(theme: ThemePreference) {
-	if (typeof document === 'undefined') return
-
-	if (theme === 'system') {
-		document.cookie = `${THEME_COOKIE_NAME}=; Max-Age=-1; Path=/`
-
-		const systemPrefersDark = window.matchMedia(
-			'(prefers-color-scheme: dark)',
-		).matches
-		document.documentElement.classList.toggle('dark', systemPrefersDark)
-		document.documentElement.classList.toggle('light', !systemPrefersDark)
-		return
-	}
-
-	document.cookie = `${THEME_COOKIE_NAME}=${theme}; Max-Age=${THEME_COOKIE_MAX_AGE}; Path=/`
-	document.documentElement.classList.toggle('dark', theme === 'dark')
-	document.documentElement.classList.toggle('light', theme === 'light')
-}
+export const themeIcons = {
+	system: 'laptop',
+	light: 'sun',
+	dark: 'moon',
+} as const
+export const themePreferences = ['system', 'light', 'dark'] as const
+export type ThemePreference = (typeof themePreferences)[number]
 
 export async function action({ request }: ActionFunctionArgs) {
 	const formData = await request.formData()
@@ -74,6 +53,45 @@ export async function action({ request }: ActionFunctionArgs) {
 	}
 }
 
+function loadThemeMenu() {
+	return import('#app/components/theme-menu.tsx')
+}
+
+function preloadThemeMenu() {
+	void loadThemeMenu().catch(() => {
+		// Only switch to the fallback if the reader actually opens the menu.
+	})
+}
+
+function focusThemeSelect(select: HTMLSelectElement | null) {
+	select?.focus({ preventScroll: true })
+}
+
+// A failed module request can stay cached until the next document load.
+function NativeThemeSwitch({ mode }: { mode: ThemePreference }) {
+	const fetcher = useFetcher<typeof action>()
+	return (
+		<select
+			aria-label={siteCopy.theme.change}
+			className="h-8 rounded-md bg-background text-sm"
+			ref={focusThemeSelect}
+			value={mode}
+			onChange={(event) => {
+				void fetcher.submit(
+					{ theme: event.currentTarget.value },
+					{ method: 'POST', action: '/resources/theme-switch' },
+				)
+			}}
+		>
+			{themePreferences.map((preference) => (
+				<option key={preference} value={preference}>
+					{siteCopy.theme[preference]}
+				</option>
+			))}
+		</select>
+	)
+}
+
 export function ThemeSwitch({
 	align = 'start',
 	side = 'top',
@@ -85,8 +103,25 @@ export function ThemeSwitch({
 	triggerClassName?: string
 	userPreference?: Theme | null
 }) {
-	const fetcher = useFetcher<typeof action>()
-	const requestInfo = useRequestInfo()
+	const [Menu, setMenu] = useState<typeof ThemeMenu | null>()
+	const [opening, setOpening] = useState<'keyboard' | 'pointer' | null>(null)
+	useEffect(() => {
+		if (!opening || Menu !== undefined) return
+		let cancelled = false
+		void loadThemeMenu().then(
+			({ ThemeMenu }) => {
+				if (!cancelled) setMenu(() => ThemeMenu)
+			},
+			(error: unknown) => {
+				if (cancelled) return
+				setMenu(null)
+				console.error('Could not load theme menu', error)
+			},
+		)
+		return () => {
+			cancelled = true
+		}
+	}, [opening, Menu])
 
 	const optimisticMode = useOptimisticThemeMode()
 	const mode = optimisticMode ?? userPreference ?? 'system'
@@ -110,95 +145,55 @@ export function ThemeSwitch({
 		}
 	}, [mode])
 
-	const modeLabel = {
-		light: (
-			<Icon name="sun">
-				<span className="sr-only">{siteCopy.theme.light}</span>
+	if (Menu === null) return <NativeThemeSwitch mode={mode} />
+	const trigger = (
+		<Button
+			type="button"
+			variant="ghost"
+			size="icon"
+			// The hidden label alone would otherwise load the medium-weight font.
+			className={cn(
+				'h-8 w-8 text-base font-normal text-foreground',
+				triggerClassName,
+			)}
+			aria-label={siteCopy.theme.change}
+			{...(!Menu && {
+				'aria-haspopup': 'menu',
+				'aria-expanded': false,
+				'aria-busy': Boolean(opening),
+				onPointerEnter: preloadThemeMenu,
+				onFocus: preloadThemeMenu,
+				onBlur: () => setOpening(null),
+				onClick(event) {
+					event.currentTarget.focus({ preventScroll: true })
+					setOpening(
+						opening ? null : event.detail === 0 ? 'keyboard' : 'pointer',
+					)
+				},
+				onKeyDown(event) {
+					if (event.key === 'Escape') setOpening(null)
+					if (['Enter', ' ', 'ArrowDown'].includes(event.key)) {
+						event.preventDefault()
+						setOpening('keyboard')
+					}
+				},
+			})}
+		>
+			<Icon name={themeIcons[mode]}>
+				<span className="sr-only">{siteCopy.theme[mode]}</span>
 			</Icon>
-		),
-		dark: (
-			<Icon name="moon">
-				<span className="sr-only">{siteCopy.theme.dark}</span>
-			</Icon>
-		),
-		system: (
-			<Icon name="laptop">
-				<span className="sr-only">{siteCopy.theme.system}</span>
-			</Icon>
-		),
-	}
-
+		</Button>
+	)
+	if (!Menu) return trigger
 	return (
-		<DropdownMenu modal={false}>
-			<DropdownMenuTrigger
-				type="button"
-				className={cn(
-					'flex h-8 w-8 items-center justify-center rounded-md text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-					triggerClassName,
-				)}
-				aria-label={siteCopy.theme.change}
-			>
-				{modeLabel[mode]}
-			</DropdownMenuTrigger>
-			<DropdownMenuContent align={align} side={side}>
-				<fetcher.Form
-					id="theme-switch"
-					method="POST"
-					action="/resources/theme-switch"
-				>
-					<ServerOnly>
-						{() => (
-							<input type="hidden" name="redirectTo" value={requestInfo.path} />
-						)}
-					</ServerOnly>
-
-					<DropdownMenuItem asChild>
-						<button
-							type="submit"
-							name="theme"
-							value="system"
-							onClick={() => applyClientThemePreference('system')}
-							className={`flex w-full items-center gap-2 ${
-								mode === 'system' ? 'text-primary' : ''
-							}`}
-						>
-							<Icon name="laptop" />
-							{siteCopy.theme.system}
-						</button>
-					</DropdownMenuItem>
-
-					<DropdownMenuItem asChild>
-						<button
-							type="submit"
-							name="theme"
-							value="light"
-							onClick={() => applyClientThemePreference('light')}
-							className={`flex w-full items-center gap-2 ${
-								mode === 'light' ? 'text-primary' : ''
-							}`}
-						>
-							<Icon name="sun" />
-							{siteCopy.theme.light}
-						</button>
-					</DropdownMenuItem>
-
-					<DropdownMenuItem asChild>
-						<button
-							type="submit"
-							name="theme"
-							value="dark"
-							onClick={() => applyClientThemePreference('dark')}
-							className={`flex w-full items-center gap-2 ${
-								mode === 'dark' ? 'text-primary' : ''
-							}`}
-						>
-							<Icon name="moon" />
-							{siteCopy.theme.dark}
-						</button>
-					</DropdownMenuItem>
-				</fetcher.Form>
-			</DropdownMenuContent>
-		</DropdownMenu>
+		<Menu
+			align={align}
+			side={side}
+			mode={mode}
+			keyboard={opening === 'keyboard'}
+		>
+			{trigger}
+		</Menu>
 	)
 }
 
