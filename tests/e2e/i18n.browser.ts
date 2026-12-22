@@ -673,7 +673,8 @@ test('a fragment keeps its own language and content in the Spanish UI', async ({
 				sourceVersion: 1,
 				title: 'An English fragment',
 				slug: 'i18n-english-fragment',
-				content: 'The original English text.',
+				content:
+					'The original English text.\n\n![Fragment illustration](/favicons/android-chrome-192x192.png)',
 				createdById: user.id,
 			},
 		})
@@ -725,12 +726,25 @@ test('a fragment keeps its own language and content in the Spanish UI', async ({
 			'href',
 			`${baseURL}${url}`,
 		)
-		const englishResponse = await page.goto('/fragments/i18n-english-fragment')
+		const englishPath = '/fragments/i18n-english-fragment'
+		const englishResponse = await page.goto(englishPath)
 		expect(englishResponse?.headers()['content-language']).toBe('en')
 		await expect(page.locator('html')).toHaveAttribute('lang', 'es')
 		await expect(
 			page.locator('[lang="en"]').getByText('The original English text.'),
 		).toBeVisible()
+
+		// An image can finish before hydration attaches a load listener.
+		const reader = await browser.newPage({ baseURL, javaScriptEnabled: false })
+		try {
+			await reader.goto(englishPath)
+			const image = reader.getByAltText('Fragment illustration')
+			await image.scrollIntoViewIfNeeded()
+			await expect(image).toHaveJSProperty('naturalWidth', 192)
+			await expect(image).toHaveCSS('opacity', '1')
+		} finally {
+			await reader.close()
+		}
 	} finally {
 		await context.close()
 		await db.$disconnect()

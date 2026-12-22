@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { cn } from '#app/utils/misc.tsx'
 
 type MdxImageProps = {
@@ -24,37 +23,22 @@ export function MdxImage({
 	const hasAspect = Boolean(w && h)
 	const aspect = hasAspect ? `${w} / ${h}` : undefined
 
-	// Client-side loaded state for fade-in and shimmer removal
-	const [loaded, setLoaded] = useState(false)
-
-	// Optionally prefix with ASSET_BASE_URL on the client; on the server, keep relative
-	const resolvedSrc = src
-
 	return (
 		<span
-			className={cn('relative block w-full overflow-hidden rounded-md', className)}
+			className={cn(
+				'relative block w-full overflow-hidden rounded-md',
+				className,
+			)}
 			style={aspect ? { aspectRatio: aspect } : undefined}
 		>
-			{/* Shimmer placeholder */}
-			<span
-				className={cn(
-					'absolute inset-0 animate-pulse bg-secondary/50 dark:bg-secondary/20',
-					loaded && 'hidden',
-				)}
-			/>
 			<img
-				src={resolvedSrc}
+				src={src}
 				alt={alt}
 				title={title}
-				className={cn(
-					hasAspect ? 'h-full w-full object-contain' : 'h-auto w-full',
-					'opacity-0 transition-opacity duration-300',
-					loaded && 'opacity-100',
-				)}
+				className={hasAspect ? 'h-full w-full object-contain' : 'h-auto w-full'}
 				{...(w && h ? { width: w, height: h } : {})}
 				loading="lazy"
 				decoding="async"
-				onLoad={() => setLoaded(true)}
 			/>
 		</span>
 	)
