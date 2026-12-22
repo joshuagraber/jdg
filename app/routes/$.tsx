@@ -1,9 +1,8 @@
 // This is called a "splat route" and as it's in the root `/app/routes/`
 // directory, it's a catchall. If no other routes match, this one will and we
 // can know that the user is hitting a URL that doesn't exist. By throwing a
-// 404 from the loader, we can force the error boundary to render which will
-// ensure the user gets the right status code and we can display a nicer error
-// message for them than the Remix and/or browser default.
+// 404 from the loader and action, we can render the error boundary with the
+// right status code and a nicer error message than the browser default.
 
 import { Link, useLocation } from 'react-router'
 import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
@@ -13,6 +12,8 @@ import { i18n } from '#app/i18n/index.ts'
 export async function loader() {
 	throw new Response(i18n._('Not found'), { status: 404 })
 }
+
+export const action = loader
 
 export default function NotFound() {
 	// due to the loader, this component will never be rendered, but we'll return
