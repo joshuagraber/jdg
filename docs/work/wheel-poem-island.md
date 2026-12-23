@@ -167,3 +167,29 @@ WHEEL_ISLAND=errors npx playwright test --config playwright.i18n.config.ts -g 'W
 - **H3.** Compare the full app, lightweight homepage and Remix in the same
   browser and production build. Check matching content before reporting
   medians for first paint, titles and covers on both network profiles.
+
+### Lightweight homepage
+
+Build with `WHEEL_ISLAND=errors` and open `/` in a new anonymous session.
+Compare with `/?wheel=router` in the same build. Use the
+`LIGHT_HOME=1` mode of the homepage benchmark on
+`codex/remix-3-exploration` for a fixture-based comparison against Remix 3.
+The default build retains the full client on the homepage.
+
+The same homepage loader and React components render the four publications,
+recent fragments and experiment cards. The standalone page skips hydration.
+A nonce-protected script updates the theme, selects the matching preview
+image and converts fragment dates from the server's UTC fallback to the
+reader's time zone. Plain links and the language form still work without it.
+
+A cache hit includes the publication card in the HTML. A miss keeps the
+existing per-publisher deadline of 500 ms. The renderer may resolve the card
+before its first flush. If a card arrives after the fallback, React's inline
+streaming script reveals it. Without scripting, the original link stays
+usable. Local fragment cards use the same release-aware lookup as the preview
+resource. Other links that require a client lookup show their URL instead of
+a permanent loading indicator.
+
+Use `WHEEL_ISLAND=errors npx playwright test --config playwright.i18n.config.ts`
+to exercise the production server and its full-client fallbacks with local
+mail and publication fixtures.

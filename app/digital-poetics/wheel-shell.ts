@@ -1,6 +1,18 @@
 import { subscribeToSchemeChange } from '@epic-web/client-hints/color-scheme'
 import { applyClientThemePreference } from '#app/utils/theme.client.ts'
 
+// The server supplies a UTC date even when scripting is disabled.
+for (const time of document.querySelectorAll<HTMLTimeElement>(
+	'time[data-date-locale]',
+)) {
+	const date = new Date(time.dateTime)
+	if (!Number.isNaN(date.getTime())) {
+		time.textContent = new Intl.DateTimeFormat(time.dataset.dateLocale, {
+			dateStyle: 'long',
+		}).format(date)
+	}
+}
+
 const theme = document.querySelector<HTMLSelectElement>('#wheel-theme')
 if (theme) {
 	theme.disabled = false

@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { combineHeaders } from './misc.tsx'
 
 export const toastKey = 'toast'
+export const contactReceiptId = 'contact-receipt'
 
 const ToastSchema = z.object({
 	description: z.string(),

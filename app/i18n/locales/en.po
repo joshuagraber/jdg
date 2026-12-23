@@ -13,17 +13,17 @@ msgid "{name}: {description}"
 msgstr "{name}: {description}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:439
+#: app/root.tsx:440
 msgid "Site language: {language}"
 msgstr "Site language: {language}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:460
+#: app/root.tsx:461
 msgid "Use browser language"
 msgstr "Use browser language"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:706
+#: app/root.tsx:714
 msgid "© {name} {year}"
 msgstr "© {name} {year}"
 
@@ -476,7 +476,7 @@ msgstr "Loading Mathews' Algorithm…"
 
 #. js-lingui-explicit-id
 #: app/routes/fragments+/_index.tsx:220
-#: app/routes/index.tsx:180
+#: app/routes/index.tsx:207
 #: app/routes/writing.tsx:184
 msgid "No fragments have been published in this language yet."
 msgstr "No fragments have been published in this language yet."

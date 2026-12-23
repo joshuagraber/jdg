@@ -27,7 +27,7 @@ import { checkHoneypot } from '#app/utils/honeypot.server.ts'
 import { useIsPending } from '#app/utils/misc.tsx'
 import { assertRateLimit } from '#app/utils/rate-limit.server.ts'
 import { getClientIPAddress } from '#app/utils/request.server.ts'
-import { redirectWithToast } from '#app/utils/toast.server.ts'
+import { contactReceiptId, redirectWithToast } from '#app/utils/toast.server.ts'
 import { type Route } from './+types/contact'
 
 export const meta: MetaFunction = () => [
@@ -108,6 +108,7 @@ export async function action({ request }: Route.ActionArgs) {
 	}
 
 	return redirectWithToast('/contact?sent=1', {
+		id: contactReceiptId,
 		type: 'success',
 		title: siteCopy.contact.sentTitle,
 		description: siteCopy.contact.sentDescription,

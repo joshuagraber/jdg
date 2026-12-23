@@ -725,6 +725,35 @@ test('a fragment keeps its own language and content in the Spanish UI', async ({
 			`${baseURL}${url}`,
 		)
 		const englishPath = '/fragments/i18n-english-fragment'
+		if (process.env.WHEEL_ISLAND === 'errors') {
+			const link = await db.homeLink.create({
+				data: { section: 'writing', url: englishPath, position: -1 },
+			})
+			const home = await browser.newPage({
+				baseURL,
+				locale: 'en-US',
+				timezoneId: 'Pacific/Kiritimati',
+			})
+			try {
+				await home.goto('/')
+				const card = home.locator(
+					'section[aria-labelledby="writing-heading"] a[href="' +
+						englishPath +
+						'"]',
+				)
+				await expect(card).toContainText('An English fragment')
+				const date = home.locator(
+					'section[aria-labelledby="fragments-heading"] a[href="' +
+						englishPath +
+						'"] time',
+				)
+				await expect(date).toHaveText('2 January 2026')
+				await expect(home.locator('script[src]')).toHaveCount(0)
+			} finally {
+				await home.close()
+				await db.homeLink.delete({ where: { id: link.id } })
+			}
+		}
 		const englishResponse = await page.goto(englishPath)
 		expect(englishResponse?.headers()['content-language']).toBe('en')
 		await expect(page.locator('html')).toHaveAttribute('lang', 'es')
@@ -1460,6 +1489,15 @@ for (const javaScriptEnabled of [true, false]) {
 		})
 		try {
 			const page = await context.newPage()
+			if (!javaScriptEnabled) {
+				await setFlash(page, baseURL, 'Unrelated notification')
+				await page.goto('/')
+				await expect(page.locator('noscript [role=status]')).toHaveText(
+					'Unrelated notification',
+				)
+				await page.goto('/contact?sent=1')
+				await expect(page.locator('main form')).toBeVisible()
+			}
 			const scripts: string[] = []
 			page.on('request', (request) => {
 				if (request.resourceType() === 'script') scripts.push(request.url())
@@ -1572,7 +1610,30 @@ for (const javaScriptEnabled of [true, false]) {
 				confirmation.getByRole('heading', { name: 'Mensaje enviado' }),
 			).toHaveCount(0)
 			expect(await requireEmail(recipient)).toEqual(delivered)
-			if (javaScriptEnabled) {
+			if (!javaScriptEnabled) {
+				// The language can change between the POST and the receipt request.
+				const formFields = await form.evaluate(
+					(element: HTMLFormElement) =>
+						Object.fromEntries(new FormData(element)) as Record<string, string>,
+				)
+				const sent = await page.request.post('/contact', {
+					form: {
+						...formFields,
+						name: sender,
+						email: 'sender@example.test',
+						message: body,
+					},
+					maxRedirects: 0,
+				})
+				expect(sent.headers().location).toBe('/contact?sent=1')
+				await context.addCookies([
+					{ name: uiLanguageCookie, value: 'en', url: baseURL },
+				])
+				await page.goto('/contact?sent=1')
+				await expect(
+					page.getByRole('heading', { name: 'Message sent' }),
+				).toBeVisible()
+			} else {
 				for (const spam of ['honeypot', 'suspicious content']) {
 					await page.goto('/contact')
 					await name.fill('Bot sender')
@@ -1599,7 +1660,7 @@ for (const javaScriptEnabled of [true, false]) {
 	})
 }
 
-test('Contact retains the app for forced, pending-notification, signed-in and client navigations', async ({
+test('Contact and the homepage keep the app for forced, pending-notification, signed-in and client navigations', async ({
 	page,
 }, testInfo) => {
 	test.skip(
@@ -1607,12 +1668,14 @@ test('Contact retains the app for forced, pending-notification, signed-in and cl
 		'Requires the errors-only production build',
 	)
 	const origin = String(testInfo.config.metadata.productionURL)
-	await openHydratedPage(page, origin + '/contact?wheel=router')
-	await setFlash(page, origin, 'Contact notification')
-	await openHydratedPage(page, origin + '/contact')
-	await expect(page.locator('[data-sonner-toast]')).toContainText(
-		'Contact notification',
-	)
+	for (const path of ['/', '/contact']) {
+		await openHydratedPage(page, origin + path + '?wheel=router')
+		await setFlash(page, origin, 'Notification on ' + path)
+		await openHydratedPage(page, origin + path)
+		await expect(page.locator('[data-sonner-toast]')).toContainText(
+			'Notification on ' + path,
+		)
+	}
 
 	await openHydratedPage(page, origin + '/writing')
 	const data = page.waitForResponse(
@@ -1623,16 +1686,82 @@ test('Contact retains the app for forced, pending-notification, signed-in and cl
 	await expect(page.getByRole('heading', { name: 'Say hello' })).toBeVisible()
 	await expect(page.getByRole('button', { name: 'Change theme' })).toBeVisible()
 
+	const documents: string[] = []
+	page.on('request', (request) => {
+		if (request.isNavigationRequest()) documents.push(request.url())
+	})
+	await page.locator('header nav a[href="/"]').first().click()
+	await expect(page.locator('#writing-heading')).toBeVisible()
+	await expect(page.getByRole('button', { name: 'Change theme' })).toBeVisible()
+	expect(documents).toEqual([])
+
 	const db = fixtureDb('production')
 	const user = await createEditor(db, 'contact-editor')
 	try {
 		await page
 			.context()
 			.addCookies([await signedSession(user.sessions[0]!.id, origin)])
-		await openHydratedPage(page, origin + '/contact')
-		await expect(page.locator('nav a[href="/admin"]')).toBeVisible()
+		for (const path of ['/', '/contact']) {
+			await openHydratedPage(page, origin + path)
+			await expect(page.locator('nav a[href="/admin"]')).toBeVisible()
+		}
 	} finally {
 		await db.user.delete({ where: { id: user.id } })
+		await db.$disconnect()
+	}
+})
+
+test('lightweight homepage keeps local links usable and navigates without the router', async ({
+	page,
+}, testInfo) => {
+	test.skip(
+		process.env.WHEEL_ISLAND !== 'errors',
+		'Requires the errors-only production build',
+	)
+	const origin = String(testInfo.config.metadata.productionURL)
+	const db = fixtureDb('production')
+	const urls = [
+		'/fragments/missing-home-fixture',
+		'/editing?source=homepage-test',
+	]
+	const requests: string[] = []
+	page.on('request', (request) => {
+		if (
+			request.resourceType() === 'script' ||
+			request.url().includes('/resources/link-preview')
+		)
+			requests.push(request.url())
+	})
+	try {
+		await db.homeLink.createMany({
+			data: urls.map((url, i) => ({
+				section: 'writing',
+				url,
+				position: -2 + i,
+			})),
+		})
+		await page.goto(origin + '/')
+		const cards = page.locator('section[aria-labelledby="writing-heading"] ul')
+		for (const url of urls) {
+			await expect(
+				cards.getByRole('link', { name: url, exact: true }),
+			).toHaveAttribute('href', url)
+		}
+		const theme = page.getByRole('combobox', { name: 'Change theme' })
+		await theme.selectOption('dark')
+		await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+		await page.locator('nav details > summary').click()
+		await page.getByRole('button', { name: 'Español' }).click()
+		await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+		await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+		await page.locator('main a[href="/contact"]').click()
+		await expect(page.getByRole('heading', { name: 'Saluda' })).toBeVisible()
+		await expect(page.locator('main form')).toBeVisible()
+		expect(requests).toEqual([])
+	} finally {
+		await db.homeLink.deleteMany({
+			where: { section: 'writing', url: { in: urls } },
+		})
 		await db.$disconnect()
 	}
 })

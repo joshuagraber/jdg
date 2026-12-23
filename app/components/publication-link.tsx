@@ -6,8 +6,14 @@ import { LinkPreview } from './link-preview.tsx'
 
 type Publication = ReturnType<typeof getHomeLinkPreviews>[number]
 
-export function PublicationLink({ url, domain, preview }: Publication) {
-	if (!domain) return <LinkPreview url={url} className="w-full" />
+export function PublicationLink({
+	url,
+	domain,
+	preview,
+	standalone,
+}: Publication & { standalone?: boolean }) {
+	if (!domain && !standalone)
+		return <LinkPreview url={url} className="w-full" />
 
 	const fallback = (
 		<LinkPreviewStatic

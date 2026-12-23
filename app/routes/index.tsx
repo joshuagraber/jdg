@@ -2,6 +2,7 @@ import {
 	data,
 	Link,
 	useLoaderData,
+	useOutletContext,
 	type HeadersFunction,
 	type LoaderFunctionArgs,
 } from 'react-router'
@@ -11,7 +12,10 @@ import { HOME_EXPERIMENT_PREVIEWS } from '#app/content/experiments'
 import { siteCopy } from '#app/content/site-copy'
 import { getUiLocale, i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server'
-import { getFragmentPreviewData } from '#app/utils/fragments.ts'
+import {
+	getFragmentPreviewData,
+	matchLocalFragmentPreview,
+} from '#app/utils/fragments.ts'
 import {
 	getHomeLinkPreviews,
 	getHomeLinkUrls,
@@ -21,6 +25,7 @@ import {
 	isPublicationV2Enabled,
 } from '#app/utils/publication-reader.server.ts'
 import { makeTimings, time } from '#app/utils/timing.server.ts'
+import { resolveFragmentLinkPreview } from './fragments+/$slug.preview.server.ts'
 import { Time } from './fragments+/__time'
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -86,7 +91,24 @@ export async function loader({ request }: LoaderFunctionArgs) {
 			publications: getHomeLinkPreviews(
 				publicationUrls.slice(0, 4),
 				siteUrl.origin,
-			),
+			).map((card) => {
+				if (!import.meta.env.WHEEL_MONITOR || card.domain) return card
+				// Local fragments must respect the current publication state.
+				const fragment = matchLocalFragmentPreview(card.url, siteUrl.origin)
+				if (!fragment) return card
+				return {
+					url: card.url,
+					domain: fragment.url.hostname,
+					preview: resolveFragmentLinkPreview(fragment).then(
+						(data) =>
+							data && {
+								title: data.title ?? undefined,
+								description: data.description ?? undefined,
+								image: data.image ?? undefined,
+							},
+					),
+				}
+			}),
 			experimentPreviews,
 		},
 		{ headers: { 'Server-Timing': timings.toString() } },
@@ -99,6 +121,7 @@ export const headers: HeadersFunction = ({ loaderHeaders }) => ({
 
 export default function Index() {
 	const data = useLoaderData<typeof loader>()
+	const standalone = useOutletContext() === 'home'
 	return (
 		<main className="container max-w-3xl pb-24 pt-8 md:pt-16">
 			<header className="mb-16 border-b border-border pb-12">
@@ -128,7 +151,7 @@ export default function Index() {
 					<ul className="grid gap-4">
 						{data.publications.map((publication) => (
 							<li key={publication.url}>
-								<PublicationLink {...publication} />
+								<PublicationLink {...publication} standalone={standalone} />
 							</li>
 						))}
 					</ul>
@@ -157,7 +180,11 @@ export default function Index() {
 							data.fragmentLocale,
 						)
 						const publishMeta = fragment.publishAt ? (
-							<Time time={fragment.publishAt} locale={data.fragmentLocale} />
+							<Time
+								time={fragment.publishAt}
+								locale={data.fragmentLocale}
+								standalone={standalone}
+							/>
 						) : null
 
 						return (

@@ -40,7 +40,7 @@ import { cn, combineHeaders, getDomainUrl } from './utils/misc.tsx'
 import { useNonce } from './utils/nonce-provider.ts'
 import { type Theme, getTheme } from './utils/theme.server.ts'
 import { makeTimings, time } from './utils/timing.server.ts'
-import { getToast, type Toast } from './utils/toast.server.ts'
+import { contactReceiptId, getToast, type Toast } from './utils/toast.server.ts'
 import { useOptionalUser } from './utils/user.ts'
 
 export const links: Route.LinksFunction = () => {
@@ -115,7 +115,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 		ogURL.pathname === '/contact' &&
 		ogURL.searchParams.get('sent') === '1' &&
 		toast?.type === 'success' &&
-		toast.title === siteCopy.contact.sentTitle
+		toast.id === contactReceiptId
 	const honeyProps = await time(() => honeypot.getInputProps(), {
 		timings,
 		type: 'honeypot',
@@ -321,6 +321,7 @@ function useStandalonePage() {
 		return null
 	const route = matches.at(-1)?.id
 	if (route === 'routes/experiments.wheel-poem') return 'editor'
+	if (import.meta.env.WHEEL_MONITOR && route === 'routes/index') return 'home'
 	if (import.meta.env.WHEEL_MONITOR && route === 'routes/experiments._index')
 		return 'index'
 	if (import.meta.env.WHEEL_MONITOR && route === 'routes/contact')
@@ -558,6 +559,13 @@ function App() {
 	return (
 		<>
 			<NotificationOutlet toast={data.toast} />
+			{import.meta.env.WHEEL_MONITOR && data.toast && (
+				<noscript>
+					<p role="status" className="container py-4">
+						<strong>{data.toast.title}</strong> {data.toast.description}
+					</p>
+				</noscript>
+			)}
 			<div className="flex min-h-screen flex-col justify-between">
 				<header className={headerClassName}>
 					<div className="container py-6">
