@@ -75,7 +75,7 @@ accepts at most ten reports per document. The client sends fixed failure labels,
 release, distribution, environment and filtered stack locations. Messages,
 arbitrary rejection data, form fields, query strings, breadcrumbs, source
 snippets and user context are omitted. No session tracking, performance traces,
-profiles or Replay run on these two standalone documents. Server monitoring and
+profiles or Replay run on the standalone documents. Server monitoring and
 the full app are unchanged.
 
 A quick exit, an offline browser or a failed SDK download can lose the first
@@ -99,3 +99,59 @@ for production.
 - **M3.** Measure cold readiness and actual downloaded JavaScript, including
   later requests and warm navigations. Separate synthetic error delivery from
   successful trips and compare to the same build without a client DSN.
+
+### Preview and Contact checks
+
+- **P1.** Compare both animated preview assets with the originals for transfer
+  size, dimensions, playback duration, looping and frame content. Check the
+  theme switch and record when the preview finishes downloading.
+- **P2.** In the errors-only build, an anonymous Contact document must have no
+  external JavaScript on a healthy visit. Preserve form labels, validation,
+  submitted values on errors, spam checks and the success redirect. Exercise
+  real document submissions with mocked mail, including a JavaScript-off visit.
+  Verify regular client fallbacks and language and theme controls.
+- **P3.** Repeat the cached trip with the full app, the lightweight editor and
+  index, and all three lightweight pages. Report cumulative body and script
+  bytes, form visibility and what happens after submission separately.
+- **P4.** Compare the usual homepage redirect with an optional native receipt
+  at `/contact?receipt=1`. Only a successful POST should produce a signed
+  confirmation. Check the localized receipt with scripting disabled and
+  verify that refreshing shows the form without sending again.
+
+### What changed
+
+The homepage and Experiments cards select a 480 × 336 animated AVIF. Browsers
+that request reduced motion or skip the AVIF source use a still WebP from five
+seconds into the same recording. The originals still serve social previews and
+the link preview API. The animation is a lossy conversion of the 640 × 449 GIF,
+with the same 263 light and 277 dark frames, indefinite looping and less than
+one frame of total timing difference. Both themes use the same conversion.
+
+```sh
+for theme in light dark; do
+  base="public/img/wheel-poem-preview_$theme"
+  ffmpeg -i "$base.gif" -vf 'scale=480:-2:flags=lanczos,setsar=1,format=yuv420p' \
+    -fps_mode vfr -an -c:v libsvtav1 -svtav1-params 'lp=3' -crf 36 -preset 5 -loop 0 "$base.avif"
+  ffmpeg -i "$base.gif" -ss 5 -frames:v 1 -vf 'scale=480:336:flags=lanczos,setsar=1' \
+    -f image2pipe -c:v png - | magick png:- -quality 84 "$base.webp"
+done
+```
+
+The errors-only build adds a native document form at `/contact`. It renders the
+same controls and posts to the same action. Required fields and email syntax
+use browser validation in the browser's language. Server errors use the site's
+language. This path lacks the pending spinner, disabled submit button and
+client-side validation feedback of the hydrated form. It retains the same
+server guards. Repeated submissions are still possible.
+
+A successful send normally redirects home, which loads the full app to display
+the notification. A noscript message covers the JavaScript-off case. To keep
+the confirmation lightweight, enter at `/contact?receipt=1`. This opts the
+native form into a redirect to `/contact?sent=1`. Only a matching signed
+success notification yields a receipt. Refreshing returns to the form.
+Both variants keep error-only monitoring. Use `/contact?wheel=router` for
+the full app control.
+
+```sh
+WHEEL_ISLAND=errors npx playwright test --config playwright.i18n.config.ts -g 'Wheel Poem|Contact'
+```

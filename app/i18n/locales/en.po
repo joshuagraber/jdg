@@ -13,17 +13,17 @@ msgid "{name}: {description}"
 msgstr "{name}: {description}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:431
+#: app/root.tsx:443
 msgid "Site language: {language}"
 msgstr "Site language: {language}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:452
+#: app/root.tsx:464
 msgid "Use browser language"
 msgstr "Use browser language"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:698
+#: app/root.tsx:726
 msgid "© {name} {year}"
 msgstr "© {name} {year}"
 
@@ -403,12 +403,12 @@ msgid "Back to home"
 msgstr "Back to home"
 
 #. js-lingui-explicit-id
-#: app/routes/contact.tsx:74
+#: app/routes/contact.tsx:81
 msgid "Message rejected"
 msgstr "Message rejected"
 
 #. js-lingui-explicit-id
-#: app/routes/contact.tsx:84
+#: app/routes/contact.tsx:91
 msgid "New Contact Form Submission from {name}"
 msgstr "New Contact Form Submission from {name}"
 

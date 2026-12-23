@@ -1445,3 +1445,206 @@ test('Wheel Poem preserves pending notifications', async ({
 	)
 	await expect(page.locator('script[src*="wheel-island-"]')).toHaveCount(0)
 })
+
+for (const javaScriptEnabled of [true, false]) {
+	test(`Contact submits native documents with JavaScript ${javaScriptEnabled ? 'on' : 'off'}`, async ({
+		browser,
+	}, testInfo) => {
+		test.skip(
+			process.env.WHEEL_ISLAND !== 'errors',
+			'Requires the errors-only production build',
+		)
+		const baseURL = String(testInfo.config.metadata.productionURL)
+		const context = await browser.newContext({
+			baseURL,
+			javaScriptEnabled,
+			locale: 'en-US',
+			colorScheme: 'light',
+		})
+		try {
+			const page = await context.newPage()
+			const scripts: string[] = []
+			page.on('request', (request) => {
+				if (request.resourceType() === 'script') scripts.push(request.url())
+			})
+			await page.goto('/contact', { waitUntil: 'networkidle' })
+			await expect(
+				page.getByRole('heading', { name: 'Say hello' }),
+			).toBeVisible()
+			await expect(
+				page.locator('script[src], link[rel="modulepreload"]'),
+			).toHaveCount(0)
+			expect(scripts).toEqual([])
+
+			if (javaScriptEnabled) {
+				const theme = page.getByRole('combobox', { name: 'Change theme' })
+				await theme.selectOption('dark')
+				await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+				await page.reload()
+				await expect(theme).toHaveValue('dark')
+			}
+			await page.locator('nav details > summary').click()
+			await page.getByRole('button', { name: 'Español' }).click()
+			await expect(page).toHaveURL('/contact')
+			await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+			await expect(page.getByRole('heading', { name: 'Saluda' })).toBeVisible()
+			if (javaScriptEnabled)
+				await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+
+			const form = page.locator('main form')
+			const name = form.getByLabel('¿Cómo te llamas?')
+			const email = form.getByLabel('¿Cuál es tu correo electrónico?')
+			const message = form.getByLabel('¿De qué te gustaría hablar?')
+			const submit = form.getByRole('button', { name: 'Enviar mensaje' })
+			const sender = `Contact browser ${javaScriptEnabled ? 'JS on' : 'JS off'}`
+			const body = `A message from ${sender}.`
+			await expect(form).toHaveAttribute('method', /^post$/i)
+			await expect(form).not.toHaveAttribute('novalidate', '')
+			await expect(name).toHaveAttribute('required', '')
+			await expect(email).toHaveAttribute('type', 'email')
+			await expect(email).toHaveAttribute('required', '')
+			await expect(message).toHaveAttribute('required', '')
+			await expect(form.locator('input[name="name__confirm"]')).toHaveCount(1)
+			await expect(form.locator('input[name="from__confirm"]')).not.toHaveValue(
+				'',
+			)
+			await name.fill(sender)
+			await message.fill(body)
+			async function submitDocument() {
+				const response = page.waitForResponse((res) => {
+					const request = res.request()
+					return (
+						new URL(res.url()).pathname === '/contact' &&
+						request.method() === 'POST' &&
+						request.isNavigationRequest()
+					)
+				})
+				await submit.click()
+				return response
+			}
+			if (javaScriptEnabled) {
+				await email.fill('invalid-email')
+				expect(
+					await email.evaluate(
+						(element: HTMLInputElement) => element.validity.typeMismatch,
+					),
+				).toBe(true)
+				// Bypass browser validation to exercise the server's validation and HTML response.
+				await form.evaluate((element: HTMLFormElement) => {
+					element.noValidate = true
+				})
+				expect((await submitDocument()).status()).toBe(400)
+				await expect(
+					page.getByText(
+						'Introduce una dirección de correo electrónico válida.',
+						{ exact: true },
+					),
+				).toBeVisible()
+				await expect(name).toHaveValue(sender)
+				await expect(email).toHaveValue('invalid-email')
+				await expect(message).toHaveValue(body)
+			}
+
+			await page.waitForLoadState('networkidle')
+			await expect(
+				page.locator('script[src], link[rel="modulepreload"]'),
+			).toHaveCount(0)
+			expect(scripts).toEqual([])
+			await email.fill('sender@example.test')
+			const redirect = await submitDocument()
+			expect([302, 303]).toContain(redirect.status())
+			expect(redirect.headers().location).toBe('/')
+			await expect(page).toHaveURL('/')
+			const confirmation = javaScriptEnabled
+				? page.locator('[data-sonner-toast]')
+				: page.locator('noscript [role=status]')
+			await expect(confirmation).toBeVisible()
+			await expect(confirmation).toContainText('Mensaje enviado')
+			await expect(confirmation).toContainText(
+				'Gracias por saludar. Te responderé lo antes posible.',
+			)
+			const recipient = String(testInfo.config.metadata.recipient)
+			const delivered = await requireEmail(recipient)
+			expect(delivered.subject).toContain(sender)
+			expect(delivered.text).toContain(body)
+
+			if (!javaScriptEnabled) {
+				await page.goto('/contact?sent=1')
+				await expect(form).toBeVisible()
+				await page.goto('/contact?receipt=1')
+				await name.fill(sender)
+				await email.fill('sender@example.test')
+				await message.fill(body)
+				expect((await submitDocument()).headers().location).toBe(
+					'/contact?sent=1',
+				)
+				await expect(
+					page.getByRole('heading', { name: 'Mensaje enviado' }),
+				).toBeVisible()
+				await expect(page.locator('script[src]')).toHaveCount(0)
+				await page.reload()
+				await expect(form).toBeVisible()
+			} else {
+				for (const spam of ['honeypot', 'suspicious content']) {
+					await page.goto('/contact')
+					await name.fill('Bot sender')
+					await email.fill('sender@example.test')
+					await message.fill(
+						spam === 'honeypot'
+							? 'A spam message.'
+							: '<script>alert(1)</script>',
+					)
+					if (spam === 'honeypot') {
+						await form
+							.locator('input[name="name__confirm"]')
+							.evaluate((element: HTMLInputElement) => {
+								element.value = 'bot'
+							})
+					}
+					expect((await submitDocument()).status()).toBe(400)
+					expect(await requireEmail(recipient)).toEqual(delivered)
+				}
+			}
+		} finally {
+			await context.close()
+		}
+	})
+}
+
+test('Contact retains the app for forced, pending-notification, signed-in and client navigations', async ({
+	page,
+}, testInfo) => {
+	test.skip(
+		process.env.WHEEL_ISLAND !== 'errors',
+		'Requires the errors-only production build',
+	)
+	const origin = String(testInfo.config.metadata.productionURL)
+	await openHydratedPage(page, origin + '/contact?wheel=router')
+	await setFlash(page, origin, 'Contact notification')
+	await openHydratedPage(page, origin + '/contact')
+	await expect(page.locator('[data-sonner-toast]')).toContainText(
+		'Contact notification',
+	)
+
+	await openHydratedPage(page, origin + '/writing')
+	const data = page.waitForResponse(
+		(response) => new URL(response.url()).pathname === '/contact.data',
+	)
+	await page.locator('nav a[href="/contact"]').click()
+	expect((await data).status()).toBe(200)
+	await expect(page.getByRole('heading', { name: 'Say hello' })).toBeVisible()
+	await expect(page.getByRole('button', { name: 'Change theme' })).toBeVisible()
+
+	const db = fixtureDb('production')
+	const user = await createEditor(db, 'contact-editor')
+	try {
+		await page
+			.context()
+			.addCookies([await signedSession(user.sessions[0]!.id, origin)])
+		await openHydratedPage(page, origin + '/contact')
+		await expect(page.locator('nav a[href="/admin"]')).toBeVisible()
+	} finally {
+		await db.user.delete({ where: { id: user.id } })
+		await db.$disconnect()
+	}
+})

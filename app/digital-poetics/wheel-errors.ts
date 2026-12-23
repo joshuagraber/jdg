@@ -1,11 +1,17 @@
 import { init, captureException } from '@sentry/browser'
 import { type WheelErrorSource } from './wheel-monitor.ts'
 
+const page =
+	location.pathname === '/contact'
+		? 'Contact'
+		: location.pathname === '/experiments'
+			? 'Experiments'
+			: 'Wheel Poem'
 const labels: Record<WheelErrorSource, string> = {
 	save: 'Wheel Poem save failed',
 	hydrate: 'Wheel Poem hydration failed',
-	error: 'Wheel Poem runtime error',
-	unhandledrejection: 'Wheel Poem unhandled rejection',
+	error: page + ' runtime error',
+	unhandledrejection: page + ' unhandled rejection',
 	module: 'Wheel Poem editor module failed to load',
 }
 

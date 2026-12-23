@@ -308,15 +308,27 @@ function useStandalonePage() {
 		!import.meta.env.WHEEL_ISLAND_URL ||
 		!data ||
 		data.user ||
-		data.toast ||
 		(data.ENV.SENTRY_DSN && !import.meta.env.WHEEL_MONITOR) ||
 		new URLSearchParams(location.search).get('wheel') === 'router'
 	)
 		return null
 	const route = matches.at(-1)?.id
+	if (data.toast) {
+		if (
+			import.meta.env.WHEEL_MONITOR &&
+			route === 'routes/contact' &&
+			new URLSearchParams(location.search).get('sent') === '1' &&
+			data.toast.type === 'success' &&
+			data.toast.title === siteCopy.contact.sentTitle
+		)
+			return 'receipt'
+		return null
+	}
 	if (route === 'routes/experiments.wheel-poem') return 'editor'
 	if (import.meta.env.WHEEL_MONITOR && route === 'routes/experiments._index')
 		return 'index'
+	if (import.meta.env.WHEEL_MONITOR && route === 'routes/contact')
+		return 'contact'
 	return null
 }
 
@@ -550,6 +562,15 @@ function App() {
 	return (
 		<>
 			<NotificationOutlet toast={data.toast} />
+			{import.meta.env.WHEEL_MONITOR &&
+				data.toast &&
+				standalone !== 'receipt' && (
+					<noscript>
+						<p role="status" className="container py-4">
+							<strong>{data.toast.title}</strong> {data.toast.description}
+						</p>
+					</noscript>
+				)}
 			<div className="flex min-h-screen flex-col justify-between">
 				<header className={headerClassName}>
 					<div className="container py-6">
@@ -691,7 +712,14 @@ function App() {
 				</header>
 
 				<div className="flex-1">
-					<Outlet />
+					{standalone === 'receipt' && data.toast ? (
+						<main className="container max-w-3xl pb-24 pt-8 md:pt-16">
+							<h1>{data.toast.title}</h1>
+							<p className="mt-6 text-body-md">{data.toast.description}</p>
+						</main>
+					) : (
+						<Outlet context={standalone} />
+					)}
 				</div>
 
 				<footer className="container py-8 text-left text-sm text-muted-foreground">

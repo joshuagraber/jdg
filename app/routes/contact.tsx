@@ -5,7 +5,14 @@ import {
 	useForm,
 } from '@conform-to/react'
 import { getZodConstraint, parseWithZod } from '@conform-to/zod/v4'
-import { useActionData, Form, data, type MetaFunction } from 'react-router'
+import {
+	useActionData,
+	useOutletContext,
+	useLocation,
+	Form,
+	data,
+	type MetaFunction,
+} from 'react-router'
 import { HoneypotInputs } from 'remix-utils/honeypot/react'
 import { z } from 'zod'
 import { ErrorList, TextareaField, Field } from '#app/components/forms'
@@ -98,7 +105,9 @@ export async function action({ request }: Route.ActionArgs) {
 		)
 	}
 
-	return redirectWithToast('/', {
+	const receipt =
+		import.meta.env.WHEEL_MONITOR && formData.get('receipt') === '1'
+	return redirectWithToast(receipt ? '/contact?sent=1' : '/', {
 		type: 'success',
 		title: siteCopy.contact.sentTitle,
 		description: siteCopy.contact.sentDescription,
@@ -120,8 +129,12 @@ function containsSuspiciousContent(message: string) {
 export default function ContactRoute() {
 	const actionData = useActionData()
 	const isPending = useIsPending()
+	const standalone = useOutletContext() === 'contact'
+	const { search } = useLocation()
 	const [form, fields] = useForm({
 		id: 'verify-form',
+		// Let the browser validate while there is no hydrated form controller.
+		defaultNoValidate: !standalone,
 		constraint: getZodConstraint(getContactFormSchema()),
 		lastResult: actionData?.result,
 		onValidate({ formData }) {
@@ -143,6 +156,9 @@ export default function ContactRoute() {
 				className="mt-12 max-w-xl [&_li]:!text-body-xs"
 			>
 				<HoneypotInputs />
+				{standalone && new URLSearchParams(search).get('receipt') === '1' && (
+					<input type="hidden" name="receipt" value="1" />
+				)}
 				<div className="mb-4">
 					<ErrorList id={form.errorId} errors={form.errors} />
 				</div>
