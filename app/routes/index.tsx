@@ -7,33 +7,21 @@ import {
 } from 'react-router'
 import { InternalLinkPreview } from '#app/components/link-preview-internal'
 import { PublicationLink } from '#app/components/publication-link.tsx'
+import { HOME_EXPERIMENT_PREVIEWS } from '#app/content/experiments'
 import { siteCopy } from '#app/content/site-copy'
-import {
-	HOME_EXPERIMENT_PREVIEWS,
-	type ExperimentPreviewConfig,
-} from '#app/content/experiments'
 import { getUiLocale, i18n } from '#app/i18n/index.ts'
-import { getHints } from '#app/utils/client-hints.tsx'
 import { prisma } from '#app/utils/db.server'
 import { getFragmentPreviewData } from '#app/utils/fragments.ts'
 import {
 	getHomeLinkPreviews,
 	getHomeLinkUrls,
 } from '#app/utils/home-links.server.ts'
-import { makeTimings, time } from '#app/utils/timing.server.ts'
 import {
 	getPublicFragments,
 	isPublicationV2Enabled,
 } from '#app/utils/publication-reader.server.ts'
+import { makeTimings, time } from '#app/utils/timing.server.ts'
 import { Time } from './fragments+/__time'
-
-function resolveExperimentImage(
-	theme: string | null | undefined,
-	preview: ExperimentPreviewConfig,
-) {
-	if (!preview.images) return null
-	return theme === 'dark' ? preview.images.dark : preview.images.light
-}
 
 export async function loader({ request }: LoaderFunctionArgs) {
 	const timings = makeTimings('index loader')
@@ -78,14 +66,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
 		type: 'db:home-link-urls',
 	})
 	const siteUrl = new URL(request.url)
-	const hints = getHints(request)
 	const experimentPreviews = HOME_EXPERIMENT_PREVIEWS.map((preview) => ({
 		to: preview.to,
+		animation: preview.animation,
 		data: {
 			url: preview.url,
 			title: preview.title,
 			description: preview.description,
-			image: resolveExperimentImage(hints.theme, preview),
 			imageLight: preview.images?.light ?? null,
 			imageDark: preview.images?.dark ?? null,
 			imageAlt: preview.imageAlt,
@@ -217,6 +204,7 @@ export default function Index() {
 							<InternalLinkPreview
 								to={preview.to}
 								data={preview.data}
+								animation={preview.animation}
 								className="w-full"
 							/>
 						</li>

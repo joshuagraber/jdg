@@ -1295,9 +1295,21 @@ test('Wheel Poem boots one client and keeps theme, language and navigation usabl
 		const theme = page.getByRole('combobox', { name: 'Change theme' })
 		await theme.selectOption('dark')
 		const preview = page.locator('main a[href="/experiments/wheel-poem"] img')
-		await expect(preview).toHaveAttribute('src', /_dark.gif$/)
+		await expect(preview).toHaveJSProperty(
+			'currentSrc',
+			origin + '/img/wheel-poem-preview_dark.avif',
+		)
+		await expect(preview).toHaveJSProperty('naturalWidth', 480)
 		await theme.selectOption('light')
-		await expect(preview).toHaveAttribute('src', /_light.gif$/)
+		await expect(preview).toHaveJSProperty(
+			'currentSrc',
+			origin + '/img/wheel-poem-preview_light.avif',
+		)
+		await page.emulateMedia({ reducedMotion: 'reduce' })
+		await expect(preview).toHaveJSProperty(
+			'currentSrc',
+			origin + '/img/wheel-poem-preview_light.webp',
+		)
 		await page.locator('main a[href="/experiments/wheel-poem"]').click()
 		await expect(page.getByRole('button', { name: 'Clear' })).toBeEnabled()
 		await expect(theme).toHaveValue('light')
@@ -1376,6 +1388,50 @@ test('Wheel Poem retains a local copy when the independent save fails', async ({
 	await page.reload()
 	await page.locator('aside button').first().click()
 	await expect(preview).toHaveText(original!)
+})
+
+test('Wheel Poem cards follow the reader’s language and motion preference', async ({
+	browser,
+}, testInfo) => {
+	const baseURL = String(testInfo.config.metadata.productionURL)
+	const context = await browser.newContext({
+		baseURL,
+		locale: 'es-MX',
+		colorScheme: 'light',
+		reducedMotion: 'reduce',
+	})
+	try {
+		await context.addCookies([
+			{ name: 'en_theme', value: 'dark', url: baseURL },
+		])
+		const page = await context.newPage()
+		const requests: string[] = []
+		page.on('request', (request) => {
+			if (request.url().includes('/wheel-poem-preview_'))
+				requests.push(new URL(request.url()).pathname)
+		})
+		for (const path of ['/', '/experiments']) {
+			await page.goto(path)
+			const card = page.locator('main a[href="/experiments/wheel-poem"]')
+			await expect(card).toContainText('Generador de poemas de ruedas')
+			const image = card.locator('img')
+			await expect(image).toHaveAttribute(
+				'alt',
+				'Vista previa de la interfaz del experimento de poema de ruedas',
+			)
+			await image.scrollIntoViewIfNeeded()
+			await expect(image).toHaveJSProperty('naturalWidth', 480)
+			await expect(image).toHaveJSProperty(
+				'currentSrc',
+				baseURL + '/img/wheel-poem-preview_dark.webp',
+			)
+		}
+		expect([...new Set(requests)]).toEqual([
+			'/img/wheel-poem-preview_dark.webp',
+		])
+	} finally {
+		await context.close()
+	}
 })
 
 test('Wheel Poem preserves pending notifications', async ({

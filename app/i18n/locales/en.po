@@ -476,7 +476,7 @@ msgstr "Loading Mathews' Algorithm…"
 
 #. js-lingui-explicit-id
 #: app/routes/fragments+/_index.tsx:220
-#: app/routes/index.tsx:193
+#: app/routes/index.tsx:180
 #: app/routes/writing.tsx:184
 msgid "No fragments have been published in this language yet."
 msgstr "No fragments have been published in this language yet."
@@ -3485,32 +3485,32 @@ msgid "Wheel poem text is empty."
 msgstr "Wheel poem text is empty."
 
 #. js-lingui-explicit-id
-#: app/content/experiments.ts:19
+#: app/content/experiments.ts:22
 msgid "Wheel Poem Generator"
 msgstr "Wheel Poem Generator"
 
 #. js-lingui-explicit-id
-#: app/content/experiments.ts:22
+#: app/content/experiments.ts:25
 msgid "Generate aleatory poetry by distributing any text across spinning concentric wheels."
 msgstr "Generate aleatory poetry by distributing any text across spinning concentric wheels."
 
 #. js-lingui-explicit-id
-#: app/content/experiments.ts:27
+#: app/content/experiments.ts:30
 msgid "Wheel Poem experiment interface preview"
 msgstr "Wheel Poem experiment interface preview"
 
 #. js-lingui-explicit-id
-#: app/content/experiments.ts:39
+#: app/content/experiments.ts:45
 msgid "Mathews's Algorithm Playground"
 msgstr "Mathews's Algorithm Playground"
 
 #. js-lingui-explicit-id
-#: app/content/experiments.ts:42
+#: app/content/experiments.ts:48
 msgid "Build equivalent sets, apply Harry Mathews-inspired cyclic shifts, and read the generated combinations."
 msgstr "Build equivalent sets, apply Harry Mathews-inspired cyclic shifts, and read the generated combinations."
 
 #. js-lingui-explicit-id
-#: app/content/experiments.ts:47
+#: app/content/experiments.ts:53
 msgid "Mathews's Algorithm experiment interface preview"
 msgstr "Mathews's Algorithm experiment interface preview"
 
@@ -3826,7 +3826,7 @@ msgid "Unknown Error"
 msgstr "Unknown Error"
 
 #. js-lingui-explicit-id
-#: app/components/link-preview-internal.tsx:73
+#: app/components/link-preview-internal.tsx:75
 #: app/components/link-preview-static.tsx:47
 msgid "link"
 msgstr "link"

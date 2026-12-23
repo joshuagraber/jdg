@@ -6,11 +6,15 @@ if (theme) {
 	theme.disabled = false
 	function syncPreviews() {
 		const dark = document.documentElement.classList.contains('dark')
-		for (const img of document.querySelectorAll<HTMLImageElement>(
-			'img[data-preview-light]',
+		for (const element of document.querySelectorAll<HTMLElement>(
+			'[data-preview-light]',
 		)) {
-			const src = dark ? img.dataset.previewDark : img.dataset.previewLight
-			if (src && img.getAttribute('src') !== src) img.src = src
+			const src = dark
+				? element.dataset.previewDark
+				: element.dataset.previewLight
+			const attr = element instanceof HTMLSourceElement ? 'srcset' : 'src'
+			if (src && element.getAttribute(attr) !== src)
+				element.setAttribute(attr, src)
 		}
 	}
 	theme.addEventListener('change', () => {

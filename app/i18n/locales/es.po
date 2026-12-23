@@ -476,7 +476,7 @@ msgstr "Cargando el algoritmo de Mathews…"
 
 #. js-lingui-explicit-id
 #: app/routes/fragments+/_index.tsx:220
-#: app/routes/index.tsx:193
+#: app/routes/index.tsx:180
 #: app/routes/writing.tsx:184
 msgid "No fragments have been published in this language yet."
 msgstr "Aún no se han publicado fragmentos en este idioma."
@@ -3485,32 +3485,32 @@ msgid "Wheel poem text is empty."
 msgstr "El texto del poema de ruedas está vacío."
 
 #. js-lingui-explicit-id
-#: app/content/experiments.ts:19
+#: app/content/experiments.ts:22
 msgid "Wheel Poem Generator"
 msgstr "Generador de poemas de ruedas"
 
 #. js-lingui-explicit-id
-#: app/content/experiments.ts:22
+#: app/content/experiments.ts:25
 msgid "Generate aleatory poetry by distributing any text across spinning concentric wheels."
 msgstr "Genera poesía aleatoria distribuyendo cualquier texto en ruedas concéntricas que giran."
 
 #. js-lingui-explicit-id
-#: app/content/experiments.ts:27
+#: app/content/experiments.ts:30
 msgid "Wheel Poem experiment interface preview"
 msgstr "Vista previa de la interfaz del experimento de poema de ruedas"
 
 #. js-lingui-explicit-id
-#: app/content/experiments.ts:39
+#: app/content/experiments.ts:45
 msgid "Mathews's Algorithm Playground"
 msgstr "Laboratorio del algoritmo de Mathews"
 
 #. js-lingui-explicit-id
-#: app/content/experiments.ts:42
+#: app/content/experiments.ts:48
 msgid "Build equivalent sets, apply Harry Mathews-inspired cyclic shifts, and read the generated combinations."
 msgstr "Crea conjuntos equivalentes, aplica desplazamientos cíclicos inspirados en Harry Mathews y lee las combinaciones generadas."
 
 #. js-lingui-explicit-id
-#: app/content/experiments.ts:47
+#: app/content/experiments.ts:53
 msgid "Mathews's Algorithm experiment interface preview"
 msgstr "Vista previa de la interfaz del experimento del algoritmo de Mathews"
 
@@ -3826,7 +3826,7 @@ msgid "Unknown Error"
 msgstr "Error desconocido"
 
 #. js-lingui-explicit-id
-#: app/components/link-preview-internal.tsx:73
+#: app/components/link-preview-internal.tsx:75
 #: app/components/link-preview-static.tsx:47
 msgid "link"
 msgstr "enlace"
