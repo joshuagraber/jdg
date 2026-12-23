@@ -8,22 +8,22 @@ msgstr ""
 "Language: en\n"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:182
+#: app/root.tsx:188
 msgid "{name}: {description}"
 msgstr "{name}: {description}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:443
+#: app/root.tsx:439
 msgid "Site language: {language}"
 msgstr "Site language: {language}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:464
+#: app/root.tsx:460
 msgid "Use browser language"
 msgstr "Use browser language"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:726
+#: app/root.tsx:706
 msgid "© {name} {year}"
 msgstr "© {name} {year}"
 
@@ -403,12 +403,12 @@ msgid "Back to home"
 msgstr "Back to home"
 
 #. js-lingui-explicit-id
-#: app/routes/contact.tsx:81
+#: app/routes/contact.tsx:83
 msgid "Message rejected"
 msgstr "Message rejected"
 
 #. js-lingui-explicit-id
-#: app/routes/contact.tsx:91
+#: app/routes/contact.tsx:93
 msgid "New Contact Form Submission from {name}"
 msgstr "New Contact Form Submission from {name}"
 

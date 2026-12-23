@@ -113,7 +113,7 @@ for production.
 - **P3.** Repeat the cached trip with the full app, the lightweight editor and
   index, and all three lightweight pages. Report cumulative body and script
   bytes, form visibility and what happens after submission separately.
-- **P4.** Compare the usual homepage redirect with an optional native receipt
+- **P4.** The original comparison used an optional native receipt
   at `/contact?receipt=1`. Only a successful POST should produce a signed
   confirmation. Check the localized receipt with scripting disabled and
   verify that refreshing shows the form without sending again.
@@ -144,14 +144,26 @@ language. This path lacks the pending spinner, disabled submit button and
 client-side validation feedback of the hydrated form. It retains the same
 server guards. Repeated submissions are still possible.
 
-A successful send normally redirects home, which loads the full app to display
-the notification. A noscript message covers the JavaScript-off case. To keep
-the confirmation lightweight, enter at `/contact?receipt=1`. This opts the
-native form into a redirect to `/contact?sent=1`. Only a matching signed
-success notification yields a receipt. Refreshing returns to the form.
-Both variants keep error-only monitoring. Use `/contact?wheel=router` for
-the full app control.
+A successful send now redirects to `/contact?sent=1` in all builds. The form
+doesn't need a special URL. Only a matching signed success notification yields
+a receipt. Refreshing returns to the form. Use `/contact?wheel=router` for the
+full app control.
 
 ```sh
 WHEEL_ISLAND=errors npx playwright test --config playwright.i18n.config.ts -g 'Wheel Poem|Contact'
 ```
+
+### Contact default and homepage checks
+
+- **H1.** Send a valid message from the native form and from a hydrated
+  navigation. Both should land on Contact with a signed, localized, single-use
+  receipt. No query or hidden input should opt in. Test a direct visit to the
+  receipt URL and refresh with and without JavaScript, plus failed submissions.
+- **H2.** In the errors-only build, an anonymous homepage should load no
+  external scripts on cache hits or misses. Verify dates, locale, theme,
+  accessible publication links, stale or unavailable metadata and native
+  navigation. Signed-in users, unrelated flash messages, the forced router
+  and existing client navigation should keep the regular client.
+- **H3.** Compare the full app, lightweight homepage and Remix in the same
+  browser and production build. Check matching content before reporting
+  medians for first paint, titles and covers on both network profiles.

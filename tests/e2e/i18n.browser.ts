@@ -158,15 +158,12 @@ test('English and pseudo documents use separate catalogs and hydrate with their 
 			.locator('textarea[name="message"]')
 			.fill('Email body for the localization check.')
 		await submit.click()
-		await expect(page).toHaveURL('/')
-		const toast = page.locator('[data-sonner-toast]')
-		await expect(toast).toContainText(/[^\u0000-\u007f]/)
-		await expect(toast).not.toContainText('Message sent')
-		const dismiss = toast.getByRole('button', {
-			name: await withPseudoUi(() => i18n._('Close toast')),
-		})
-		await dismiss.click()
-		await expect(toast).toHaveCount(0)
+		await expect(page).toHaveURL('/contact?sent=1')
+		const sent = await withPseudoUi(() => i18n._('Message sent'))
+		await expect(page.getByRole('heading', { name: sent })).toBeVisible()
+		await expect(page.locator('[data-sonner-toast]')).toHaveCount(0)
+		await page.reload()
+		await expect(page.locator('main form')).toBeVisible()
 
 		const email = await requireEmail(String(testInfo.config.metadata.recipient))
 		expect(email.subject).toContain('I18n QA <0>text</0>')
@@ -1553,13 +1550,14 @@ for (const javaScriptEnabled of [true, false]) {
 			await email.fill('sender@example.test')
 			const redirect = await submitDocument()
 			expect([302, 303]).toContain(redirect.status())
-			expect(redirect.headers().location).toBe('/')
-			await expect(page).toHaveURL('/')
-			const confirmation = javaScriptEnabled
-				? page.locator('[data-sonner-toast]')
-				: page.locator('noscript [role=status]')
-			await expect(confirmation).toBeVisible()
-			await expect(confirmation).toContainText('Mensaje enviado')
+			expect(redirect.headers().location).toBe('/contact?sent=1')
+			await expect(page).toHaveURL('/contact?sent=1')
+			const confirmation = page.locator('main')
+			await expect(
+				confirmation.getByRole('heading', { name: 'Mensaje enviado' }),
+			).toBeVisible()
+			await expect(page.locator('script[src]')).toHaveCount(0)
+			expect(scripts).toEqual([])
 			await expect(confirmation).toContainText(
 				'Gracias por saludar. Te responderé lo antes posible.',
 			)
@@ -1568,23 +1566,13 @@ for (const javaScriptEnabled of [true, false]) {
 			expect(delivered.subject).toContain(sender)
 			expect(delivered.text).toContain(body)
 
-			if (!javaScriptEnabled) {
-				await page.goto('/contact?sent=1')
-				await expect(form).toBeVisible()
-				await page.goto('/contact?receipt=1')
-				await name.fill(sender)
-				await email.fill('sender@example.test')
-				await message.fill(body)
-				expect((await submitDocument()).headers().location).toBe(
-					'/contact?sent=1',
-				)
-				await expect(
-					page.getByRole('heading', { name: 'Mensaje enviado' }),
-				).toBeVisible()
-				await expect(page.locator('script[src]')).toHaveCount(0)
-				await page.reload()
-				await expect(form).toBeVisible()
-			} else {
+			await page.reload()
+			await expect(form).toBeVisible()
+			await expect(
+				confirmation.getByRole('heading', { name: 'Mensaje enviado' }),
+			).toHaveCount(0)
+			expect(await requireEmail(recipient)).toEqual(delivered)
+			if (javaScriptEnabled) {
 				for (const spam of ['honeypot', 'suspicious content']) {
 					await page.goto('/contact')
 					await name.fill('Bot sender')

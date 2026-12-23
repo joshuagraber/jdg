@@ -8,6 +8,7 @@ import { getZodConstraint, parseWithZod } from '@conform-to/zod/v4'
 import {
 	useActionData,
 	useOutletContext,
+	useRouteLoaderData,
 	useLocation,
 	Form,
 	data,
@@ -19,6 +20,7 @@ import { ErrorList, TextareaField, Field } from '#app/components/forms'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
 import { siteCopy } from '#app/content/site-copy'
 import { i18n } from '#app/i18n/index.ts'
+import { type loader as rootLoader } from '#app/root.tsx'
 import { ContactEmail } from '#app/utils/contact-email.server.tsx'
 import { sendEmail } from '#app/utils/email.server.ts'
 import { checkHoneypot } from '#app/utils/honeypot.server.ts'
@@ -105,9 +107,7 @@ export async function action({ request }: Route.ActionArgs) {
 		)
 	}
 
-	const receipt =
-		import.meta.env.WHEEL_MONITOR && formData.get('receipt') === '1'
-	return redirectWithToast(receipt ? '/contact?sent=1' : '/', {
+	return redirectWithToast('/contact?sent=1', {
 		type: 'success',
 		title: siteCopy.contact.sentTitle,
 		description: siteCopy.contact.sentDescription,
@@ -127,10 +127,24 @@ function containsSuspiciousContent(message: string) {
 }
 
 export default function ContactRoute() {
+	const root = useRouteLoaderData<typeof rootLoader>('root')
+	const { search } = useLocation()
+	if (root?.contactReceipt && new URLSearchParams(search).get('sent') === '1') {
+		return (
+			<main className="container max-w-3xl pb-24 pt-8 md:pt-16">
+				<h1>{siteCopy.contact.sentTitle}</h1>
+				<p className="mt-6 text-body-md">{siteCopy.contact.sentDescription}</p>
+			</main>
+		)
+	}
+
+	return <ContactForm />
+}
+
+function ContactForm() {
 	const actionData = useActionData()
 	const isPending = useIsPending()
 	const standalone = useOutletContext() === 'contact'
-	const { search } = useLocation()
 	const [form, fields] = useForm({
 		id: 'verify-form',
 		// Let the browser validate while there is no hydrated form controller.
@@ -156,9 +170,6 @@ export default function ContactRoute() {
 				className="mt-12 max-w-xl [&_li]:!text-body-xs"
 			>
 				<HoneypotInputs />
-				{standalone && new URLSearchParams(search).get('receipt') === '1' && (
-					<input type="hidden" name="receipt" value="1" />
-				)}
 				<div className="mb-4">
 					<ErrorList id={form.errorId} errors={form.errors} />
 				</div>
