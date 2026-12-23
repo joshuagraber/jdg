@@ -8,22 +8,22 @@ msgstr ""
 "Language: es\n"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:181
+#: app/root.tsx:182
 msgid "{name}: {description}"
 msgstr "{name}: {description}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:379
+#: app/root.tsx:409
 msgid "Site language: {language}"
 msgstr "Idioma del sitio: {language}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:400
+#: app/root.tsx:430
 msgid "Use browser language"
 msgstr "Usar el idioma del navegador"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:629
+#: app/root.tsx:676
 msgid "© {name} {year}"
 msgstr "© {name} {year}"
 
@@ -473,24 +473,6 @@ msgstr "Lee los conjuntos generados en los dos paneles de resultados y revisa la
 #: app/routes/experiments.mathews-algorithm.tsx:311
 msgid "Loading Mathews' Algorithm…"
 msgstr "Cargando el algoritmo de Mathews…"
-
-#. js-lingui-explicit-id
-#: app/routes/admin+/user-created._index.tsx:124
-#: app/routes/admin+/user-created.wheel-poem.$id.tsx:183
-#: app/routes/experiments.wheel-poem.tsx:56
-msgid "(empty)"
-msgstr "(vacío)"
-
-#. js-lingui-explicit-id
-#: app/routes/experiments.wheel-poem.tsx:122
-msgid "Continue where you left off?"
-msgstr "¿Continuar donde lo dejaste?"
-
-#. js-lingui-explicit-id
-#: app/digital-poetics/WheelEditor.tsx:43
-#: app/routes/experiments.wheel-poem.tsx:323
-msgid "Wheel Poem"
-msgstr "Poema de ruedas"
 
 #. js-lingui-explicit-id
 #: app/routes/fragments+/_index.tsx:220
@@ -1541,6 +1523,13 @@ msgstr "Las sesiones más recientes guardadas del experimento Poema de ruedas."
 #: app/routes/admin+/user-created._index.tsx:109
 msgid "No wheel poem sessions have been recorded yet."
 msgstr "Aún no se ha registrado ninguna sesión del poema de ruedas."
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/WheelApp.tsx:32
+#: app/routes/admin+/user-created._index.tsx:124
+#: app/routes/admin+/user-created.wheel-poem.$id.tsx:183
+msgid "(empty)"
+msgstr "(vacío)"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/user-created._index.tsx:134
@@ -3463,6 +3452,17 @@ msgstr "Rueda {wheel} de {totalWheels}"
 #: app/digital-poetics/Wheel.tsx:73
 msgid "Text wheel"
 msgstr "Rueda de texto"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/WheelApp.tsx:98
+msgid "Continue where you left off?"
+msgstr "¿Continuar donde lo dejaste?"
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/WheelApp.tsx:196
+#: app/digital-poetics/WheelEditor.tsx:43
+msgid "Wheel Poem"
+msgstr "Poema de ruedas"
 
 #. js-lingui-explicit-id
 #: app/digital-poetics/WheelPoem.tsx:101

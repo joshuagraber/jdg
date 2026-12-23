@@ -76,6 +76,9 @@ export default defineConfig({
 		tsconfigPaths: true,
 	},
 	plugins: [
+		MODE === 'production' && process.env.WHEEL_ISLAND === '1'
+			? (await import('./other/wheel-island.ts')).wheelIsland()
+			: null,
 		mdx({
 			remarkPlugins: [remarkFrontmatter, remarkMdxFrontmatter],
 		}),

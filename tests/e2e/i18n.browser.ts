@@ -392,23 +392,24 @@ test('routes that send toasts on mount have a listener ready', async ({
 	await expect(page.locator('[data-sonner-toast]')).toHaveCount(3)
 })
 
-test('a second flash during a slow notification download preserves both messages', async ({
-	page,
-}, testInfo) => {
-	const url = String(testInfo.config.metadata.productionURL)
+async function setFlash(page: Page, url: string, description: string) {
 	const { SESSION_SECRET } = parse(readFileSync('.env.example'))
 	const sessions = createCookieSessionStorage({
 		cookie: { name: 'en_toast', secrets: [SESSION_SECRET!] },
 	})
-	async function flash(description: string) {
-		const session = await sessions.getSession()
-		session.flash('toast', { id: description, type: 'message', description })
-		const { name, value } = parseString(await sessions.commitSession(session), {
-			decodeValues: false,
-		})
-		await page.context().addCookies([{ name, value, url }])
-	}
 
+	const session = await sessions.getSession()
+	session.flash('toast', { id: description, type: 'message', description })
+	const { name, value } = parseString(await sessions.commitSession(session), {
+		decodeValues: false,
+	})
+	await page.context().addCookies([{ name, value, url }])
+}
+
+test('a second flash during a slow notification download preserves both messages', async ({
+	page,
+}, testInfo) => {
+	const url = String(testInfo.config.metadata.productionURL)
 	const script = /\/assets\/toaster-.*\.js$/
 	let release!: () => void
 	const delayed = new Promise<void>((resolve) => {
@@ -419,11 +420,11 @@ test('a second flash during a slow notification download preserves both messages
 		await route.continue()
 	})
 	try {
-		await flash('First notification')
+		await setFlash(page, url, 'First notification')
 		const loading = page.waitForRequest(script)
 		await page.goto(url + '/writing', { waitUntil: 'domcontentloaded' })
 		await loading
-		await flash('Second notification')
+		await setFlash(page, url, 'Second notification')
 		await page.getByRole('button', { name: 'Change theme' }).click()
 		// Saving the preference revalidates the root loader without a reload.
 		await page.getByRole('menuitem', { name: 'Dark' }).click()
@@ -1053,6 +1054,11 @@ test('Wheel Poem preserves early typing and restores the same words after resizi
 	page,
 }, testInfo) => {
 	const origin = String(testInfo.config.metadata.productionURL)
+	const errors: string[] = []
+	page.on('pageerror', (e) => errors.push(e.message))
+	page.on('console', (m) => {
+		if (m.type() === 'error') errors.push(m.text())
+	})
 	const url = origin + '/experiments/wheel-poem'
 	const text = Array.from({ length: 500 }, (_, index) => 'word' + index).join(
 		' ',
@@ -1067,10 +1073,13 @@ test('Wheel Poem preserves early typing and restores the same words after resizi
 	const delayed = new Promise<void>((resolve) => {
 		release = resolve
 	})
-	await page.route(/\/assets\/entry\.client-.*\.js$/, async (route) => {
-		await delayed
-		await route.continue()
-	})
+	await page.route(
+		/\/assets\/(?:entry\.client|wheel-island)-.*\.js$/,
+		async (route) => {
+			await delayed
+			await route.continue()
+		},
+	)
 	try {
 		await page.goto(url, { waitUntil: 'commit' })
 		await input.fill(text)
@@ -1175,6 +1184,7 @@ test('Wheel Poem preserves early typing and restores the same words after resizi
 			),
 		)
 		.toBeNull()
+	expect(errors).toEqual([])
 })
 
 test('Spanish Wheel Poem explains the JS requirement and supports touch rotation', async ({
@@ -1227,4 +1237,140 @@ test('Spanish Wheel Poem explains the JS requirement and supports touch rotation
 	} finally {
 		await page.close()
 	}
+})
+
+test('Wheel Poem boots one client and keeps theme, language and navigation usable', async ({
+	page,
+}, testInfo) => {
+	const origin = String(testInfo.config.metadata.productionURL)
+	const url = origin + '/experiments/wheel-poem'
+	const errors: string[] = []
+	const scripts: string[] = []
+	page.on('pageerror', (e) => errors.push(e.message))
+	page.on('console', (m) => {
+		if (m.type() === 'error') errors.push(m.text())
+	})
+	page.on('request', (r) => {
+		if (r.resourceType() === 'script') scripts.push(new URL(r.url()).pathname)
+	})
+	await page.goto(url)
+	const input = page.getByLabel('Your Text')
+	const create = page.getByRole('button', { name: 'Create Wheel Poem' })
+	await input.fill('early draft')
+	await expect(create).toBeEnabled()
+	if (process.env.WHEEL_ISLAND === '1') {
+		expect(scripts).toEqual([
+			expect.stringMatching(/^\/assets\/wheel-island-.*\.js$/),
+		])
+		const theme = page.getByRole('combobox', { name: 'Change theme' })
+		await theme.selectOption('dark')
+		await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+		await expect(input).toHaveValue('early draft')
+		await page.reload()
+		await expect(theme).toHaveValue('dark')
+		await theme.selectOption('system')
+		await expect(page.locator('html')).toHaveClass(/\blight\b/)
+		await page.emulateMedia({ colorScheme: 'dark' })
+		await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+		expect(await page.evaluate(() => document.cookie)).toContain(
+			'CH-prefers-color-scheme=dark',
+		)
+		await page.emulateMedia({ colorScheme: 'light' })
+		await expect(page.locator('html')).toHaveClass(/\blight\b/)
+		await page.locator('nav summary').click()
+		await page.getByRole('button', { name: 'Español' }).click()
+		await expect(page.getByLabel('Tu texto')).toBeVisible()
+		await page.locator('nav summary').click()
+		await page.getByRole('button', { name: 'English' }).click()
+		await expect(input).toBeVisible()
+	} else {
+		expect(scripts.some((s) => s.includes('wheel-island-'))).toBe(false)
+	}
+	await page.locator('nav a[href="/experiments"]').click()
+	await expect(page).toHaveURL(origin + '/experiments')
+	const themeMenu = page.locator('nav button[aria-haspopup="menu"]')
+	await themeMenu.click()
+	await expect(page.getByRole('menu')).toBeVisible()
+	await page.keyboard.press('Escape')
+	const documents: string[] = []
+	page.on('request', (r) => {
+		if (r.isNavigationRequest()) documents.push(r.url())
+	})
+	await page.locator('a[href="/experiments/wheel-poem"]').click()
+	await input.fill('Poetry '.repeat(500))
+	await create.click()
+	await expect(page.locator('[data-segment-index]')).toHaveCount(100)
+	await expect(themeMenu).toBeVisible()
+	expect(documents).toEqual([])
+	expect(errors).toEqual([])
+})
+
+test('Signed-in Wheel Poem retains the app shell', async ({
+	page,
+}, testInfo) => {
+	const origin = String(testInfo.config.metadata.productionURL)
+	const db = fixtureDb('production')
+	const user = await createEditor(db, 'wheel-editor')
+	try {
+		await page
+			.context()
+			.addCookies([await signedSession(user.sessions[0]!.id, origin)])
+		await page.goto(origin + '/experiments/wheel-poem')
+		await expect(page.locator('nav a[href="/admin"]')).toBeVisible()
+		await expect(page.locator('script[src*="wheel-island-"]')).toHaveCount(0)
+		await page.locator('nav button[aria-haspopup="menu"]').click()
+		await expect(page.getByRole('menu')).toBeVisible()
+	} finally {
+		await db.user.delete({ where: { id: user.id } })
+		await db.$disconnect()
+	}
+})
+
+test('Wheel Poem retains a local copy when the independent save fails', async ({
+	page,
+}, testInfo) => {
+	test.skip(
+		process.env.WHEEL_ISLAND !== '1',
+		'Requires the independent production build',
+	)
+	const url =
+		String(testInfo.config.metadata.productionURL) + '/experiments/wheel-poem'
+	// With no client-hint reload the server assumes light mode.
+	await page.addInitScript(() =>
+		Object.defineProperty(navigator, 'cookieEnabled', { value: false }),
+	)
+	await page.emulateMedia({ colorScheme: 'dark' })
+	await page.route('**/resources/experiments/wheel-poem', (route) =>
+		route.fulfill({ json: { ok: false } }),
+	)
+	await page.goto(url)
+	await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+	await page
+		.getByLabel('Your Text')
+		.fill('A local copy of my poem. '.repeat(24))
+	const failed = page.waitForEvent(
+		'console',
+		(m) =>
+			m.type() === 'error' &&
+			m.text().includes('Wheel poem persistence request failed'),
+	)
+	await page.getByRole('button', { name: 'Create Wheel Poem' }).click()
+	await failed
+	const preview = page.locator('.dipo-text-preview__text')
+	const original = await preview.textContent()
+	await page.reload()
+	await page.locator('aside button').first().click()
+	await expect(preview).toHaveText(original!)
+})
+
+test('Wheel Poem preserves pending notifications', async ({
+	page,
+}, testInfo) => {
+	const origin = String(testInfo.config.metadata.productionURL)
+	await setFlash(page, origin, 'Wheel notification')
+	await page.goto(origin + '/experiments/wheel-poem')
+	await expect(page.locator('[data-sonner-toast]')).toContainText(
+		'Wheel notification',
+	)
+	await expect(page.locator('script[src*="wheel-island-"]')).toHaveCount(0)
 })

@@ -27,6 +27,7 @@ import { getUiLocale, i18n, isPseudoUi } from './i18n/index.ts'
 import { getSavedUiLocale } from './i18n/request.server.ts'
 import {
 	ThemeSwitch,
+	themePreferences,
 	useOptionalTheme,
 } from './routes/resources+/theme-switch.tsx'
 import tailwindStyleSheetUrl from './styles/tailwind.css?url'
@@ -297,6 +298,23 @@ function useHeaderVisibility() {
 	return isVisible
 }
 
+// Direct anonymous documents only. Client navigations already own a React root.
+function useWheelIsland() {
+	const data = useLoaderData<typeof loader>()
+	const matches = useMatches()
+	const location = useLocation()
+	return (
+		import.meta.env.SSR &&
+		import.meta.env.WHEEL_ISLAND_URL &&
+		matches.at(-1)?.id === 'routes/experiments.wheel-poem' &&
+		data &&
+		!data.user &&
+		!data.toast &&
+		!data.ENV.SENTRY_DSN &&
+		new URLSearchParams(location.search).get('wheel') !== 'router'
+	)
+}
+
 function Document({
 	children,
 	nonce,
@@ -308,6 +326,7 @@ function Document({
 	theme?: Theme
 	env?: Record<string, string>
 }) {
+	const island = useWheelIsland()
 	const pseudo = isPseudoUi()
 	const locale = getUiLocale()
 	const allowIndexing = !pseudo && ENV.ALLOW_INDEXING !== 'false'
@@ -328,6 +347,13 @@ function Document({
 				)}
 				<Meta />
 				<Links nonce={nonce} />
+				{island && (
+					<script
+						nonce={nonce}
+						type="module"
+						src={import.meta.env.WHEEL_ISLAND_URL}
+					/>
+				)}
 			</head>
 			<body className="bg-background text-foreground">
 				{children}
@@ -337,8 +363,12 @@ function Document({
 						__html: `window.ENV = ${JSON.stringify(env)}`,
 					}}
 				/>
-				<ScrollRestoration nonce={nonce} />
-				<Scripts nonce={nonce} />
+				{!island && (
+					<>
+						<ScrollRestoration nonce={nonce} />
+						<Scripts nonce={nonce} />
+					</>
+				)}
 			</body>
 		</html>
 	)
@@ -473,6 +503,7 @@ function App() {
 	const location = useLocation()
 	const user = useOptionalUser()
 	const isHeaderVisible = useHeaderVisibility()
+	const island = useWheelIsland()
 
 	const showFullName = location.pathname !== '/'
 	const headerClassName = cn(
@@ -611,11 +642,27 @@ function App() {
 							</div>
 							<div className="col-start-2 row-start-1 flex items-center gap-1 lg:col-start-3">
 								<SiteLanguageSwitch savedLocale={data.savedUiLocale} />
-								<ThemeSwitch
-									align="end"
-									side="bottom"
-									userPreference={data.requestInfo.userPrefs.theme}
-								/>
+								{island ? (
+									<select
+										id="wheel-theme"
+										disabled
+										aria-label={siteCopy.theme.change}
+										className="h-8 rounded-md bg-background text-sm"
+										defaultValue={data.requestInfo.userPrefs.theme ?? 'system'}
+									>
+										{themePreferences.map((mode) => (
+											<option key={mode} value={mode}>
+												{siteCopy.theme[mode]}
+											</option>
+										))}
+									</select>
+								) : (
+									<ThemeSwitch
+										align="end"
+										side="bottom"
+										userPreference={data.requestInfo.userPrefs.theme}
+									/>
+								)}
 							</div>
 						</nav>
 					</div>
