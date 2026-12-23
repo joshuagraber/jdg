@@ -70,7 +70,7 @@ function WheelPoemSegment({
 			aria-label={segmentLabel}
 			data-segment-index={segmentIndex}
 			onKeyDown={handleKeyDown}
-			onMouseDown={(event) => onActivate(event)}
+			onClick={(event) => onActivate(event)}
 		>
 			<path
 				d={path}

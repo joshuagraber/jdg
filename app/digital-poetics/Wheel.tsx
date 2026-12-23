@@ -4,12 +4,7 @@ import {
 	getWheelColor,
 	type WheelProps,
 } from '@joshuagraber/digital-poetics'
-import {
-	memo,
-	type KeyboardEvent,
-	type MouseEvent,
-	type TouchEvent,
-} from 'react'
+import { memo, type KeyboardEvent, type MouseEvent } from 'react'
 import { i18n } from '#app/i18n/index.ts'
 import WheelPoemSegment from './Segment.tsx'
 
@@ -28,31 +23,6 @@ function Wheel({
 	onWheelClick,
 	className,
 }: WheelProps) {
-	const handleMouseDown = (event: MouseEvent<SVGGElement>) => {
-		event.preventDefault()
-		event.stopPropagation()
-
-		onWheelClick(
-			wheelIndex,
-			{ x: event.clientX, y: event.clientY },
-			event.currentTarget,
-		)
-	}
-
-	const handleTouchStart = (event: TouchEvent<SVGGElement>) => {
-		event.preventDefault()
-		event.stopPropagation()
-
-		const touch = event.touches[0]
-		if (!touch) return
-
-		onWheelClick(
-			wheelIndex,
-			{ x: touch.clientX, y: touch.clientY },
-			event.currentTarget,
-		)
-	}
-
 	const handleSegmentActivate = (event: SegmentActivationEvent) => {
 		event.preventDefault()
 		event.stopPropagation()
@@ -95,8 +65,6 @@ function Wheel({
 		<g
 			data-wheel-index={wheelIndex}
 			transform={`rotate(${rotation}, ${centerX}, ${centerY})`}
-			onMouseDown={handleMouseDown}
-			onTouchStart={handleTouchStart}
 			role="list"
 			aria-label={i18n._('Wheel {wheel} of {totalWheels}', {
 				wheel: wheelIndex + 1,

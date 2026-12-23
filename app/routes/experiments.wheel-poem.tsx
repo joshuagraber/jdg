@@ -1,17 +1,10 @@
-import { useWheelState } from '@joshuagraber/digital-poetics'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useFetcher } from 'react-router'
 import '@joshuagraber/digital-poetics/styles'
 import '#app/styles/digital-poetics.css'
-import { ClientOnly } from 'remix-utils/client-only'
 import { WHEEL_POEM_LINK_PREVIEW } from '#app/content/experiments'
-import {
-	WheelPoem,
-	WheelPoemControls,
-	WheelPoemStats,
-	WheelPoemTextInput,
-	WheelPoemTextPreview,
-} from '#app/digital-poetics/index.ts'
+import WheelPoemTextInput from '#app/digital-poetics/TextInput.tsx'
+import WheelEditor from '#app/digital-poetics/WheelEditor.tsx'
 import { getUiFormatLocale, i18n } from '#app/i18n/index.ts'
 import { getHints } from '#app/utils/client-hints.tsx'
 import { type LinkPreviewHandle } from '#app/utils/link-preview'
@@ -37,12 +30,15 @@ const getWheelPoemLinkPreviewContent = () =>
 const SESSION_STORAGE_KEY = 'wheel-poem-sessions'
 const PENDING_SESSION_STORAGE_KEY = 'wheel-poem-pending-session-id'
 const MAX_SAVED_SESSIONS = 8
+// The library distributes text using a radius of 300 before an SVG exists.
+// Persist that input, since resizing the display must not rearrange the words.
+const DISTRIBUTION_RADIUS = 300
 
 interface StoredSession {
 	id: string
 	text: string
 	rotations: number[]
-	wheelSize: number | null
+	wheelSize: number
 	updatedAt: string
 }
 
@@ -84,16 +80,6 @@ function normalizeRotations(rotations: unknown): number[] {
 	return normalized.map((value) => ((value % 360) + 360) % 360)
 }
 
-function areRotationsEqual(a: number[], b: number[]) {
-	if (a.length !== b.length) return false
-	for (let index = 0; index < a.length; index++) {
-		if (Math.abs((a[index] ?? 0) - (b[index] ?? 0)) > 0.0001) {
-			return false
-		}
-	}
-	return true
-}
-
 function coerceSession(entry: unknown): StoredSession | null {
 	if (!entry || typeof entry !== 'object') return null
 	const candidate = entry as Partial<StoredSession> & { rotations?: unknown }
@@ -111,9 +97,10 @@ function coerceSession(entry: unknown): StoredSession | null {
 		rotations: normalizeRotations(candidate.rotations),
 		wheelSize:
 			typeof candidate.wheelSize === 'number' &&
-			Number.isFinite(candidate.wheelSize)
+			Number.isFinite(candidate.wheelSize) &&
+			candidate.wheelSize > 0
 				? candidate.wheelSize
-				: null,
+				: DISTRIBUTION_RADIUS,
 		updatedAt: candidate.updatedAt,
 	}
 }
@@ -121,14 +108,9 @@ function coerceSession(entry: unknown): StoredSession | null {
 type SavedSessionsListProps = {
 	sessions: StoredSession[]
 	onResume: (session: StoredSession) => void
-	disabled?: boolean
 }
 
-function SavedSessionsList({
-	sessions,
-	onResume,
-	disabled,
-}: SavedSessionsListProps) {
+function SavedSessionsList({ sessions, onResume }: SavedSessionsListProps) {
 	if (sessions.length === 0) {
 		return null
 	}
@@ -145,8 +127,7 @@ function SavedSessionsList({
 						key={session.id}
 						type="button"
 						onClick={() => onResume(session)}
-						disabled={disabled}
-						className="group w-full rounded-xl border border-border/70 bg-background px-4 py-3 text-left transition hover:bg-muted focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+						className="group w-full rounded-xl border border-border/70 bg-background px-4 py-3 text-left transition hover:bg-muted focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
 					>
 						<span className="block text-sm font-medium text-foreground group-hover:text-foreground">
 							{truncateSessionText(session.text)}
@@ -260,55 +241,31 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 }
 
 export default function WheelPoemExperimentRoute() {
-	return (
-		<ClientOnly fallback={<WheelPoemLoading />}>
-			{() => <WheelPoemInteractive />}
-		</ClientOnly>
-	)
-}
-
-function WheelPoemInteractive() {
-	const [hasProcessed, setHasProcessed] = useState(false)
 	const [savedSessions, setSavedSessions] = useState<StoredSession[]>([])
-	const [activeSessionId, setActiveSessionId] = useState<string | null>(null)
-	const [lastSubmittedText, setLastSubmittedText] = useState<string | null>(
-		null,
-	)
-	const [lastWheelSize, setLastWheelSize] = useState<number | null>(null)
-	const [isRestoring, setIsRestoring] = useState(false)
-	const wheelState = useWheelState()
-	const sessionPersistenceFetcher = useFetcher<{
-		ok: boolean
-		error?: string
-	}>()
-	const [pendingResumeId, setPendingResumeId] = useState<string | null>(null)
-
-	const layoutClasses = useMemo(() => {
-		return [
-			'w-full lg:grid-rows-[auto,auto]',
-			savedSessions.length > 0
-				? 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]'
-				: '',
-		]
-			.filter(Boolean)
-			.join(' ')
-	}, [savedSessions.length])
+	const [activeId, setActiveId] = useState<string | null>(null)
+	const lastEdit = useRef(0)
+	const active = savedSessions.find((session) => session.id === activeId)
+	const fetcher = useFetcher<{ ok: boolean; error?: string }>()
 
 	useEffect(() => {
-		if (typeof window === 'undefined') return
 		try {
-			const raw = window.localStorage.getItem(SESSION_STORAGE_KEY)
+			const raw = localStorage.getItem(SESSION_STORAGE_KEY)
 			if (!raw) return
-			const parsed = JSON.parse(raw) as unknown
+			const parsed: unknown = JSON.parse(raw)
 			if (!Array.isArray(parsed)) return
-			const sanitized = parsed
+			const sessions = parsed
 				.map(coerceSession)
 				.filter((session): session is StoredSession => session !== null)
-				.sort((a, b) => (a.updatedAt > b.updatedAt ? -1 : 1))
-			setSavedSessions(sanitized.slice(0, MAX_SAVED_SESSIONS))
-			const pendingId = window.localStorage.getItem(PENDING_SESSION_STORAGE_KEY)
-			if (pendingId) {
-				setPendingResumeId(pendingId)
+				.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+				.slice(0, MAX_SAVED_SESSIONS)
+			setSavedSessions(sessions)
+			const pending = localStorage.getItem(PENDING_SESSION_STORAGE_KEY)
+			if (pending) {
+				localStorage.removeItem(PENDING_SESSION_STORAGE_KEY)
+				const draft =
+					document.querySelector<HTMLTextAreaElement>('#text-input')?.value
+				if (!draft && sessions.some((s) => s.id === pending))
+					setActiveId(pending)
 			}
 		} catch (error) {
 			console.error('Unable to load saved wheel poem sessions', error)
@@ -316,249 +273,74 @@ function WheelPoemInteractive() {
 	}, [])
 
 	useEffect(() => {
-		if (!wheelState.textDistribution) setHasProcessed(false)
-	}, [wheelState.textDistribution])
+		if (fetcher.data?.ok === false)
+			console.error('Wheel poem persistence request failed', fetcher.data.error)
+	}, [fetcher.data])
 
-	useEffect(() => {
-		if (sessionPersistenceFetcher.data?.ok === false) {
-			console.error(
-				'Wheel poem persistence request failed',
-				sessionPersistenceFetcher.data.error,
-			)
+	function save(session: Omit<StoredSession, 'updatedAt'>) {
+		// Consecutive turns can share a timestamp on low-precision clocks.
+		lastEdit.current = Math.max(Date.now(), lastEdit.current + 1)
+		const updated = {
+			...session,
+			updatedAt: new Date(lastEdit.current).toISOString(),
 		}
-	}, [sessionPersistenceFetcher.data])
-
-	useEffect(() => {
-		if (typeof window === 'undefined') return
-		if (!hasProcessed) return
-
-		let frame = 0
-
-		const measure = () => {
-			const element = document.querySelector('[data-wheel-container]')
-			if (element instanceof HTMLElement) {
-				const rect = element.getBoundingClientRect()
-				const size = Math.min(rect.width, rect.height) / 2
-				setLastWheelSize((previous) => {
-					if (!Number.isFinite(size)) return previous
-					if (previous === null) return size
-					return Math.abs(previous - size) > 0.5 ? size : previous
-				})
-			}
+		const next = [
+			updated,
+			...savedSessions.filter((s) => s.id !== updated.id),
+		].slice(0, MAX_SAVED_SESSIONS)
+		setSavedSessions(next)
+		setActiveId(updated.id)
+		try {
+			localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(next))
+		} catch (error) {
+			console.error('Unable to save wheel poem locally', error)
 		}
-
-		const scheduleMeasure = () => {
-			if (frame) window.cancelAnimationFrame(frame)
-			frame = window.requestAnimationFrame(measure)
-		}
-
-		scheduleMeasure()
-		window.addEventListener('resize', scheduleMeasure)
-
-		return () => {
-			if (frame) window.cancelAnimationFrame(frame)
-			window.removeEventListener('resize', scheduleMeasure)
-		}
-	}, [hasProcessed, wheelState.textDistribution])
-
-	useEffect(() => {
-		if (typeof window === 'undefined') return
-		if (!activeSessionId || !lastSubmittedText || !wheelState.textDistribution)
-			return
-		if (wheelState.isProcessing) return
-
-		const normalizedRotations = normalizeRotations(wheelState.rotations)
-		const wheelSize = lastWheelSize ?? null
-		const timestamp = new Date().toISOString()
-
-		setSavedSessions((previous) => {
-			const existingIndex = previous.findIndex(
-				(session) => session.id === activeSessionId,
-			)
-			const existing = existingIndex >= 0 ? previous[existingIndex] : null
-			if (
-				existing &&
-				existing.text === lastSubmittedText &&
-				(existing.wheelSize ?? null) === wheelSize &&
-				areRotationsEqual(existing.rotations, normalizedRotations)
-			) {
-				return previous
-			}
-
-			const updated: StoredSession = {
-				id: activeSessionId,
-				text: lastSubmittedText,
-				rotations: normalizedRotations,
-				wheelSize,
-				updatedAt: timestamp,
-			}
-
-			const next = [...previous]
-			if (existingIndex >= 0) {
-				next[existingIndex] = updated
-			} else {
-				next.unshift(updated)
-			}
-
-			next.sort((a, b) => (a.updatedAt > b.updatedAt ? -1 : 1))
-
-			const trimmed = next.slice(0, MAX_SAVED_SESSIONS)
-			window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(trimmed))
-			const payload = new FormData()
-			payload.append('id', updated.id)
-			payload.append('text', updated.text)
-			payload.append('rotations', JSON.stringify(updated.rotations))
-			payload.append(
-				'wheelSize',
-				updated.wheelSize === null ? '' : updated.wheelSize.toString(),
-			)
-			payload.append('updatedAt', updated.updatedAt)
-			void sessionPersistenceFetcher.submit(payload, {
-				method: 'POST',
-				action: '/resources/experiments/wheel-poem',
-			})
-
-			return trimmed
-		})
-	}, [
-		activeSessionId,
-		lastSubmittedText,
-		lastWheelSize,
-		sessionPersistenceFetcher,
-		wheelState.isProcessing,
-		wheelState.rotations,
-		wheelState.textDistribution,
-	])
-
-	const handleProcessText = useCallback(
-		async (text: string) => {
-			const id = hashText(text)
-			setActiveSessionId(id)
-			setLastSubmittedText(text)
-			setLastWheelSize(null)
-			await wheelState.processText(text)
-		},
-		[wheelState],
-	)
-
-	const handleResumeSession = useCallback(
-		async (session: StoredSession) => {
-			if (isRestoring || wheelState.isProcessing) return
-			setIsRestoring(true)
-			setActiveSessionId(session.id)
-			setLastSubmittedText(session.text)
-			setLastWheelSize(session.wheelSize)
-			setHasProcessed(true)
-			try {
-				await wheelState.processText(
-					session.text,
-					session.wheelSize ?? undefined,
-				)
-				wheelState.setRotations(session.rotations)
-			} catch (error) {
-				console.error('Unable to restore wheel poem session', error)
-				setHasProcessed(false)
-			} finally {
-				setIsRestoring(false)
-			}
-		},
-		[isRestoring, wheelState],
-	)
-
-	useEffect(() => {
-		if (typeof window === 'undefined') return
-		if (hasProcessed) return
-		if (wheelState.isProcessing || isRestoring) return
-		if (!pendingResumeId) return
-		if (savedSessions.length === 0) return
-
-		const matching = savedSessions.find(
-			(session) => session.id === pendingResumeId,
+		void fetcher.submit(
+			{
+				...updated,
+				rotations: JSON.stringify(updated.rotations),
+				wheelSize: String(updated.wheelSize),
+			},
+			{ method: 'POST', action: '/resources/experiments/wheel-poem' },
 		)
-
-		if (!matching) {
-			window.localStorage.removeItem(PENDING_SESSION_STORAGE_KEY)
-			setPendingResumeId(null)
-			return
-		}
-
-		window.localStorage.removeItem(PENDING_SESSION_STORAGE_KEY)
-		setPendingResumeId(null)
-		void handleResumeSession(matching)
-	}, [
-		handleResumeSession,
-		hasProcessed,
-		isRestoring,
-		pendingResumeId,
-		savedSessions,
-		wheelState.isProcessing,
-	])
-
-	const handleRequestNewText = useCallback(() => {
-		setHasProcessed(false)
-		setActiveSessionId(null)
-		setLastSubmittedText(null)
-		setLastWheelSize(null)
-	}, [])
+	}
 
 	return (
 		<div className="container">
-			{!hasProcessed && (
-				<div className={layoutClasses}>
+			{active ? (
+				<WheelEditor
+					text={active.text}
+					wheelSize={active.wheelSize}
+					rotations={active.rotations}
+					onRotate={(rotations) => save({ ...active, rotations })}
+					onNewText={() => setActiveId(null)}
+				/>
+			) : (
+				<div
+					className={`w-full lg:grid-rows-[auto,auto] ${savedSessions.length ? 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]' : ''}`}
+				>
 					<h1 className="text-2xl font-semibold tracking-tight text-foreground lg:col-span-2">
 						{i18n._('Wheel Poem')}
 					</h1>
 					<WheelPoemTextInput
-						{...wheelState}
-						processText={handleProcessText}
+						onSubmit={(text) =>
+							save({
+								id: hashText(text),
+								text,
+								rotations: Array(10).fill(0),
+								wheelSize: DISTRIBUTION_RADIUS,
+							})
+						}
 						className="w-full"
-						onTextProcessed={() => setHasProcessed(true)}
 					/>
 					<div className="lg:pt-7">
 						<SavedSessionsList
 							sessions={savedSessions}
-							onResume={handleResumeSession}
-							disabled={wheelState.isProcessing || isRestoring}
+							onResume={(session) => setActiveId(session.id)}
 						/>
 					</div>
 				</div>
 			)}
-			{hasProcessed && (
-				<div className="mx-auto flex w-full flex-col gap-8">
-					<div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-						<h1 className="self-start text-2xl font-semibold tracking-tight text-foreground">
-							{i18n._('Wheel Poem')}
-						</h1>
-						<WheelPoemControls
-							{...wheelState}
-							onRequestNewText={handleRequestNewText}
-							className="w-full lg:max-w-[26rem]"
-						/>
-					</div>
-					<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)]">
-						<div className="mx-auto w-full">
-							<WheelPoem {...wheelState} className="mx-auto w-full" />
-						</div>
-						<WheelPoemTextPreview
-							className="w-full"
-							text={wheelState.currentPoemText}
-							isVisible={!!wheelState.textDistribution}
-						/>
-					</div>
-					<WheelPoemStats
-						wheelStats={wheelState.wheelStats}
-						className="w-full"
-					/>
-				</div>
-			)}
-		</div>
-	)
-}
-
-function WheelPoemLoading() {
-	return (
-		<div className="mt-10 rounded-3xl border border-dashed border-border bg-muted/50 p-8 text-muted-foreground">
-			{i18n._('Loading the interactive wheel poem…')}
 		</div>
 	)
 }

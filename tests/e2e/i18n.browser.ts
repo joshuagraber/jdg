@@ -1048,3 +1048,183 @@ test('the editor list and scheduled publication use the browser time zone across
 		await db.$disconnect()
 	}
 })
+
+test('Wheel Poem preserves early typing and restores the same words after resizing', async ({
+	page,
+}, testInfo) => {
+	const origin = String(testInfo.config.metadata.productionURL)
+	const url = origin + '/experiments/wheel-poem'
+	const text = Array.from({ length: 500 }, (_, index) => 'word' + index).join(
+		' ',
+	)
+	const input = page.getByLabel('Your Text')
+	const create = page.getByRole('button', { name: 'Create Wheel Poem' })
+	const preview = page.locator('.dipo-text-preview__text')
+	const segment = page.locator(
+		'[data-wheel-index="0"] [data-segment-index="0"]',
+	)
+	let release!: () => void
+	const delayed = new Promise<void>((resolve) => {
+		release = resolve
+	})
+	await page.route(/\/assets\/entry\.client-.*\.js$/, async (route) => {
+		await delayed
+		await route.continue()
+	})
+	try {
+		await page.goto(url, { waitUntil: 'commit' })
+		await input.fill(text)
+		await expect(create).toBeDisabled()
+	} finally {
+		release()
+	}
+	await expect(create).toBeEnabled()
+	await expect(input).toHaveValue(text)
+	await create.click()
+	await expect(page.locator('[data-segment-index]')).toHaveCount(100)
+	const original = await preview.textContent()
+	await segment.press('Enter')
+	await page.getByRole('button', { name: 'Clockwise', exact: true }).click()
+	await page.keyboard.press('Escape')
+	await expect(segment).toBeFocused()
+	await expect(preview).not.toHaveText(original!)
+	const rotated = await preview.textContent()
+	const session = await page.evaluate(() => {
+		const sessions = JSON.parse(
+			localStorage.getItem('wheel-poem-sessions')!,
+		) as Array<{
+			id: string
+			text: string
+			rotations: number[]
+			wheelSize: number
+		}>
+		return sessions[0]!
+	})
+	expect(session.text).toBe(text)
+	expect(session.rotations[0]).toBe(36)
+	expect(session.wheelSize).toBe(300)
+	const db = fixtureDb('production')
+	try {
+		await expect
+			.poll(async () =>
+				db.userCreatedWheelPoem.findUnique({
+					where: { sessionId: session.id },
+					select: { wheelSize: true, rotations: true },
+				}),
+			)
+			.toEqual({ wheelSize: 300, rotations: JSON.stringify(session.rotations) })
+		// Replay the initial save out of order, including a browser with a fast clock.
+		const skewedId = session.id + '-clock-skew'
+		async function postSave(time: number, rotated: boolean) {
+			const response = await page.request.post(
+				origin + '/resources/experiments/wheel-poem',
+				{
+					form: {
+						id: skewedId,
+						text,
+						rotations: JSON.stringify(
+							rotated ? session.rotations : Array(10).fill(0),
+						),
+						wheelSize: rotated ? 300 : '',
+						updatedAt: new Date(time).toISOString(),
+					},
+				},
+			)
+			expect(response.ok()).toBe(true)
+		}
+		const fastClock = Date.now() + 60_000
+		await postSave(fastClock, true)
+		await postSave(fastClock - 1000, false)
+		const stored = await db.userCreatedWheelPoem.findUniqueOrThrow({
+			where: { sessionId: skewedId },
+		})
+		expect(stored.wheelSize).toBe(300)
+		expect(stored.rotations).toBe(JSON.stringify(session.rotations))
+	} finally {
+		await db.$disconnect()
+	}
+	await page.setViewportSize({ width: 390, height: 844 })
+	await page.reload()
+	await page.locator('aside button').first().click()
+	await expect(preview).toHaveText(rotated!)
+	await page.getByRole('button', { name: 'Reset All' }).click()
+	await expect(preview).toHaveText(original!)
+	await page.getByRole('button', { name: 'New Text' }).click()
+	await expect(input).toHaveValue('')
+	await expect(create).toBeDisabled()
+
+	// An admin resume link can open a session from a previous app version.
+	await page.evaluate((saved) => {
+		localStorage.setItem(
+			'wheel-poem-sessions',
+			JSON.stringify([{ ...saved, wheelSize: 388 }]),
+		)
+		localStorage.setItem('wheel-poem-pending-session-id', saved.id)
+	}, session)
+	await page.reload()
+	await expect(page.locator('[data-wheel-index="0"]')).toHaveAttribute(
+		'transform',
+		/^rotate\(36,/,
+	)
+	await expect(preview).not.toHaveText(rotated!)
+	await expect(preview).toHaveText(/^word254 /)
+	await expect
+		.poll(() =>
+			page.evaluate(() =>
+				localStorage.getItem('wheel-poem-pending-session-id'),
+			),
+		)
+		.toBeNull()
+})
+
+test('Spanish Wheel Poem explains the JS requirement and supports touch rotation', async ({
+	browser,
+}, testInfo) => {
+	const url =
+		String(testInfo.config.metadata.productionURL) + '/experiments/wheel-poem'
+	const plain = await browser.newPage({
+		locale: 'es-MX',
+		javaScriptEnabled: false,
+	})
+	try {
+		await plain.goto(url)
+		await expect(plain.locator('.dipo-text-input')).toContainText(
+			'Activa JavaScript para crear un poema de ruedas.',
+			{ useInnerText: true },
+		)
+		await expect(
+			plain.getByRole('button', { name: 'Crear poema de ruedas' }),
+		).toBeDisabled()
+	} finally {
+		await plain.close()
+	}
+
+	const page = await browser.newPage({
+		locale: 'es-MX',
+		hasTouch: true,
+		viewport: { width: 390, height: 844 },
+	})
+	try {
+		await page.goto(url)
+		await page
+			.getByLabel('Tu texto')
+			.fill('El mar se mueve con la luna. '.repeat(40))
+		await page.getByRole('button', { name: 'Crear poema de ruedas' }).tap()
+		const svg = page.locator('.dipo-wheel-poem__svg')
+		await svg.scrollIntoViewIfNeeded()
+		const rect = (await svg.boundingBox())!
+		await page.touchscreen.tap(
+			rect.x + rect.width * 0.855,
+			rect.y + rect.height * 0.61,
+		)
+		await expect(page.getByRole('dialog')).toBeVisible()
+		await page
+			.getByRole('button', { name: 'En sentido horario', exact: true })
+			.tap()
+		await expect(
+			page.locator('[data-wheel-index][transform^="rotate(36,"]'),
+		).toHaveCount(1)
+	} finally {
+		await page.close()
+	}
+})

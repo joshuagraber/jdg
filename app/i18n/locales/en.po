@@ -477,25 +477,20 @@ msgstr "Loading Mathews' Algorithm…"
 #. js-lingui-explicit-id
 #: app/routes/admin+/user-created._index.tsx:124
 #: app/routes/admin+/user-created.wheel-poem.$id.tsx:183
-#: app/routes/experiments.wheel-poem.tsx:60
+#: app/routes/experiments.wheel-poem.tsx:56
 msgid "(empty)"
 msgstr "(empty)"
 
 #. js-lingui-explicit-id
-#: app/routes/experiments.wheel-poem.tsx:140
+#: app/routes/experiments.wheel-poem.tsx:122
 msgid "Continue where you left off?"
 msgstr "Continue where you left off?"
 
 #. js-lingui-explicit-id
-#: app/routes/experiments.wheel-poem.tsx:509
-#: app/routes/experiments.wheel-poem.tsx:530
+#: app/digital-poetics/WheelEditor.tsx:43
+#: app/routes/experiments.wheel-poem.tsx:323
 msgid "Wheel Poem"
 msgstr "Wheel Poem"
-
-#. js-lingui-explicit-id
-#: app/routes/experiments.wheel-poem.tsx:561
-msgid "Loading the interactive wheel poem…"
-msgstr "Loading the interactive wheel poem…"
 
 #. js-lingui-explicit-id
 #: app/routes/fragments+/_index.tsx:220
@@ -3390,52 +3385,52 @@ msgid "Sparsest Wheel"
 msgstr "Sparsest Wheel"
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/TextInput.tsx:24
+#: app/digital-poetics/TextInput.tsx:29
 msgid "Please enter some text"
 msgstr "Please enter some text"
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/TextInput.tsx:28
+#: app/digital-poetics/TextInput.tsx:33
 msgid "Text is too short. Please enter at least 100 characters."
 msgstr "Text is too short. Please enter at least 100 characters."
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/TextInput.tsx:32
+#: app/digital-poetics/TextInput.tsx:37
 msgid "Enter no more than 10,000 characters."
 msgstr "Enter no more than 10,000 characters."
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/TextInput.tsx:35
+#: app/digital-poetics/TextInput.tsx:40
 msgid "Invalid text"
 msgstr "Invalid text"
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/TextInput.tsx:55
+#: app/digital-poetics/TextInput.tsx:57
+msgid "Enable JavaScript to create a wheel poem."
+msgstr "Enable JavaScript to create a wheel poem."
+
+#. js-lingui-explicit-id
+#: app/digital-poetics/TextInput.tsx:61
 msgid "Your Text"
 msgstr "Your Text"
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/TextInput.tsx:61
+#: app/digital-poetics/TextInput.tsx:67
 msgid "Enter your poem, story, or any text you'd like to transform..."
 msgstr "Enter your poem, story, or any text you'd like to transform..."
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/TextInput.tsx:71
+#: app/digital-poetics/TextInput.tsx:76
 msgid "Enter 100–10,000 characters."
 msgstr "Enter 100–10,000 characters."
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/TextInput.tsx:86
-msgid "Processing..."
-msgstr "Processing..."
-
-#. js-lingui-explicit-id
-#: app/digital-poetics/TextInput.tsx:87
+#: app/digital-poetics/TextInput.tsx:94
 msgid "Create Wheel Poem"
 msgstr "Create Wheel Poem"
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/TextInput.tsx:95
+#: app/digital-poetics/TextInput.tsx:102
 msgid "Clear"
 msgstr "Clear"
 
@@ -3460,42 +3455,32 @@ msgid "{lines, plural, one {# line} other {# lines}}, {characters, plural, one {
 msgstr "{lines, plural, one {# line} other {# lines}}, {characters, plural, one {# character} other {# characters}}"
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/Wheel.tsx:101
+#: app/digital-poetics/Wheel.tsx:69
 msgid "Wheel {wheel} of {totalWheels}"
 msgstr "Wheel {wheel} of {totalWheels}"
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/Wheel.tsx:105
+#: app/digital-poetics/Wheel.tsx:73
 msgid "Text wheel"
 msgstr "Text wheel"
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/WheelPoem.tsx:102
+#: app/digital-poetics/WheelPoem.tsx:101
 msgid "No text loaded yet"
 msgstr "No text loaded yet"
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/WheelPoem.tsx:105
+#: app/digital-poetics/WheelPoem.tsx:104
 msgid "Enter some text to create your wheel poem"
 msgstr "Enter some text to create your wheel poem"
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/WheelPoem.tsx:118
-msgid "Processing your text..."
-msgstr "Processing your text..."
-
-#. js-lingui-explicit-id
-#: app/digital-poetics/WheelPoem.tsx:121
-msgid "Creating the wheel distribution"
-msgstr "Creating the wheel distribution"
-
-#. js-lingui-explicit-id
-#: app/digital-poetics/WheelPoem.tsx:131
+#: app/digital-poetics/WheelPoem.tsx:114
 msgid "Current wheel poem text: {text}"
 msgstr "Current wheel poem text: {text}"
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/WheelPoem.tsx:132
+#: app/digital-poetics/WheelPoem.tsx:115
 msgid "Wheel poem text is empty."
 msgstr "Wheel poem text is empty."
 
