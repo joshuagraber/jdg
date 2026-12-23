@@ -13,17 +13,17 @@ msgid "{name}: {description}"
 msgstr "{name}: {description}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:409
+#: app/root.tsx:431
 msgid "Site language: {language}"
 msgstr "Site language: {language}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:430
+#: app/root.tsx:452
 msgid "Use browser language"
 msgstr "Use browser language"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:676
+#: app/root.tsx:698
 msgid "© {name} {year}"
 msgstr "© {name} {year}"
 

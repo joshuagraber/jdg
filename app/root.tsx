@@ -299,20 +299,25 @@ function useHeaderVisibility() {
 }
 
 // Direct anonymous documents only. Client navigations already own a React root.
-function useWheelIsland() {
+function useStandalonePage() {
 	const data = useLoaderData<typeof loader>()
 	const matches = useMatches()
 	const location = useLocation()
-	return (
-		import.meta.env.SSR &&
-		import.meta.env.WHEEL_ISLAND_URL &&
-		matches.at(-1)?.id === 'routes/experiments.wheel-poem' &&
-		data &&
-		!data.user &&
-		!data.toast &&
-		!data.ENV.SENTRY_DSN &&
-		new URLSearchParams(location.search).get('wheel') !== 'router'
+	if (
+		!import.meta.env.SSR ||
+		!import.meta.env.WHEEL_ISLAND_URL ||
+		!data ||
+		data.user ||
+		data.toast ||
+		(data.ENV.SENTRY_DSN && !import.meta.env.WHEEL_MONITOR) ||
+		new URLSearchParams(location.search).get('wheel') === 'router'
 	)
+		return null
+	const route = matches.at(-1)?.id
+	if (route === 'routes/experiments.wheel-poem') return 'editor'
+	if (import.meta.env.WHEEL_MONITOR && route === 'routes/experiments._index')
+		return 'index'
+	return null
 }
 
 function Document({
@@ -326,7 +331,14 @@ function Document({
 	theme?: Theme
 	env?: Record<string, string>
 }) {
-	const island = useWheelIsland()
+	const standalone = useStandalonePage()
+	const monitor =
+		import.meta.env.SSR &&
+		standalone &&
+		env.SENTRY_DSN &&
+		import.meta.env.WHEEL_MONITOR
+	const configure =
+		'window.ENV = ' + JSON.stringify(env).replaceAll('<', '\\u003c') + ';'
 	const pseudo = isPseudoUi()
 	const locale = getUiLocale()
 	const allowIndexing = !pseudo && ENV.ALLOW_INDEXING !== 'false'
@@ -339,15 +351,22 @@ function Document({
 			className={`${theme} h-full overflow-x-hidden`}
 		>
 			<head>
-				<ClientHintCheck nonce={nonce} />
 				<meta charSet="utf-8" />
+				{monitor && (
+					<script
+						nonce={nonce}
+						data-errors={import.meta.env.WHEEL_ERRORS_URL}
+						dangerouslySetInnerHTML={{ __html: configure + monitor }}
+					/>
+				)}
+				<ClientHintCheck nonce={nonce} />
 				<meta name="viewport" content="width=device-width,initial-scale=1" />
 				{allowIndexing ? null : (
 					<meta name="robots" content="noindex, nofollow" />
 				)}
 				<Meta />
 				<Links nonce={nonce} />
-				{island && (
+				{standalone === 'editor' && (
 					<script
 						nonce={nonce}
 						type="module"
@@ -357,14 +376,17 @@ function Document({
 			</head>
 			<body className="bg-background text-foreground">
 				{children}
-				<script
-					nonce={nonce}
-					dangerouslySetInnerHTML={{
-						__html: `window.ENV = ${JSON.stringify(env)}`,
-					}}
-				/>
-				{!island && (
+				{import.meta.env.SSR && standalone ? (
+					<script
+						nonce={nonce}
+						dangerouslySetInnerHTML={{ __html: import.meta.env.WHEEL_SHELL }}
+					/>
+				) : (
 					<>
+						<script
+							nonce={nonce}
+							dangerouslySetInnerHTML={{ __html: configure }}
+						/>
 						<ScrollRestoration nonce={nonce} />
 						<Scripts nonce={nonce} />
 					</>
@@ -503,7 +525,7 @@ function App() {
 	const location = useLocation()
 	const user = useOptionalUser()
 	const isHeaderVisible = useHeaderVisibility()
-	const island = useWheelIsland()
+	const standalone = useStandalonePage()
 
 	const showFullName = location.pathname !== '/'
 	const headerClassName = cn(
@@ -642,7 +664,7 @@ function App() {
 							</div>
 							<div className="col-start-2 row-start-1 flex items-center gap-1 lg:col-start-3">
 								<SiteLanguageSwitch savedLocale={data.savedUiLocale} />
-								{island ? (
+								{standalone ? (
 									<select
 										id="wheel-theme"
 										disabled

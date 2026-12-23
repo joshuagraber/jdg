@@ -58,17 +58,53 @@ export async function wheelIsland(): Promise<Plugin> {
 	const [script] = outputFiles
 	if (!script || outputFiles.length !== 1)
 		throw new Error('Expected one Wheel Poem script')
+	const monitored = process.env.WHEEL_ISLAND === 'errors'
+	async function bundle(entry: string, format: 'iife' | 'esm') {
+		const {
+			outputFiles: [file],
+		} = await build({
+			entryPoints: ['app/digital-poetics/' + entry + '.ts'],
+			bundle: true,
+			minify: true,
+			format,
+			target: 'es2022',
+			write: false,
+			outdir: 'assets',
+			entryNames: '[name]-[hash]',
+			define: {
+				'process.env.NODE_ENV': '"production"',
+				__SENTRY_DEBUG__: 'false',
+				__SENTRY_TRACING__: 'false',
+			},
+		})
+		if (!file) throw new Error('Missing ' + entry)
+		return file
+	}
+	const shell = await bundle('wheel-shell', 'iife')
+	const monitor = monitored ? await bundle('wheel-monitor', 'iife') : null
+	const errors = monitored ? await bundle('wheel-errors', 'esm') : null
 	const fileName = 'assets/' + basename(script.path)
 	return {
 		name: 'wheel-island',
 		config: () => ({
 			define: {
+				'import.meta.env.WHEEL_SHELL': JSON.stringify(shell.text),
+				'import.meta.env.WHEEL_MONITOR': JSON.stringify(monitor?.text ?? ''),
+				'import.meta.env.WHEEL_ERRORS_URL': JSON.stringify(
+					errors ? '/assets/' + basename(errors.path) : '',
+				),
 				'import.meta.env.WHEEL_ISLAND_URL': JSON.stringify('/' + fileName),
 			},
 		}),
 		generateBundle() {
-			if (this.environment.name === 'client')
-				this.emitFile({ type: 'asset', fileName, source: script.contents })
+			if (this.environment.name !== 'client') return
+			if (errors)
+				this.emitFile({
+					type: 'asset',
+					fileName: 'assets/' + basename(errors.path),
+					source: errors.contents,
+				})
+			this.emitFile({ type: 'asset', fileName, source: script.contents })
 		},
 	}
 }

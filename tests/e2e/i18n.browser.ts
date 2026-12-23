@@ -1258,7 +1258,10 @@ test('Wheel Poem boots one client and keeps theme, language and navigation usabl
 	const create = page.getByRole('button', { name: 'Create Wheel Poem' })
 	await input.fill('early draft')
 	await expect(create).toBeEnabled()
-	if (process.env.WHEEL_ISLAND === '1') {
+	if (
+		process.env.WHEEL_ISLAND === '1' ||
+		process.env.WHEEL_ISLAND === 'errors'
+	) {
 		expect(scripts).toEqual([
 			expect.stringMatching(/^\/assets\/wheel-island-.*\.js$/),
 		])
@@ -1288,6 +1291,18 @@ test('Wheel Poem boots one client and keeps theme, language and navigation usabl
 	}
 	await page.locator('nav a[href="/experiments"]').click()
 	await expect(page).toHaveURL(origin + '/experiments')
+	if (process.env.WHEEL_ISLAND === 'errors') {
+		const theme = page.getByRole('combobox', { name: 'Change theme' })
+		await theme.selectOption('dark')
+		const preview = page.locator('main a[href="/experiments/wheel-poem"] img')
+		await expect(preview).toHaveAttribute('src', /_dark.gif$/)
+		await theme.selectOption('light')
+		await expect(preview).toHaveAttribute('src', /_light.gif$/)
+		await page.locator('main a[href="/experiments/wheel-poem"]').click()
+		await expect(page.getByRole('button', { name: 'Clear' })).toBeEnabled()
+		await expect(theme).toHaveValue('light')
+		await page.goto(origin + '/experiments?wheel=router')
+	}
 	const themeMenu = page.locator('nav button[aria-haspopup="menu"]')
 	await themeMenu.click()
 	await expect(page.getByRole('menu')).toBeVisible()
@@ -1330,7 +1345,7 @@ test('Wheel Poem retains a local copy when the independent save fails', async ({
 	page,
 }, testInfo) => {
 	test.skip(
-		process.env.WHEEL_ISLAND !== '1',
+		process.env.WHEEL_ISLAND !== '1' && process.env.WHEEL_ISLAND !== 'errors',
 		'Requires the independent production build',
 	)
 	const url =

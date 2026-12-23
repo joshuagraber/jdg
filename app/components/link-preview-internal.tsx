@@ -79,6 +79,8 @@ export function InternalLinkPreview({
 						<div className="h-44 flex-shrink-0 sm:h-44 sm:w-44">
 							<img
 								src={resolvedImage}
+								data-preview-light={imageLight ?? undefined}
+								data-preview-dark={imageDark ?? undefined}
 								alt={imageAlt ?? title ?? ''}
 								className="h-full w-full object-cover opacity-60 transition-opacity duration-300 group-hover:opacity-100 group-focus:opacity-100"
 								loading="lazy"
