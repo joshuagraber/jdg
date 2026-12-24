@@ -21,10 +21,31 @@ npx playwright test --config playwright.i18n.config.ts
 LIGHTWEIGHT_PUBLIC_PAGES=0 npx playwright test --config playwright.i18n.config.ts -g 'production chooses|Mathews restores|Wheel Poem boots'
 ```
 
-Use staging to check editor saves and real third-party embeds under the
-deployed content security policy. Compare error delivery with the monitoring
-tradeoffs below before rolling out. The default here only affects builds of
-this branch. No hosting or environment change is required for the default.
+## Staging and rollback
+
+The [deployment workflow](../../.github/workflows/deploy.yml) validates pushes
+to `dev` and deploys them to `jdg-staging`. No schema, secret or flag change is
+needed. The staging build receives the commit and beta version. Only the
+production job receives Sentry upload credentials. Check symbolication locally
+with `node scripts/check-sentry-build.mjs` (Node 24 and `unzip`). The check uses
+a loopback receiver and replaces the local build with a test release. Run
+`npm run build` again for a staging-style build.
+
+After deployment, use a fresh anonymous session and check the following.
+
+1. Follow Home → Writing → Fragments → a published post. Verify covers, inline
+   media, theme, language and back navigation. Check Software embeds under the
+   deployed content security policy.
+2. Visit both editors. Save disposable text, check the resource POST and reload
+   to verify local recovery. Expect a single shared editor script. Request the
+   same script URL with `.map` appended and verify that no source map is served.
+3. With a test recipient configured, submit Contact on a slow connection. Check
+   the announcement, disabled button and single receipt. Refresh to see the
+   form. Compare with `/contact?wheel=router` and a signed-in session.
+4. For a client regression, set `LIGHTWEIGHT_PUBLIC_PAGES=0` on `jdg-staging`,
+   restart and confirm a fresh anonymous visit loads React Router. This switch
+   leaves server changes in place. To revert the entire release, redeploy the
+   previous known-good image.
 
 ## Original Wheel Poem comparison
 
@@ -107,10 +128,16 @@ profiles or Replay run on the standalone documents. Server monitoring and
 the full app are unchanged.
 
 A quick exit, an offline browser or a failed SDK download can lose the first
-report. The listener does not retry a failed download. The standalone bundles do
-not yet produce source maps, so stack locations refer to the minified files.
-Test symbolication and decide what monitoring is needed before considering this
-for production.
+report. The listener does not retry a failed download.
+
+With upload credentials, the [editor build](../../other/wheel-island.ts)
+reserves a line for the Sentry debug ID before esbuild computes mappings. The
+Vite plugin uploads the script and map together. The error filter keeps only
+source-map references matching a retained stack frame. The release check opens
+the uploaded archive, matches the served script and debug ID and maps both save
+failures to the original TypeScript. Client maps are removed after upload.
+Staging skips editor maps and sends minified locations if a DSN is configured.
+The inline scripts and lazy error reporter remain unmapped.
 
 ### Follow-up checks
 
@@ -166,11 +193,15 @@ done
 ```
 
 The errors-only build adds a native document form at `/contact`. It renders the
-same controls and posts to the same action. Required fields and email syntax
-use browser validation in the browser's language. Server errors use the site's
-language. This path lacks the pending spinner, disabled submit button and
-client-side validation feedback of the hydrated form. It retains the same
-server guards. Repeated submissions are still possible.
+same controls and posts to the same action. Required fields and email syntax use
+browser validation in the browser's language. Server errors use the site's
+language. A nonce-protected script on this form announces the send, disables the
+button and blocks repeat submit events during navigation. Returning from the
+back-forward cache resets the controls. Browsers with the Navigation API also
+reset them if navigation is canceled. A delivery failure returns a new form with
+the previous values and a retry. With scripting off the native form and receipt
+still work. This guard does not deduplicate separate requests across tabs,
+reloads or retries.
 
 A successful send now redirects to `/contact?sent=1` in all builds. The form
 doesn't need a special URL. Only a matching signed success notification yields
@@ -334,3 +365,19 @@ a more recent edit. No schema migration is required.
 On `codex/remix-3-exploration`, use `ALL_PUBLIC=1` with `bench:public` and
 `PUBLIC_BUILD_DIR` pointing to this build for the expanded comparison. Omit
 `ALL_PUBLIC` for the routes shared with the Remix prototype.
+
+## Staging acceptance checks
+
+- **S1.** Hold a valid lightweight Contact POST open in the browser. Show
+  localized, accessible pending feedback and prevent a second submission. Verify
+  invalid fields, failure and retry, history restoration, the signed receipt,
+  JavaScript-disabled forms and the hydrated fallback.
+- **S2.** For a release build, verify that the local Sentry receiver sees the
+  standalone editor JavaScript and its matching source map, with mappings to
+  both editors. Check that the sanitized error event retains the matching debug
+  ID and excludes user input. Keep source maps out of public assets with and
+  without upload credentials.
+- **S3.** Integrate the current dev base locally. Run the repository checks,
+  production browser suite, rollback smoke tests and mock release build. Record
+  staging smoke checks and rollback instructions. Pushing to dev triggers a
+  deployment and is a separate operation.
