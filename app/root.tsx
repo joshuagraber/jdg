@@ -322,6 +322,8 @@ function useStandalonePage() {
 	const route = matches.at(-1)?.id
 	if (route === 'routes/experiments.wheel-poem') return 'editor'
 	if (import.meta.env.WHEEL_MONITOR && route === 'routes/index') return 'home'
+	if (import.meta.env.WHEEL_MONITOR && route === 'routes/writing')
+		return 'writing'
 	if (import.meta.env.WHEEL_MONITOR && route === 'routes/experiments._index')
 		return 'index'
 	if (import.meta.env.WHEEL_MONITOR && route === 'routes/contact')

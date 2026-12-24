@@ -5,6 +5,7 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 	useLoaderData,
+	useOutletContext,
 } from 'react-router'
 import { InternalLinkPreview } from '#app/components/link-preview-internal'
 import { PublicationLink } from '#app/components/publication-link.tsx'
@@ -17,11 +18,11 @@ import {
 	getHomeLinkPreviews,
 	getHomeLinkUrls,
 } from '#app/utils/home-links.server.ts'
-import { makeTimings, time } from '#app/utils/timing.server.ts'
 import {
 	getPublicFragments,
 	isPublicationV2Enabled,
 } from '#app/utils/publication-reader.server.ts'
+import { makeTimings, time } from '#app/utils/timing.server.ts'
 import { Time } from './fragments+/__time'
 
 export const meta: MetaFunction = () => [
@@ -84,9 +85,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
 		{
 			fragments: recentFragments,
 			locale,
-			publications: getHomeLinkPreviews(
+			publications: await getHomeLinkPreviews(
 				publicationUrls,
 				new URL(request.url).origin,
+				Boolean(import.meta.env.WHEEL_MONITOR),
 			),
 		},
 		{ headers: { 'Server-Timing': timings.toString() } },
@@ -101,6 +103,7 @@ export const headers: HeadersFunction = ({ loaderHeaders }) => {
 
 export default function WritingRoute() {
 	const data = useLoaderData<typeof loader>()
+	const standalone = useOutletContext() === 'writing'
 
 	return (
 		<main className="container max-w-4xl pb-24 pt-8 md:pt-16">
@@ -112,6 +115,7 @@ export default function WritingRoute() {
 							id="I’m trained as a fiction writer (M.F.A., <0>University of Pittsburgh</0>) and have published fiction, poetry, essays, and genre-bending work in journals and publications including Guernica, diagram, Glimmer Train, The New Guard Review’s BANG!, the Pittsburgh Post-Gazette, Adroit Journal, and Art Review."
 							components={[
 								<a
+									key="pitt"
 									href="https://www.writing.pitt.edu/graduate"
 									rel="noreferrer noopener"
 									target="_blank"
@@ -124,6 +128,7 @@ export default function WritingRoute() {
 							id="I also write and produce audio documentary, and I’m a founder of the storytelling collective <0>Cool Molecules Media</0>."
 							components={[
 								<a
+									key="cool-molecules"
 									href="https://coolmolecules.media/"
 									rel="noreferrer noopener"
 									target="_blank"
@@ -143,7 +148,7 @@ export default function WritingRoute() {
 				<ul className="grid gap-4 md:grid-cols-2">
 					{data.publications.map((publication) => (
 						<li key={publication.url}>
-							<PublicationLink {...publication} />
+							<PublicationLink {...publication} standalone={standalone} />
 						</li>
 					))}
 				</ul>
@@ -165,7 +170,11 @@ export default function WritingRoute() {
 						{data.fragments.map((fragment) => {
 							const preview = getFragmentPreviewData(fragment, data.locale)
 							const publishMeta = fragment.publishAt ? (
-								<Time time={fragment.publishAt} locale={data.locale} />
+								<Time
+									time={fragment.publishAt}
+									locale={data.locale}
+									standalone={standalone}
+								/>
 							) : null
 							return (
 								<li key={fragment.title + fragment.slug} lang={data.locale}>

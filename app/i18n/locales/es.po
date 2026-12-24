@@ -13,17 +13,17 @@ msgid "{name}: {description}"
 msgstr "{name}: {description}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:440
+#: app/root.tsx:442
 msgid "Site language: {language}"
 msgstr "Idioma del sitio: {language}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:461
+#: app/root.tsx:463
 msgid "Use browser language"
 msgstr "Usar el idioma del navegador"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:714
+#: app/root.tsx:716
 msgid "© {name} {year}"
 msgstr "© {name} {year}"
 
@@ -476,8 +476,8 @@ msgstr "Cargando el algoritmo de Mathews…"
 
 #. js-lingui-explicit-id
 #: app/routes/fragments+/_index.tsx:220
-#: app/routes/index.tsx:207
-#: app/routes/writing.tsx:184
+#: app/routes/index.tsx:187
+#: app/routes/writing.tsx:193
 msgid "No fragments have been published in this language yet."
 msgstr "Aún no se han publicado fragmentos en este idioma."
 
@@ -781,12 +781,12 @@ msgid "Theme color palate"
 msgstr "Paleta de colores del tema"
 
 #. js-lingui-explicit-id
-#: app/routes/writing.tsx:111
+#: app/routes/writing.tsx:114
 msgid "I’m trained as a fiction writer (M.F.A., <0>University of Pittsburgh</0>) and have published fiction, poetry, essays, and genre-bending work in journals and publications including Guernica, diagram, Glimmer Train, The New Guard Review’s BANG!, the Pittsburgh Post-Gazette, Adroit Journal, and Art Review."
 msgstr "Me formé como escritor de ficción (M.F.A., <0>University of Pittsburgh</0>) y he publicado ficción, poesía, ensayos y obras que mezclan géneros en revistas y publicaciones como Guernica, diagram, Glimmer Train, BANG! de The New Guard Review, Pittsburgh Post-Gazette, Adroit Journal y Art Review."
 
 #. js-lingui-explicit-id
-#: app/routes/writing.tsx:123
+#: app/routes/writing.tsx:127
 msgid "I also write and produce audio documentary, and I’m a founder of the storytelling collective <0>Cool Molecules Media</0>."
 msgstr "También escribo y produzco documentales de audio, y soy fundador del colectivo de narración <0>Cool Molecules Media</0>."
 

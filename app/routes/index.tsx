@@ -12,10 +12,7 @@ import { HOME_EXPERIMENT_PREVIEWS } from '#app/content/experiments'
 import { siteCopy } from '#app/content/site-copy'
 import { getUiLocale, i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server'
-import {
-	getFragmentPreviewData,
-	matchLocalFragmentPreview,
-} from '#app/utils/fragments.ts'
+import { getFragmentPreviewData } from '#app/utils/fragments.ts'
 import {
 	getHomeLinkPreviews,
 	getHomeLinkUrls,
@@ -25,7 +22,6 @@ import {
 	isPublicationV2Enabled,
 } from '#app/utils/publication-reader.server.ts'
 import { makeTimings, time } from '#app/utils/timing.server.ts'
-import { resolveFragmentLinkPreview } from './fragments+/$slug.preview.server.ts'
 import { Time } from './fragments+/__time'
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -88,27 +84,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
 		{
 			fragments,
 			fragmentLocale,
-			publications: getHomeLinkPreviews(
+			publications: await getHomeLinkPreviews(
 				publicationUrls.slice(0, 4),
 				siteUrl.origin,
-			).map((card) => {
-				if (!import.meta.env.WHEEL_MONITOR || card.domain) return card
-				// Local fragments must respect the current publication state.
-				const fragment = matchLocalFragmentPreview(card.url, siteUrl.origin)
-				if (!fragment) return card
-				return {
-					url: card.url,
-					domain: fragment.url.hostname,
-					preview: resolveFragmentLinkPreview(fragment).then(
-						(data) =>
-							data && {
-								title: data.title ?? undefined,
-								description: data.description ?? undefined,
-								image: data.image ?? undefined,
-							},
-					),
-				}
-			}),
+				Boolean(import.meta.env.WHEEL_MONITOR),
+			),
 			experimentPreviews,
 		},
 		{ headers: { 'Server-Timing': timings.toString() } },

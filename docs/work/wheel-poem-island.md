@@ -193,3 +193,35 @@ a permanent loading indicator.
 Use `WHEEL_ISLAND=errors npx playwright test --config playwright.i18n.config.ts`
 to exercise the production server and its full-client fallbacks with local
 mail and publication fixtures.
+
+### Lightweight Writing and public visit
+
+- **W1.** In the monitored production experiment, open `/writing` anonymously.
+  Expect the existing publication cards, recent published fragments, local
+  dates, theme and language controls without external scripts or browser
+  preview requests. Verify in a browser with scripts on and off, including
+  a missing preview and a local fragment. An injected error should reach a
+  local receiver under Writing without private text.
+- **W2.** Verify ordinary builds, signed-in users, pending notifications,
+  forced router mode and navigation from the full client retain the existing
+  behavior. Check homepage regressions when sharing preview handling.
+- **W3.** Compare direct Writing visits with warm and cold publisher metadata
+  and a complete linked public visit in the full app, the experiment and
+  Remix 3. Use the same production assets and local content, a fresh browser
+  per trip and one shared cache within each trip. Check actual destinations
+  and rendered content. Report timings, external JS, total response bytes,
+  the cost of entering full-client routes and limits of the comparison.
+
+Build with `WHEEL_ISLAND=errors` and open `/writing` in a fresh anonymous
+session. Use `/writing?wheel=router` for the full client. Home and Writing
+start external previews in parallel and await only local fragment lookups
+before rendering. This keeps the published titles available without
+JavaScript. A missing or failed preview leaves an ordinary link. The
+standalone page uses the shared theme, date and error scripts.
+
+The `codex/remix-3-exploration` branch contains
+the full-site comparison. In that checkout, set `PUBLIC_BUILD_DIR` to the
+absolute path of this checkout's production build directory and run
+`npm --prefix experiments/remix3 run bench:public`. Repeat with `SLOW=1`.
+The trip clicks through to Fragments, where the normal client takes over.
+It finishes by submitting Contact to a local mail stub.

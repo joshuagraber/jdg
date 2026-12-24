@@ -4,7 +4,7 @@ import { type getHomeLinkPreviews } from '#app/utils/home-links.server.ts'
 import { LinkPreviewStatic } from './link-preview-static.tsx'
 import { LinkPreview } from './link-preview.tsx'
 
-type Publication = ReturnType<typeof getHomeLinkPreviews>[number]
+type Publication = Awaited<ReturnType<typeof getHomeLinkPreviews>>[number]
 
 export function PublicationLink({
 	url,

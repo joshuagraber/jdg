@@ -206,7 +206,7 @@ test('pseudo mode stays active in a route error and is disabled on the productio
 
 	const productionURL = String(testInfo.config.metadata.productionURL)
 	await page.context().addCookies([{ ...pseudoCookie, url: productionURL }])
-	const production = await page.goto(`${productionURL}/writing`)
+	const production = await page.goto(`${productionURL}/writing?wheel=router`)
 	expect(production?.status()).toBe(200)
 	await expect(page.locator('html')).not.toHaveAttribute(
 		'data-ui-mode',
@@ -231,7 +231,15 @@ test('publication cards are in the document without browser preview requests', a
 		if (new URL(request.url()).pathname === '/resources/link-preview')
 			requests.push(request.url())
 	})
-	await openHydratedPage(page, origin + '/writing')
+	if (process.env.WHEEL_ISLAND === 'errors') {
+		await page.goto(origin + '/writing')
+		await expect(
+			page.getByRole('combobox', { name: 'Change theme' }),
+		).toBeEnabled()
+		await expect(page.locator('script[src]')).toHaveCount(0)
+	} else {
+		await openHydratedPage(page, origin + '/writing')
+	}
 	await expect(
 		page.getByText('Sample publication', { exact: true }),
 	).toHaveCount(6)
@@ -268,7 +276,7 @@ test('a public visit records the local time zone without a document reload', asy
 		page.on('request', (request) => {
 			if (request.isNavigationRequest()) documents++
 		})
-		await openHydratedPage(page, '/writing')
+		await openHydratedPage(page, '/writing?wheel=router')
 		expect(documents).toBe(1)
 		expect(await context.cookies()).toContainEqual(
 			expect.objectContaining({
@@ -304,7 +312,9 @@ test('reading skips the menu and notifications until needed, and a slow menu res
 			optionalAssets.push(path)
 		}
 	})
-	await page.goto(origin + '/writing', { waitUntil: 'networkidle' })
+	await page.goto(origin + '/writing?wheel=router', {
+		waitUntil: 'networkidle',
+	})
 	expect(optionalAssets).toEqual([])
 	const assets = await page.evaluate(() =>
 		performance
@@ -359,7 +369,9 @@ test('a failed menu download still allows a theme change', async ({
 }, testInfo) => {
 	const origin = String(testInfo.config.metadata.productionURL)
 	await page.route(/\/assets\/theme-menu-.*\.js$/, (route) => route.abort())
-	await page.goto(origin + '/writing', { waitUntil: 'networkidle' })
+	await page.goto(origin + '/writing?wheel=router', {
+		waitUntil: 'networkidle',
+	})
 	const name = 'Change theme'
 	const trigger = page.getByRole('button', { name })
 	await trigger.focus()
@@ -449,7 +461,9 @@ test('theme choices persist on the writing page and system mode follows the brow
 	page,
 }, testInfo) => {
 	const origin = String(testInfo.config.metadata.productionURL)
-	await page.goto(origin + '/writing', { waitUntil: 'networkidle' })
+	await page.goto(origin + '/writing?wheel=router', {
+		waitUntil: 'networkidle',
+	})
 	const trigger = page.getByRole('button', { name: 'Change theme' })
 	const html = page.locator('html')
 	for (const choice of ['Dark', 'Light', 'System']) {
@@ -495,7 +509,7 @@ test('switches the production UI language and keeps requests isolated', async ({
 				errors.push(message.text())
 			}
 		})
-		await page.goto('/writing?sample=1#recent-fragments')
+		await page.goto('/writing?sample=1&wheel=router#recent-fragments')
 		await expect(page.getByRole('heading', { name: 'Writing' })).toBeVisible()
 		const switcher = page.locator('nav details > summary')
 		await switcher.tap()
@@ -509,7 +523,9 @@ test('switches the production UI language and keeps requests isolated', async ({
 		await expect(
 			page.getByRole('heading', { name: spanishTitle }),
 		).toBeVisible()
-		await expect(page).toHaveURL('/writing?sample=1#recent-fragments')
+		await expect(page).toHaveURL(
+			'/writing?sample=1&wheel=router#recent-fragments',
+		)
 		await expect(page.locator('html')).toHaveAttribute('lang', 'es')
 
 		const [spanishDocument, englishDocument] = await Promise.all([
@@ -729,28 +745,46 @@ test('a fragment keeps its own language and content in the Spanish UI', async ({
 			const link = await db.homeLink.create({
 				data: { section: 'writing', url: englishPath, position: -1 },
 			})
-			const home = await browser.newPage({
-				baseURL,
-				locale: 'en-US',
-				timezoneId: 'Pacific/Kiritimati',
-			})
 			try {
-				await home.goto('/')
-				const card = home.locator(
-					'section[aria-labelledby="writing-heading"] a[href="' +
-						englishPath +
-						'"]',
-				)
-				await expect(card).toContainText('An English fragment')
-				const date = home.locator(
-					'section[aria-labelledby="fragments-heading"] a[href="' +
-						englishPath +
-						'"] time',
-				)
-				await expect(date).toHaveText('2 January 2026')
-				await expect(home.locator('script[src]')).toHaveCount(0)
+				for (const javaScriptEnabled of [true, false]) {
+					const reader = await browser.newPage({
+						baseURL,
+						locale: 'en-US',
+						timezoneId: 'Pacific/Kiritimati',
+						javaScriptEnabled,
+					})
+					try {
+						const requests: string[] = []
+						reader.on('request', (request) => {
+							if (
+								request.resourceType() === 'script' ||
+								new URL(request.url()).pathname === '/resources/link-preview'
+							)
+								requests.push(request.url())
+						})
+						for (const [path, heading] of [
+							['/', 'writing-heading'],
+							['/writing', 'publications-heading'],
+						] as const) {
+							await reader.goto(path)
+							const card = reader.locator(
+								`section[aria-labelledby="${heading}"] a[href="${englishPath}"]`,
+							)
+							await expect(card).toContainText('An English fragment')
+							const date = reader.locator(
+								`section[aria-labelledby="fragments-heading"] a[href="${englishPath}"] time`,
+							)
+							await expect(date).toHaveText(
+								javaScriptEnabled ? '2 January 2026' : '1 January 2026',
+							)
+							await expect(reader.locator('script[src]')).toHaveCount(0)
+						}
+						expect(requests).toEqual([])
+					} finally {
+						await reader.close()
+					}
+				}
 			} finally {
-				await home.close()
 				await db.homeLink.delete({ where: { id: link.id } })
 			}
 		}
@@ -1660,7 +1694,7 @@ for (const javaScriptEnabled of [true, false]) {
 	})
 }
 
-test('Contact and the homepage keep the app for forced, pending-notification, signed-in and client navigations', async ({
+test('Contact, Writing and the homepage keep the app for forced, pending-notification, signed-in and client navigations', async ({
 	page,
 }, testInfo) => {
 	test.skip(
@@ -1668,7 +1702,7 @@ test('Contact and the homepage keep the app for forced, pending-notification, si
 		'Requires the errors-only production build',
 	)
 	const origin = String(testInfo.config.metadata.productionURL)
-	for (const path of ['/', '/contact']) {
+	for (const path of ['/', '/writing', '/contact']) {
 		await openHydratedPage(page, origin + path + '?wheel=router')
 		await setFlash(page, origin, 'Notification on ' + path)
 		await openHydratedPage(page, origin + path)
@@ -1677,7 +1711,7 @@ test('Contact and the homepage keep the app for forced, pending-notification, si
 		)
 	}
 
-	await openHydratedPage(page, origin + '/writing')
+	await openHydratedPage(page, origin + '/writing?wheel=router')
 	const data = page.waitForResponse(
 		(response) => new URL(response.url()).pathname === '/contact.data',
 	)
@@ -1693,6 +1727,9 @@ test('Contact and the homepage keep the app for forced, pending-notification, si
 	await page.locator('header nav a[href="/"]').first().click()
 	await expect(page.locator('#writing-heading')).toBeVisible()
 	await expect(page.getByRole('button', { name: 'Change theme' })).toBeVisible()
+	await page.locator('header nav a[href="/writing"]').click()
+	await expect(page.getByRole('heading', { name: 'Writing' })).toBeVisible()
+	await expect(page.getByRole('button', { name: 'Change theme' })).toBeVisible()
 	expect(documents).toEqual([])
 
 	const db = fixtureDb('production')
@@ -1701,7 +1738,7 @@ test('Contact and the homepage keep the app for forced, pending-notification, si
 		await page
 			.context()
 			.addCookies([await signedSession(user.sessions[0]!.id, origin)])
-		for (const path of ['/', '/contact']) {
+		for (const path of ['/', '/writing', '/contact']) {
 			await openHydratedPage(page, origin + path)
 			await expect(page.locator('nav a[href="/admin"]')).toBeVisible()
 		}
@@ -1711,8 +1748,9 @@ test('Contact and the homepage keep the app for forced, pending-notification, si
 	}
 })
 
-test('lightweight homepage keeps local links usable and navigates without the router', async ({
+test('lightweight homepage and Writing keep local links usable and navigate without the router', async ({
 	page,
+	browser,
 }, testInfo) => {
 	test.skip(
 		process.env.WHEEL_ISLAND !== 'errors',
@@ -1740,12 +1778,32 @@ test('lightweight homepage keeps local links usable and navigates without the ro
 				position: -2 + i,
 			})),
 		})
+		const noScript = await browser.newPage({ javaScriptEnabled: false })
+		try {
+			await noScript.goto(origin + '/writing')
+			const cards = noScript.locator('#publications-heading + ul')
+			for (const url of urls) {
+				await expect(
+					cards.getByRole('link', { name: url, exact: true }),
+				).toHaveAttribute('href', url)
+			}
+			await noScript.locator('nav details > summary').click()
+			await noScript.getByRole('button', { name: 'Español' }).click()
+			await expect(noScript.locator('html')).toHaveAttribute('lang', 'es')
+			await expect(noScript.locator('script[src]')).toHaveCount(0)
+		} finally {
+			await noScript.close()
+		}
 		await page.goto(origin + '/')
-		const cards = page.locator('section[aria-labelledby="writing-heading"] ul')
-		for (const url of urls) {
-			await expect(
-				cards.getByRole('link', { name: url, exact: true }),
-			).toHaveAttribute('href', url)
+		for (const heading of ['writing-heading', 'publications-heading']) {
+			const cards = page.locator(`section[aria-labelledby="${heading}"] ul`)
+			for (const url of urls) {
+				await expect(
+					cards.getByRole('link', { name: url, exact: true }),
+				).toHaveAttribute('href', url)
+			}
+			if (heading === 'writing-heading')
+				await page.locator('main a[href="/writing"]').click()
 		}
 		const theme = page.getByRole('combobox', { name: 'Change theme' })
 		await theme.selectOption('dark')
@@ -1754,7 +1812,7 @@ test('lightweight homepage keeps local links usable and navigates without the ro
 		await page.getByRole('button', { name: 'Español' }).click()
 		await expect(page.locator('html')).toHaveAttribute('lang', 'es')
 		await expect(page.locator('html')).toHaveClass(/\bdark\b/)
-		await page.locator('main a[href="/contact"]').click()
+		await page.locator('header nav a[href="/contact"]').click()
 		await expect(page.getByRole('heading', { name: 'Saluda' })).toBeVisible()
 		await expect(page.locator('main form')).toBeVisible()
 		expect(requests).toEqual([])

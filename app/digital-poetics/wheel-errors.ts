@@ -6,9 +6,11 @@ const page =
 		? 'Homepage'
 		: location.pathname === '/contact'
 			? 'Contact'
-			: location.pathname === '/experiments'
-				? 'Experiments'
-				: 'Wheel Poem'
+			: location.pathname === '/writing'
+				? 'Writing'
+				: location.pathname === '/experiments'
+					? 'Experiments'
+					: 'Wheel Poem'
 const labels: Record<WheelErrorSource, string> = {
 	save: 'Wheel Poem save failed',
 	hydrate: 'Wheel Poem hydration failed',
