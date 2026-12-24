@@ -13,6 +13,7 @@ import { siteCopy } from '#app/content/site-copy'
 import { getUiLocale, i18n } from '#app/i18n/index.ts'
 import { Trans } from '#app/i18n/trans.tsx'
 import { prisma } from '#app/utils/db.server'
+import { lightweightPublicPages } from '#app/utils/env.server.ts'
 import { getFragmentPreviewData } from '#app/utils/fragments.ts'
 import {
 	getHomeLinkPreviews,
@@ -88,7 +89,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 			publications: await getHomeLinkPreviews(
 				publicationUrls,
 				new URL(request.url).origin,
-				Boolean(import.meta.env.WHEEL_MONITOR),
+				lightweightPublicPages(),
 			),
 		},
 		{ headers: { 'Server-Timing': timings.toString() } },

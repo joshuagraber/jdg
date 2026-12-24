@@ -10,33 +10,29 @@ function isFragmentsPage(pathname: string) {
 	}
 }
 
-const documentPath = isFragmentsPage(location.pathname)
+// Only known, fixed paths can appear in diagnostics. Never include a post slug.
+const pages = new Map([
+	['/', 'Homepage'],
+	['/writing', 'Writing'],
+	['/editing', 'Editing'],
+	['/software', 'Software'],
+	['/contact', 'Contact'],
+	['/experiments', 'Experiments'],
+	['/experiments/wheel-poem', 'Wheel Poem'],
+	['/experiments/mathews-algorithm', "Mathews' Algorithm"],
+	['/fragments', 'Fragments'],
+])
+const path = isFragmentsPage(location.pathname)
 	? '/fragments'
-	: [
-			'/',
-			'/contact',
-			'/writing',
-			'/experiments',
-			'/experiments/wheel-poem',
-		].find((path) => path === location.pathname)
-const page =
-	documentPath === '/'
-		? 'Homepage'
-		: documentPath === '/contact'
-			? 'Contact'
-			: documentPath === '/writing'
-				? 'Writing'
-				: documentPath === '/experiments'
-					? 'Experiments'
-					: documentPath === '/fragments'
-						? 'Fragments'
-						: 'Wheel Poem'
+	: location.pathname.toLowerCase().replace(/\/+$/, '') || '/'
+const documentPath = pages.has(path) ? path : undefined
+const page = pages.get(path) ?? 'Public page'
 const labels: Record<WheelErrorSource, string> = {
-	save: 'Wheel Poem save failed',
-	hydrate: 'Wheel Poem hydration failed',
+	save: page + ' save failed',
+	hydrate: page + ' hydration failed',
 	error: page + ' runtime error',
 	unhandledrejection: page + ' unhandled rejection',
-	module: 'Wheel Poem editor module failed to load',
+	module: page + ' editor module failed to load',
 }
 
 init({

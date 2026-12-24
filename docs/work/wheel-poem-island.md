@@ -1,8 +1,36 @@
-# Independent hydration for Wheel Poem
+# Lightweight public pages
 
-This experiment measures how quickly someone can paste a poem and turn a wheel
-when React only hydrates the editor. The default build keeps the full React
-Router client.
+Production builds on this branch default to server-rendered documents for
+anonymous visits to Home, Writing, Editing, Software, Contact, the Fragments
+feed and posts, Experiments and both editors. Only the two editors load the
+shared React script. Other public documents use small inline scripts for
+theme, dates, scroll behavior and error handling. Embedded sites on Software
+and in posts can still load their own resources.
+
+The [root route](../../app/root.tsx) explicitly selects eligible routes.
+New routes, development, auth, admin, settings, signed-in sessions, pending
+notifications and visits already running React Router keep the full client.
+To compare one fresh visit, add `?wheel=router`. To restore the full client
+site-wide, set `LIGHTWEIGHT_PUBLIC_PAGES=0` on the server and restart it.
+Remove that setting to re-enable lightweight documents. Neither change needs
+a rebuild. Already open tabs retain their current client until a document load.
+
+```sh
+npm run build
+npx playwright test --config playwright.i18n.config.ts
+LIGHTWEIGHT_PUBLIC_PAGES=0 npx playwright test --config playwright.i18n.config.ts -g 'production chooses|Mathews restores|Wheel Poem boots'
+```
+
+Use staging to check editor saves and real third-party embeds under the
+deployed content security policy. Compare error delivery with the monitoring
+tradeoffs below before rolling out. The default here only affects builds of
+this branch. No hosting or environment change is required for the default.
+
+## Original Wheel Poem comparison
+
+`WHEEL_ISLAND=1` reproduces the original Wheel-only experiment.
+`WHEEL_ISLAND=0` omits the standalone assets at build time.
+`WHEEL_ISLAND=errors` is equivalent to the current default.
 
 Run these commands after installing dependencies and generating the Prisma
 client.
@@ -22,8 +50,9 @@ and results are in `experiments/remix3/README.md` on
 
 - **A1.** On a direct anonymous visit, the browser should request one
   `wheel-island-*.js` file and no app entry. A signed-in visitor, a pending
-  notification, or a configured Sentry DSN needs the regular app. Navigation
-  from an already hydrated site stays under React Router.
+  notification, or a configured Sentry DSN in Wheel-only mode needs the
+  regular app. Navigation from an already hydrated site stays under React
+  Router.
 - **A2.** Text entered while the script downloads must survive hydration.
   Creation, rotation, keyboard focus, touch, local resume, and database saves
   should agree with the normal editor. A failed POST must leave a usable local
@@ -43,15 +72,14 @@ POST instead of a router fetcher. The
 referenced in the digital poetics directory. If a component moves outside that
 directory, expand the catalog selection and check both languages.
 
-On an independent visit the header stays visible, the theme control is a native
-select, and links load new documents. This also means a later visit to another
-page can download React again in the regular bundle. With the original
+On an independent visit the header follows the same scroll behavior as the
+full client. A native select controls the theme and links load new documents.
+A later visit to a full-client page can download React again. With the original
 `WHEEL_ISLAND=1` option, a configured Sentry DSN selects the regular client.
 
 ## Error monitoring and navigation
 
-The follow-up is a separate build option. Without either flag the application
-behaves as before. Build in this checkout, then use the trip benchmark in
+Build in this checkout, then use the trip benchmark in
 `codex/remix-3-exploration` with `WHEEL_BUILD_DIR` pointing at the resulting
 build. The benchmark supplies its own loopback DSN. No Sentry account is needed.
 
@@ -174,7 +202,6 @@ Build with `WHEEL_ISLAND=errors` and open `/` in a new anonymous session.
 Compare with `/?wheel=router` in the same build. Use the
 `LIGHT_HOME=1` mode of the homepage benchmark on
 `codex/remix-3-exploration` for a fixture-based comparison against Remix 3.
-The default build retains the full client on the homepage.
 
 The same homepage loader and React components render the four publications,
 recent fragments and experiment cards. The standalone page skips hydration.
@@ -202,7 +229,7 @@ mail and publication fixtures.
   preview requests. Verify in a browser with scripts on and off, including
   a missing preview and a local fragment. An injected error should reach a
   local receiver under Writing without private text.
-- **W2.** Verify ordinary builds, signed-in users, pending notifications,
+- **W2.** Verify opted-out builds, signed-in users, pending notifications,
   forced router mode and navigation from the full client retain the existing
   behavior. Check homepage regressions when sharing preview handling.
 - **W3.** Compare direct Writing visits with warm and cold publisher metadata
@@ -233,7 +260,7 @@ Contact to a local mail stub.
   translated posts in `WHEEL_ISLAND=errors` should render readable MDX,
   media, dates, language links and pagination without the router bundle.
   Check browser navigation, scripts disabled, theme, localization, and
-  sanitized error reporting. Keep the full client for ordinary builds,
+  sanitized error reporting. Keep the full client for opted-out builds,
   forced router mode, existing client transitions, users and toasts.
 - **F2.** Keep publication checks, redirects, metadata and author overrides.
   Resolve local preview cards against current releases, even with warm MDX.
@@ -266,3 +293,44 @@ to skip the separate Writing benchmarks. It still visits Writing on the
 way to Fragments. After timing, the harness withdraws a linked post in
 its disposable database and checks the card on the feed and on the
 unchanged article. It also sends simulated errors to a local collector.
+
+## Remaining pages and default rollout
+
+- **D1.** In an ordinary production build, anonymous Editing and Software
+  documents must have localized text, project links and lazy embeds, Contact
+  navigation, and working language and theme controls without the router or
+  any external first-party script. Check both languages and no-script HTML.
+- **D2.** Mathews' Algorithm must show its instructions and essay link with
+  scripting disabled. With scripting enabled only the workbench needs React.
+  Verify localized controls, derived output, local restore, real persistence
+  after edits, no initial save, and recovery after a failed save. Check edits
+  during a stalled request, out-of-order saves and navigation. Visit both
+  editors in one tab to check reuse of the editor bundle.
+- **D3.** Check the production default, a server rollback without rebuilding,
+  forced router visits, authenticated sessions, pending notifications, existing
+  SPA navigation and development. Keep private, auth and unlisted routes on
+  the full client. Check error reporting with a loopback DSN and no user text.
+- **D4.** Compare the same anonymous visit in both modes, including the three
+  additional routes. Record first-party script traffic and time to usable
+  content, and separate third-party embed traffic from the measurement.
+
+Editing and Software keep their original React markup and CSS on the server.
+The browser handles links, lazy project frames and the language form. Mathews'
+Algorithm renders the essay link and instructions before the workbench boots.
+The [shared entry](../../app/digital-poetics/wheel-island.tsx) starts the
+editor selected by the page's root element. Both editors use one cached copy
+of React and the English and Spanish editor messages.
+
+[MathewsApp](../../app/digital-poetics/MathewsApp.tsx) writes edits to local
+storage immediately and sends the latest table after 700 ms of inactivity.
+Leaving the page or unmounting the editor flushes a pending save. These
+requests use fetch keepalive when the body fits the browser budget. An offline
+visit, a large edit followed by immediate navigation, or a closed browser can
+still leave the server behind the local copy. A new edit sends the whole table.
+The [resource action](../../app/routes/resources+/experiments.mathews-algorithm.tsx)
+compares edit timestamps in the database so a delayed request cannot replace
+a more recent edit. No schema migration is required.
+
+On `codex/remix-3-exploration`, use `ALL_PUBLIC=1` with `bench:public` and
+`PUBLIC_BUILD_DIR` pointing to this build for the expanded comparison. Omit
+`ALL_PUBLIC` for the routes shared with the Remix prototype.

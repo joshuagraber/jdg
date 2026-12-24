@@ -9,6 +9,11 @@ import { i18n, uiLanguageCookie } from '#app/i18n/index.ts'
 import { withPseudoUi, withUiMode } from '#app/i18n/request.server.ts'
 import { requireEmail } from '#tests/mocks/utils.ts'
 
+const wheelIsland =
+	process.env.WHEEL_ISLAND !== '0' &&
+	process.env.LIGHTWEIGHT_PUBLIC_PAGES !== '0'
+const lightweight = wheelIsland && process.env.WHEEL_ISLAND !== '1'
+
 const pseudoCookie = { name: 'jdg-ui-pseudo', value: '1' }
 
 async function signedSession(sessionId: string | number, url: string) {
@@ -231,7 +236,7 @@ test('publication cards are in the document without browser preview requests', a
 		if (new URL(request.url()).pathname === '/resources/link-preview')
 			requests.push(request.url())
 	})
-	if (process.env.WHEEL_ISLAND === 'errors') {
+	if (lightweight) {
 		await page.goto(origin + '/writing')
 		await expect(
 			page.getByRole('combobox', { name: 'Change theme' }),
@@ -745,7 +750,7 @@ test('a fragment keeps its own language and content in the Spanish UI', async ({
 			'href',
 			`${baseURL}${url}`,
 		)
-		if (process.env.WHEEL_ISLAND === 'errors') {
+		if (lightweight) {
 			await expect(page.locator('script[src]')).toHaveCount(0)
 			const preview = page.locator('.jdg-link-preview')
 			await expect(preview).toContainText('An English fragment')
@@ -817,10 +822,7 @@ test('a fragment keeps its own language and content in the Spanish UI', async ({
 			}
 		}
 		for (const path of ['/fragments', englishPath, url]) {
-			await openHydratedPage(
-				page,
-				path + (process.env.WHEEL_ISLAND === 'errors' ? '?wheel=router' : ''),
-			)
+			await openHydratedPage(page, path + (lightweight ? '?wheel=router' : ''))
 		}
 		const englishResponse = await page.goto(englishPath)
 		expect(englishResponse?.headers()['content-language']).toBe('en')
@@ -1352,10 +1354,7 @@ test('Wheel Poem boots one client and keeps theme, language and navigation usabl
 	const create = page.getByRole('button', { name: 'Create Wheel Poem' })
 	await input.fill('early draft')
 	await expect(create).toBeEnabled()
-	if (
-		process.env.WHEEL_ISLAND === '1' ||
-		process.env.WHEEL_ISLAND === 'errors'
-	) {
+	if (wheelIsland) {
 		expect(scripts).toEqual([
 			expect.stringMatching(/^\/assets\/wheel-island-.*\.js$/),
 		])
@@ -1385,7 +1384,7 @@ test('Wheel Poem boots one client and keeps theme, language and navigation usabl
 	}
 	await page.locator('nav a[href="/experiments"]').click()
 	await expect(page).toHaveURL(origin + '/experiments')
-	if (process.env.WHEEL_ISLAND === 'errors') {
+	if (lightweight) {
 		const theme = page.getByRole('combobox', { name: 'Change theme' })
 		await theme.selectOption('dark')
 		const preview = page.locator('main a[href="/experiments/wheel-poem"] img')
@@ -1450,10 +1449,7 @@ test('Signed-in Wheel Poem retains the app shell', async ({
 test('Wheel Poem retains a local copy when the independent save fails', async ({
 	page,
 }, testInfo) => {
-	test.skip(
-		process.env.WHEEL_ISLAND !== '1' && process.env.WHEEL_ISLAND !== 'errors',
-		'Requires the independent production build',
-	)
+	test.skip(!wheelIsland, 'Requires the independent production build')
 	const url =
 		String(testInfo.config.metadata.productionURL) + '/experiments/wheel-poem'
 	// With no client-hint reload the server assumes light mode.
@@ -1544,10 +1540,7 @@ for (const javaScriptEnabled of [true, false]) {
 	test(`Contact submits native documents with JavaScript ${javaScriptEnabled ? 'on' : 'off'}`, async ({
 		browser,
 	}, testInfo) => {
-		test.skip(
-			process.env.WHEEL_ISLAND !== 'errors',
-			'Requires the errors-only production build',
-		)
+		test.skip(!lightweight, 'Requires lightweight public pages')
 		const baseURL = String(testInfo.config.metadata.productionURL)
 		const context = await browser.newContext({
 			baseURL,
@@ -1728,15 +1721,25 @@ for (const javaScriptEnabled of [true, false]) {
 	})
 }
 
+const publicPaths = [
+	'/',
+	'/writing',
+	'/contact',
+	'/fragments',
+	'/editing',
+	'/software',
+	'/experiments',
+	'/experiments/mathews-algorithm',
+	'/experiments/wheel-poem',
+]
+
 test('public routes keep the app for forced, pending-notification, signed-in and client navigations', async ({
 	page,
 }, testInfo) => {
-	test.skip(
-		process.env.WHEEL_ISLAND !== 'errors',
-		'Requires the errors-only production build',
-	)
+	test.skip(!lightweight, 'Requires lightweight public pages')
 	const origin = String(testInfo.config.metadata.productionURL)
-	for (const path of ['/', '/writing', '/contact', '/fragments']) {
+	await page.route('https://**', (route) => route.abort())
+	for (const path of publicPaths) {
 		await openHydratedPage(page, origin + path + '?wheel=router')
 		await setFlash(page, origin, 'Notification on ' + path)
 		await openHydratedPage(page, origin + path)
@@ -1775,7 +1778,7 @@ test('public routes keep the app for forced, pending-notification, signed-in and
 		await page
 			.context()
 			.addCookies([await signedSession(user.sessions[0]!.id, origin)])
-		for (const path of ['/', '/writing', '/contact', '/fragments']) {
+		for (const path of publicPaths) {
 			await openHydratedPage(page, origin + path)
 			await expect(page.locator('nav a[href="/admin"]')).toBeVisible()
 		}
@@ -1789,10 +1792,7 @@ test('lightweight homepage and Writing keep local links usable and navigate with
 	page,
 	browser,
 }, testInfo) => {
-	test.skip(
-		process.env.WHEEL_ISLAND !== 'errors',
-		'Requires the errors-only production build',
-	)
+	test.skip(!lightweight, 'Requires lightweight public pages')
 	const origin = String(testInfo.config.metadata.productionURL)
 	const db = fixtureDb('production')
 	const urls = [
@@ -1857,6 +1857,300 @@ test('lightweight homepage and Writing keep local links usable and navigate with
 		await db.homeLink.deleteMany({
 			where: { section: 'writing', url: { in: urls } },
 		})
+		await db.$disconnect()
+	}
+})
+
+test('production chooses the client only for the intended documents', async ({
+	page,
+	request,
+}, testInfo) => {
+	const origin = String(testInfo.config.metadata.productionURL)
+	for (const path of [
+		...publicPaths,
+		'/login',
+		'/test/components',
+		'/missing-page',
+	]) {
+		const response = await request.get(origin + path)
+		expect(response.status(), path).toBe(path === '/missing-page' ? 404 : 200)
+		const html = await response.text()
+		const standalone =
+			path === '/experiments/wheel-poem'
+				? wheelIsland
+				: lightweight && publicPaths.includes(path)
+		expect(html.includes('__reactRouterContext'), path).toBe(!standalone)
+		expect(html.includes('wheel-island-'), path).toBe(
+			standalone && path.startsWith('/experiments/'),
+		)
+	}
+	await openHydratedPage(page, '/editing')
+	await openHydratedPage(page, origin + '/login')
+})
+
+test('Editing and Software keep their links, language and mobile header without hydration', async ({
+	page,
+	browser,
+}, testInfo) => {
+	test.skip(!lightweight, 'Requires lightweight public pages')
+	const origin = String(testInfo.config.metadata.productionURL)
+	const scripts: string[] = []
+	page.on('request', (request) => {
+		if (request.resourceType() === 'script' && request.url().startsWith(origin))
+			scripts.push(request.url())
+	})
+	await page.route('https://**', (route) => route.abort())
+	await page.setViewportSize({ width: 320, height: 650 })
+	await page.goto(origin + '/editing')
+	await expect(page.locator('main h1')).toHaveText('Editing')
+	await expect(
+		page.locator('a[href="https://reedsy.com/joshua-graber"]'),
+	).toBeVisible()
+	await page.locator('#wheel-theme').selectOption('dark')
+	await page.locator('nav details > summary').click()
+	await page.getByRole('button', { name: 'Español' }).click()
+	await expect(page.locator('main h1')).toHaveText('Edición')
+	await expect(page.locator('main a[href="/contact"]')).toBeVisible()
+	await page.locator('nav a[href="/software"]').click()
+	await expect(page.locator('#projects-heading')).toHaveText(
+		'Proyectos seleccionados',
+	)
+	await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+	await expect(
+		page.locator('iframe[loading=lazy][referrerpolicy=no-referrer]'),
+	).toHaveCount(3)
+	await expect(page.locator('main a[href="https://my.aura.com"]')).toBeVisible()
+	const header = page.locator('[data-site-header]')
+	expect(
+		await page.evaluate(() => document.documentElement.scrollWidth),
+	).toBeLessThanOrEqual(320)
+	await page.evaluate(() => window.scrollTo(0, 350))
+	await expect(header).toHaveClass(/-translate-y-full/)
+	await page.evaluate(() => window.scrollTo(0, 200))
+	await expect(header).not.toHaveClass(/-translate-y-full/)
+	await page.locator('main a[href="/contact"]').click()
+	await expect(page.locator('#verify-form')).toBeVisible()
+	expect(scripts).toEqual([])
+	const plain = await browser.newPage({
+		javaScriptEnabled: false,
+		locale: 'es-ES',
+	})
+	try {
+		await plain.route('https://**', (route) => route.abort())
+		for (const path of ['/editing', '/software']) {
+			await plain.goto(origin + path)
+			await expect(plain.locator('main a[href="/contact"]')).toBeVisible()
+			await expect(plain.locator('script[src]')).toHaveCount(0)
+		}
+		await plain.goto(origin + '/experiments/mathews-algorithm')
+		await expect(
+			plain.getByRole('heading', { name: 'Instrucciones' }),
+		).toBeVisible()
+		await expect(
+			plain.locator('a[href="/pdf/mathews_algorithm.pdf"]'),
+		).toBeVisible()
+		await expect(plain.locator('main noscript p')).toContainText(
+			'Activa JavaScript',
+		)
+	} finally {
+		await plain.close()
+	}
+})
+
+test('Mathews restores edits and persists the generated table in both clients', async ({
+	page,
+}, testInfo) => {
+	const origin = String(testInfo.config.metadata.productionURL)
+	const url = origin + '/experiments/mathews-algorithm'
+	const save = origin + '/resources/experiments/mathews-algorithm'
+	const db = fixtureDb('production')
+	const writes: string[] = []
+	page.on('request', (r) => {
+		if (r.url() === save && r.method() === 'POST') writes.push(r.postData()!)
+	})
+	await page.route('https://**', (route) => route.abort())
+	try {
+		await page.goto(url)
+		const cell = page.getByLabel('Set 1, element 1', { exact: true })
+		await expect(cell).toBeVisible()
+		await expect(page.locator('.dipo-mathews__sets-list li')).toHaveCount(8)
+		if (lightweight) {
+			await expect(page.locator('script[src]')).toHaveCount(1)
+			await expect(page.locator('script[src]')).toHaveAttribute(
+				'src',
+				/wheel-island-/,
+			)
+		}
+		expect(writes).toEqual([])
+		const saved = page.waitForResponse(save)
+		await cell.fill('River')
+		expect((await saved).ok()).toBe(true)
+		await expect(
+			page.locator('.dipo-mathews__sets-list').first(),
+		).toContainText('River')
+		const sessionId = new URLSearchParams(writes[0]).get('id')!
+		const read = () =>
+			db.userCreatedMathewsAlgorithm.findUniqueOrThrow({ where: { sessionId } })
+		expect(JSON.parse((await read()).table)).toHaveProperty('0.0', 'River')
+		await page.reload()
+		await expect(cell).toHaveValue('River')
+		expect(writes).toHaveLength(1)
+		await page.route(
+			save,
+			(route) => route.fulfill({ status: 500, json: { ok: false } }),
+			{ times: 1 },
+		)
+		const failure = page.waitForResponse(save)
+		await cell.fill('Local only')
+		expect((await failure).status()).toBe(500)
+		await page.goto(url + '?wheel=router')
+		await expect(cell).toHaveValue('Local only')
+		expect(writes).toHaveLength(2)
+		await expect(page.locator('nav button[aria-haspopup="menu"]')).toBeVisible()
+		const recovered = page.waitForResponse(save)
+		await page.getByLabel('Shift passes').fill('2')
+		expect((await recovered).ok()).toBe(true)
+		expect(await read()).toMatchObject({
+			shiftPasses: 2,
+			table: expect.stringContaining('Local only'),
+		})
+		await page.goto(url)
+		await page.locator('nav summary').click()
+		await page.getByRole('button', { name: 'Español' }).click()
+		await expect(
+			page.getByLabel('Conjunto 1, elemento 1', { exact: true }),
+		).toHaveValue('Local only')
+		await expect(
+			page.getByRole('heading', { name: 'Taller del algoritmo de Mathews' }),
+		).toBeVisible()
+		expect(writes).toHaveLength(3)
+	} finally {
+		await db.$disconnect()
+	}
+})
+
+test('Mathews saves a newer edit while an earlier request is stalled', async ({
+	page,
+}, testInfo) => {
+	const origin = String(testInfo.config.metadata.productionURL)
+	const save = origin + '/resources/experiments/mathews-algorithm'
+	const db = fixtureDb('production')
+	let resume!: () => void
+	const delayed = new Promise<void>((resolve) => {
+		resume = resolve
+	})
+	await page.route(
+		save,
+		async (route) => {
+			await delayed
+			await route.continue()
+		},
+		{ times: 1 },
+	)
+	try {
+		await page.goto(origin + '/experiments/mathews-algorithm')
+		const cell = page.getByLabel('Set 1, element 1', { exact: true })
+		await expect(cell).toBeVisible()
+		await page.clock.setFixedTime(new Date())
+		const first = page.waitForRequest(save)
+		await cell.fill('First')
+		const request = await first
+		const sessionId = new URLSearchParams(request.postData()!).get('id')!
+		const second = page.waitForResponse(save, { timeout: 5000 })
+		await cell.fill('Second')
+		expect((await second).ok()).toBe(true)
+		const stale = page.waitForResponse(save)
+		resume()
+		expect((await stale).ok()).toBe(true)
+		const stored = await db.userCreatedMathewsAlgorithm.findUniqueOrThrow({
+			where: { sessionId },
+		})
+		expect(JSON.parse(stored.table)).toHaveProperty('0.0', 'Second')
+	} finally {
+		resume()
+		await db.$disconnect()
+	}
+})
+
+test('Mathews coalesces typing and saves the last edit on navigation', async ({
+	page,
+}, testInfo) => {
+	const origin = String(testInfo.config.metadata.productionURL)
+	const url = origin + '/experiments/mathews-algorithm'
+	const save = origin + '/resources/experiments/mathews-algorithm'
+	const db = fixtureDb('production')
+	const writes: string[] = []
+	page.on('request', (request) => {
+		if (request.url() === save) writes.push(request.postData()!)
+	})
+	try {
+		for (const query of ['', '?wheel=router']) {
+			await page.goto(url + query)
+			const cell = page.getByLabel('Set 1, element 1', { exact: true })
+			const text = query ? 'Revised text' : 'First text'
+			await cell.fill('')
+			await cell.pressSequentially(text)
+			const sessionId = await page.evaluate(
+				() => localStorage.getItem('mathews-algorithm-session-id')!,
+			)
+			expect(writes).toHaveLength(0)
+			await page.locator('nav a[href="/editing"]').click()
+			await expect(page.locator('main h1')).toHaveText('Editing')
+			await expect
+				.poll(
+					async () =>
+						(
+							await db.userCreatedMathewsAlgorithm.findUnique({
+								where: { sessionId },
+							})
+						)?.table,
+				)
+				.toContain(text)
+			expect(writes.splice(0)).toHaveLength(1)
+		}
+	} finally {
+		await db.$disconnect()
+	}
+})
+
+test('concurrent Mathews saves preserve the newest table, even with a fast client clock', async ({
+	request,
+}, testInfo) => {
+	const origin = String(testInfo.config.metadata.productionURL)
+	const sessionId = crypto.randomUUID()
+	const fastClock = Date.now() + 6 * 60_000
+	async function send(index: number, shiftPasses = '1') {
+		const res = await request.post(
+			origin + '/resources/experiments/mathews-algorithm',
+			{
+				form: {
+					id: sessionId,
+					size: '2',
+					shiftPasses,
+					table: JSON.stringify([
+						[String(index), ''],
+						['', ''],
+					]),
+					updatedAt: new Date(fastClock + index).toISOString(),
+				},
+			},
+		)
+		expect(res.status()).toBe(shiftPasses === '1' ? 200 : 400)
+	}
+	const db = fixtureDb('production')
+	try {
+		await send(12, '1e30')
+		expect(
+			await db.userCreatedMathewsAlgorithm.count({ where: { sessionId } }),
+		).toBe(0)
+		await Promise.all(Array.from({ length: 12 }, (_, index) => send(index)))
+		await send(0)
+		const stored = await db.userCreatedMathewsAlgorithm.findUniqueOrThrow({
+			where: { sessionId },
+		})
+		expect(JSON.parse(stored.table)).toHaveProperty('0.0', '11')
+		expect(stored.sessionUpdatedAt.getTime()).toBe(fastClock + 11)
+	} finally {
 		await db.$disconnect()
 	}
 })

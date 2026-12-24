@@ -1,5 +1,5 @@
 import { withSentry } from '@sentry/remix'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
 	data,
 	Links,
@@ -35,6 +35,7 @@ import { getUserId, logout } from './utils/auth.server.ts'
 import { ClientHintCheck, getHints } from './utils/client-hints.tsx'
 import { prisma } from './utils/db.server.ts'
 import { getEnv } from './utils/env.server.ts'
+import { watchHeaderVisibility } from './utils/header-visibility.ts'
 import { honeypot } from './utils/honeypot.server.ts'
 import { cn, combineHeaders, getDomainUrl } from './utils/misc.tsx'
 import { useNonce } from './utils/nonce-provider.ts'
@@ -264,42 +265,7 @@ export function shouldRevalidate({
 
 function useHeaderVisibility() {
 	const [isVisible, setIsVisible] = useState(true)
-	const lastScrollYRef = useRef(0)
-	const frameRef = useRef<number | null>(null)
-
-	useEffect(() => {
-		lastScrollYRef.current = window.scrollY
-
-		function updateVisibility() {
-			frameRef.current = null
-
-			const scrollY = Math.max(0, window.scrollY)
-			const hideThreshold = window.innerHeight * 0.1
-			const isScrollingUp = scrollY < lastScrollYRef.current
-
-			if (scrollY <= hideThreshold || isScrollingUp) {
-				setIsVisible(true)
-			} else if (scrollY > lastScrollYRef.current) {
-				setIsVisible(false)
-			}
-
-			lastScrollYRef.current = scrollY
-		}
-
-		function handleScroll() {
-			if (frameRef.current) return
-			frameRef.current = window.requestAnimationFrame(updateVisibility)
-		}
-
-		window.addEventListener('scroll', handleScroll, { passive: true })
-
-		return () => {
-			window.removeEventListener('scroll', handleScroll)
-			if (frameRef.current) {
-				window.cancelAnimationFrame(frameRef.current)
-			}
-		}
-	}, [])
+	useEffect(() => watchHeaderVisibility(setIsVisible), [])
 
 	return isVisible
 }
@@ -312,6 +278,7 @@ function useStandalonePage() {
 	if (
 		!import.meta.env.SSR ||
 		!import.meta.env.WHEEL_ISLAND_URL ||
+		process.env.LIGHTWEIGHT_PUBLIC_PAGES === '0' ||
 		!data ||
 		data.user ||
 		data.toast ||
@@ -321,20 +288,26 @@ function useStandalonePage() {
 		return null
 	const route = matches.at(-1)?.id
 	if (route === 'routes/experiments.wheel-poem') return 'editor'
-	if (import.meta.env.WHEEL_MONITOR && route === 'routes/index') return 'home'
-	if (import.meta.env.WHEEL_MONITOR && route === 'routes/writing')
-		return 'writing'
-	if (import.meta.env.WHEEL_MONITOR && route === 'routes/experiments._index')
-		return 'index'
-	if (import.meta.env.WHEEL_MONITOR && route === 'routes/contact')
-		return 'contact'
-	if (
-		import.meta.env.WHEEL_MONITOR &&
-		(route === 'routes/fragments+/_index' ||
-			route === 'routes/fragments+/$slug' ||
-			route === 'routes/fragments+/$locale.$slug')
-	)
-		return 'fragments'
+	if (!import.meta.env.WHEEL_MONITOR) return null
+	switch (route) {
+		case 'routes/index':
+			return 'home'
+		case 'routes/writing':
+			return 'writing'
+		case 'routes/experiments._index':
+			return 'index'
+		case 'routes/experiments.mathews-algorithm':
+			return 'editor'
+		case 'routes/editing':
+		case 'routes/software':
+			return 'static'
+		case 'routes/contact':
+			return 'contact'
+		case 'routes/fragments+/_index':
+		case 'routes/fragments+/$slug':
+		case 'routes/fragments+/$locale.$slug':
+			return 'fragments'
+	}
 	return null
 }
 
@@ -576,7 +549,7 @@ function App() {
 				</noscript>
 			)}
 			<div className="flex min-h-screen flex-col justify-between">
-				<header className={headerClassName}>
+				<header data-site-header="" className={headerClassName}>
 					<div className="container py-6">
 						<nav className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-4 lg:grid-cols-[auto_1fr_auto] lg:gap-x-8">
 							<div>

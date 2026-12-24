@@ -1,5 +1,6 @@
-import { hydrateRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { prepareBrowserCatalog } from '#app/i18n/index.ts'
+import MathewsApp from './MathewsApp.tsx'
 import WheelApp from './WheelApp.tsx'
 
 async function save(fields: Record<string, string>) {
@@ -38,4 +39,10 @@ if (root) {
 			},
 		},
 	)
+}
+
+const mathewsRoot = document.getElementById('mathews-algorithm-root')
+if (mathewsRoot) {
+	await prepareBrowserCatalog()
+	createRoot(mathewsRoot).render(<MathewsApp />)
 }

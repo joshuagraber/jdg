@@ -8,22 +8,22 @@ msgstr ""
 "Language: es\n"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:188
+#: app/root.tsx:189
 msgid "{name}: {description}"
 msgstr "{name}: {description}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:449
+#: app/root.tsx:422
 msgid "Site language: {language}"
 msgstr "Idioma del sitio: {language}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:470
+#: app/root.tsx:443
 msgid "Use browser language"
 msgstr "Usar el idioma del navegador"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:723
+#: app/root.tsx:696
 msgid "© {name} {year}"
 msgstr "© {name} {year}"
 
@@ -429,55 +429,55 @@ msgstr "Experimentos | Joshua D. Graber"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/user-created._index.tsx:156
-#: app/routes/experiments.mathews-algorithm.tsx:227
+#: app/routes/experiments.mathews-algorithm.tsx:121
 msgid "Mathews' Algorithm"
 msgstr "Algoritmo de Mathews"
 
 #. js-lingui-explicit-id
-#: app/routes/experiments.mathews-algorithm.tsx:231
+#: app/routes/experiments.mathews-algorithm.tsx:125
 msgid "Build a table of equivalent textual elements, then generate new sets by shifting left and reading down, and shifting right and reading up."
 msgstr "Crea una tabla de elementos textuales equivalentes y genera nuevos conjuntos desplazando a la izquierda y leyendo hacia abajo, y desplazando a la derecha y leyendo hacia arriba."
 
 #. js-lingui-explicit-id
-#: app/routes/experiments.mathews-algorithm.tsx:236
+#: app/routes/experiments.mathews-algorithm.tsx:130
 msgid "Based on <0>Harry Mathews's</0> algorithm, developed during Mathews's association with the <1>Oulipo writers.</1>"
 msgstr "Basado en el algoritmo de <0>Harry Mathews</0>, desarrollado durante su asociación con los <1>escritores de Oulipo.</1>"
 
 #. js-lingui-explicit-id
-#: app/routes/experiments.mathews-algorithm.tsx:262
+#: app/routes/experiments.mathews-algorithm.tsx:158
 msgid "Open a PDF of Mathews's essay explaining the algorithm"
 msgstr "Abrir un PDF del ensayo de Mathews que explica el algoritmo"
 
 #. js-lingui-explicit-id
-#: app/routes/experiments.mathews-algorithm.tsx:271
-#: app/routes/experiments.mathews-algorithm.tsx:275
+#: app/routes/experiments.mathews-algorithm.tsx:167
+#: app/routes/experiments.mathews-algorithm.tsx:171
 msgid "Instructions"
 msgstr "Instrucciones"
 
 #. js-lingui-explicit-id
-#: app/routes/experiments.mathews-algorithm.tsx:279
+#: app/routes/experiments.mathews-algorithm.tsx:175
 msgid "Put each set in a row. Arrange the elements so items in the same column have equivalent roles."
 msgstr "Coloca cada conjunto en una fila. Organiza los elementos para que los de una misma columna cumplan funciones equivalentes."
 
 #. js-lingui-explicit-id
-#: app/routes/experiments.mathews-algorithm.tsx:284
+#: app/routes/experiments.mathews-algorithm.tsx:180
 msgid "Adjust table size or shift passes, or start from the included sample defaults."
 msgstr "Ajusta el tamaño de la tabla o el número de desplazamientos, o comienza con los ejemplos incluidos."
 
 #. js-lingui-explicit-id
-#: app/routes/experiments.mathews-algorithm.tsx:289
+#: app/routes/experiments.mathews-algorithm.tsx:185
 msgid "Read the generated sets from the two output panels and revise the table until the combinations carry."
 msgstr "Lee los conjuntos generados en los dos paneles de resultados y revisa la tabla hasta que las combinaciones funcionen."
 
 #. js-lingui-explicit-id
-#: app/routes/experiments.mathews-algorithm.tsx:311
-msgid "Loading Mathews' Algorithm…"
-msgstr "Cargando el algoritmo de Mathews…"
+#: app/routes/experiments.mathews-algorithm.tsx:197
+msgid "Enable JavaScript to use the workbench."
+msgstr "Activa JavaScript para usar el taller."
 
 #. js-lingui-explicit-id
 #: app/routes/fragments+/_index.tsx:241
-#: app/routes/index.tsx:187
-#: app/routes/writing.tsx:193
+#: app/routes/index.tsx:188
+#: app/routes/writing.tsx:194
 msgid "No fragments have been published in this language yet."
 msgstr "Aún no se han publicado fragmentos en este idioma."
 
@@ -781,12 +781,12 @@ msgid "Theme color palate"
 msgstr "Paleta de colores del tema"
 
 #. js-lingui-explicit-id
-#: app/routes/writing.tsx:114
+#: app/routes/writing.tsx:115
 msgid "I’m trained as a fiction writer (M.F.A., <0>University of Pittsburgh</0>) and have published fiction, poetry, essays, and genre-bending work in journals and publications including Guernica, diagram, Glimmer Train, The New Guard Review’s BANG!, the Pittsburgh Post-Gazette, Adroit Journal, and Art Review."
 msgstr "Me formé como escritor de ficción (M.F.A., <0>University of Pittsburgh</0>) y he publicado ficción, poesía, ensayos y obras que mezclan géneros en revistas y publicaciones como Guernica, diagram, Glimmer Train, BANG! de The New Guard Review, Pittsburgh Post-Gazette, Adroit Journal y Art Review."
 
 #. js-lingui-explicit-id
-#: app/routes/writing.tsx:127
+#: app/routes/writing.tsx:128
 msgid "I also write and produce audio documentary, and I’m a founder of the storytelling collective <0>Cool Molecules Media</0>."
 msgstr "También escribo y produzco documentales de audio, y soy fundador del colectivo de narración <0>Cool Molecules Media</0>."
 

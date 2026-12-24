@@ -1,5 +1,15 @@
 import { subscribeToSchemeChange } from '@epic-web/client-hints/color-scheme'
+import { watchHeaderVisibility } from '#app/utils/header-visibility.ts'
 import { applyClientThemePreference } from '#app/utils/theme.client.ts'
+
+const header = document.querySelector('[data-site-header]')
+if (header) {
+	watchHeaderVisibility((visible) => {
+		header.classList.toggle('translate-y-0', visible)
+		header.classList.toggle('-translate-y-full', !visible)
+		header.classList.toggle('[&:has(:focus-visible)]:translate-y-0', !visible)
+	})
+}
 
 // The server supplies a UTC date even when scripting is disabled.
 for (const time of document.querySelectorAll<HTMLTimeElement>(

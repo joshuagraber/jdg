@@ -4,7 +4,7 @@ import { getFormat } from '@lingui/cli/api'
 import { build } from 'esbuild'
 import { type Plugin } from 'vite'
 
-// Keep the isolated editor out of the shared React + Router chunk. Bundle
+// Keep both editors out of the shared React + Router chunk. Bundle
 // both languages together so switching locale needs no extra round trip.
 export async function wheelIsland(): Promise<Plugin> {
 	const format = await getFormat(undefined, 'en')
@@ -58,7 +58,8 @@ export async function wheelIsland(): Promise<Plugin> {
 	const [script] = outputFiles
 	if (!script || outputFiles.length !== 1)
 		throw new Error('Expected one Wheel Poem script')
-	const monitored = process.env.WHEEL_ISLAND === 'errors'
+	// Keep the original Wheel-only build available for comparisons.
+	const monitored = process.env.WHEEL_ISLAND !== '1'
 	async function bundle(entry: string, format: 'iife' | 'esm') {
 		const {
 			outputFiles: [file],

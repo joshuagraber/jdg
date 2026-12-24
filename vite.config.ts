@@ -76,8 +76,7 @@ export default defineConfig({
 		tsconfigPaths: true,
 	},
 	plugins: [
-		MODE === 'production' &&
-		(process.env.WHEEL_ISLAND === '1' || process.env.WHEEL_ISLAND === 'errors')
+		MODE === 'production' && process.env.WHEEL_ISLAND !== '0'
 			? (await import('./other/wheel-island.ts')).wheelIsland()
 			: null,
 		mdx({

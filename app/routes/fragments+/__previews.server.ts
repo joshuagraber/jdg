@@ -1,4 +1,5 @@
 import { type AppLoadContext } from 'react-router'
+import { lightweightPublicPages } from '#app/utils/env.server.ts'
 import { matchLocalFragmentPreview } from '#app/utils/fragments.ts'
 import { readCachedLinkPreview } from '#app/utils/link-preview.server.ts'
 import { type MdxPreviewMap } from '#app/utils/link-preview.ts'
@@ -11,8 +12,7 @@ export async function getFragmentDocumentPreviews(
 ): Promise<MdxPreviewMap | undefined> {
 	const requestUrl = new URL(request.url)
 	if (
-		!import.meta.env ||
-		!import.meta.env.WHEEL_MONITOR ||
+		!lightweightPublicPages() ||
 		context?.isDataRequest ||
 		requestUrl.searchParams.get('wheel') === 'router' ||
 		!urls.length

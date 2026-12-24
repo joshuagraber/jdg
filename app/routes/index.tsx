@@ -12,6 +12,7 @@ import { HOME_EXPERIMENT_PREVIEWS } from '#app/content/experiments'
 import { siteCopy } from '#app/content/site-copy'
 import { getUiLocale, i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server'
+import { lightweightPublicPages } from '#app/utils/env.server.ts'
 import { getFragmentPreviewData } from '#app/utils/fragments.ts'
 import {
 	getHomeLinkPreviews,
@@ -87,7 +88,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 			publications: await getHomeLinkPreviews(
 				publicationUrls.slice(0, 4),
 				siteUrl.origin,
-				Boolean(import.meta.env.WHEEL_MONITOR),
+				lightweightPublicPages(),
 			),
 			experimentPreviews,
 		},

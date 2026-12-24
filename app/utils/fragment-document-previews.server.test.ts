@@ -51,7 +51,7 @@ test('resolves local previews on every document load and uses cache for external
 	expect(resolve).toHaveBeenCalledTimes(3)
 })
 
-test('skips preview assembly for router documents, data requests and normal builds', async () => {
+test('skips preview assembly for router documents, data requests and disabled builds', async () => {
 	const urls = ['/fragments/other']
 	expect(
 		await getFragmentDocumentPreviews(
@@ -64,6 +64,9 @@ test('skips preview assembly for router documents, data requests and normal buil
 			isDataRequest: true,
 		} as AppLoadContext),
 	).toBeUndefined()
+	vi.stubEnv('LIGHTWEIGHT_PUBLIC_PAGES', '0')
+	expect(await getFragmentDocumentPreviews(urls, request)).toBeUndefined()
+	vi.stubEnv('LIGHTWEIGHT_PUBLIC_PAGES', '1')
 	vi.stubEnv('WHEEL_MONITOR', '')
 	expect(await getFragmentDocumentPreviews(urls, request)).toBeUndefined()
 	expect(resolveFragmentLinkPreview).not.toHaveBeenCalled()
