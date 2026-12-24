@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test, type Page, type Response } from '@playwright/test'
@@ -1720,6 +1721,125 @@ for (const javaScriptEnabled of [true, false]) {
 		}
 	})
 }
+
+test('Contact keeps a native POST pending, then recovers from a delivery failure', async ({
+	page,
+}, testInfo) => {
+	test.skip(!lightweight, 'Requires lightweight public pages')
+	const origin = String(testInfo.config.metadata.productionURL)
+	const url = origin + '/contact'
+	await page
+		.context()
+		.addCookies([{ name: uiLanguageCookie, value: 'es', url: origin }])
+	await page.goto(url)
+	const form = page.locator('main form')
+	const name = form.getByLabel('¿Cómo te llamas?')
+	const email = form.getByLabel('¿Cuál es tu correo electrónico?')
+	const message = form.getByLabel('¿De qué te gustaría hablar?')
+	const submit = form.getByRole('button', { name: 'Enviar mensaje' })
+	const status = form.locator('[data-contact-pending]')
+	const sender = `contact-fail-once-${randomUUID()}`
+	const address = 'sender@example.test'
+	const body = 'Contact delivery failure and retry check.'
+	await name.fill(sender)
+	await email.fill('invalid-email')
+	await message.fill(body)
+
+	let posts = 0
+	let release!: () => void
+	const delayed = new Promise<void>((resolve) => {
+		release = resolve
+	})
+	await page.route(url, async (route) => {
+		if (route.request().method() === 'POST') {
+			posts++
+			if (posts === 1) await delayed
+		}
+		await route.continue()
+	})
+	try {
+		await submit.click()
+		await expect(submit).toBeEnabled()
+		await expect(status).toBeEmpty()
+		expect(posts).toBe(0)
+
+		await email.fill(address)
+		const failed = page.waitForResponse(
+			(response) =>
+				response.url() === url && response.request().method() === 'POST',
+		)
+		// Locator assertions wait for navigation, so read the old document as it starts.
+		const pending = await form.evaluate((element: HTMLFormElement) => {
+			element.requestSubmit()
+			// A previous link navigation may have been canceled by this POST.
+			if ('navigation' in window && window.navigation instanceof EventTarget)
+				window.navigation.dispatchEvent(new Event('navigateerror'))
+			const status = element.querySelector<HTMLElement>('[role="status"]')
+			const button = element.querySelector<HTMLButtonElement>(
+				'button[type="submit"]',
+			)
+			let secondPrevented = false
+			element.addEventListener(
+				'submit',
+				(event) => {
+					secondPrevented = event.defaultPrevented
+				},
+				{ once: true },
+			)
+			element.requestSubmit()
+			return {
+				text: status?.textContent,
+				visible: status?.checkVisibility({ checkVisibilityCSS: true }),
+				disabled: button?.disabled,
+				secondPrevented,
+			}
+		})
+		await expect.poll(() => posts).toBe(1)
+		expect(pending).toEqual({
+			text: 'Enviando mensaje…',
+			visible: true,
+			disabled: true,
+			secondPrevented: true,
+		})
+
+		release()
+		expect((await failed).status()).toBe(500)
+		await expect(form).toContainText(
+			'No se pudo enviar tu mensaje en este momento. Inténtalo de nuevo.',
+		)
+		await expect(submit).toBeEnabled()
+		await expect(name).toHaveValue(sender)
+		await expect(email).toHaveValue(address)
+		await expect(message).toHaveValue(body)
+
+		// Simulate returning to a pending document without leaving a real POST open.
+		await form.evaluate((element: HTMLFormElement) => {
+			element.addEventListener('submit', (event) => event.preventDefault(), {
+				once: true,
+			})
+			element.requestSubmit()
+		})
+		await expect(submit).toBeDisabled()
+		await expect(status).toHaveText('Enviando mensaje…')
+		// Playwright disables Chromium's back-forward cache by default.
+		await page.evaluate(() =>
+			window.dispatchEvent(
+				new PageTransitionEvent('pageshow', { persisted: true }),
+			),
+		)
+		await expect(submit).toBeEnabled()
+		await expect(status).toBeEmpty()
+
+		await submit.click()
+		await expect(page).toHaveURL(url + '?sent=1')
+		await expect(
+			page.getByRole('heading', { name: 'Mensaje enviado' }),
+		).toBeVisible()
+		expect(posts).toBe(2)
+	} finally {
+		release()
+	}
+})
 
 const publicPaths = [
 	'/',

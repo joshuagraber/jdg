@@ -403,12 +403,12 @@ msgid "Back to home"
 msgstr "Volver al inicio"
 
 #. js-lingui-explicit-id
-#: app/routes/contact.tsx:83
+#: app/routes/contact.tsx:84
 msgid "Message rejected"
 msgstr "Mensaje rechazado"
 
 #. js-lingui-explicit-id
-#: app/routes/contact.tsx:93
+#: app/routes/contact.tsx:94
 msgid "New Contact Form Submission from {name}"
 msgstr "Nuevo mensaje del formulario de contacto de {name}"
 
@@ -3529,14 +3529,14 @@ msgstr "Escritura"
 #. js-lingui-explicit-id
 #: app/content/site-copy.ts:21
 #: app/content/site-copy.ts:102
-#: app/content/site-copy.ts:244
+#: app/content/site-copy.ts:247
 msgid "Fragments"
 msgstr "Fragmentos"
 
 #. js-lingui-explicit-id
 #: app/content/site-copy.ts:24
 #: app/content/site-copy.ts:111
-#: app/content/site-copy.ts:255
+#: app/content/site-copy.ts:258
 msgid "Experiments"
 msgstr "Experimentos"
 
@@ -3755,62 +3755,67 @@ msgid "Send message"
 msgstr "Enviar mensaje"
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:218
+#: app/content/site-copy.ts:217
+msgid "Sending message…"
+msgstr "Enviando mensaje…"
+
+#. js-lingui-explicit-id
+#: app/content/site-copy.ts:221
 msgid "Enter your name."
 msgstr "Introduce tu nombre."
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:221
+#: app/content/site-copy.ts:224
 msgid "Enter a valid email address."
 msgstr "Introduce una dirección de correo electrónico válida."
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:224
+#: app/content/site-copy.ts:227
 msgid "Enter your email address."
 msgstr "Introduce tu dirección de correo electrónico."
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:227
+#: app/content/site-copy.ts:230
 msgid "Enter a message."
 msgstr "Escribe un mensaje."
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:231
+#: app/content/site-copy.ts:234
 msgid "Message sent"
 msgstr "Mensaje enviado"
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:234
+#: app/content/site-copy.ts:237
 msgid "Thank you for saying hello. I'll get back to you as quickly as possible."
 msgstr "Gracias por saludar. Te responderé lo antes posible."
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:239
+#: app/content/site-copy.ts:242
 msgid "Unable to send your message right now. Please try again."
 msgstr "No se pudo enviar tu mensaje en este momento. Inténtalo de nuevo."
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:247
+#: app/content/site-copy.ts:250
 msgid "The closest I'll ever come to blogging."
 msgstr "Lo más parecido a un blog que llegaré a tener."
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:250
+#: app/content/site-copy.ts:253
 msgid "Read fragment"
 msgstr "Leer fragmento"
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:258
+#: app/content/site-copy.ts:261
 msgid "Experiments in digital poetics and programming."
 msgstr "Experimentos de poética digital y programación."
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:261
+#: app/content/site-copy.ts:264
 msgid "Digital poetics"
 msgstr "Poética digital"
 
 #. js-lingui-explicit-id
-#: app/content/site-copy.ts:264
+#: app/content/site-copy.ts:267
 msgid "Try experiment"
 msgstr "Probar experimento"
 

@@ -25,6 +25,7 @@ import { ContactEmail } from '#app/utils/contact-email.server.tsx'
 import { sendEmail } from '#app/utils/email.server.ts'
 import { checkHoneypot } from '#app/utils/honeypot.server.ts'
 import { useIsPending } from '#app/utils/misc.tsx'
+import { useNonce } from '#app/utils/nonce-provider.ts'
 import { assertRateLimit } from '#app/utils/rate-limit.server.ts'
 import { getClientIPAddress } from '#app/utils/request.server.ts'
 import { contactReceiptId, redirectWithToast } from '#app/utils/toast.server.ts'
@@ -142,7 +143,42 @@ export default function ContactRoute() {
 	return <ContactForm />
 }
 
+const contactPendingScript = `(() => {
+  const form = document.currentScript.previousElementSibling;
+  const button = form.querySelector('button[type=submit]');
+  const status = form.querySelector('[data-contact-pending]');
+  let pending = false;
+
+  form.addEventListener('submit', (event) => {
+    if (pending) {
+      event.preventDefault();
+      return;
+    }
+    pending = true;
+    button.disabled = true;
+    status.textContent = status.dataset.contactPending;
+  });
+
+  function reset() {
+    pending = false;
+    button.disabled = false;
+    status.textContent = '';
+  }
+
+  // A submit can cancel an earlier link navigation. Only watch this POST.
+  window.navigation?.addEventListener('navigate', (event) => {
+    if (pending && event.formData && event.destination.url === form.action) {
+      event.signal.addEventListener('abort', reset, { once: true });
+    }
+  });
+  window.addEventListener('pageshow', (event) => {
+    // An initial pageshow can occur after the user has already submitted.
+    if (event.persisted || !pending) reset();
+  });
+})();`
+
 function ContactForm() {
+	const nonce = useNonce()
 	const actionData = useActionData()
 	const isPending = useIsPending()
 	const standalone = useOutletContext() === 'contact'
@@ -222,7 +258,20 @@ function ContactForm() {
 				>
 					{siteCopy.contact.submit}
 				</StatusButton>
+				{standalone && (
+					<p
+						role="status"
+						className="mt-2 text-body-sm empty:mt-0"
+						data-contact-pending={siteCopy.contact.sending}
+					/>
+				)}
 			</Form>
+			{import.meta.env.SSR && standalone && (
+				<script
+					nonce={nonce}
+					dangerouslySetInnerHTML={{ __html: contactPendingScript }}
+				/>
+			)}
 		</main>
 	)
 }

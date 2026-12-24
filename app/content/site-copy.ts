@@ -213,6 +213,9 @@ export const siteCopy = {
 		get submit() {
 			return i18n._('Send message')
 		},
+		get sending() {
+			return i18n._('Sending message…')
+		},
 		validation: {
 			get nameRequired() {
 				return i18n._('Enter your name.')
