@@ -328,6 +328,13 @@ function useStandalonePage() {
 		return 'index'
 	if (import.meta.env.WHEEL_MONITOR && route === 'routes/contact')
 		return 'contact'
+	if (
+		import.meta.env.WHEEL_MONITOR &&
+		(route === 'routes/fragments+/_index' ||
+			route === 'routes/fragments+/$slug' ||
+			route === 'routes/fragments+/$locale.$slug')
+	)
+		return 'fragments'
 	return null
 }
 

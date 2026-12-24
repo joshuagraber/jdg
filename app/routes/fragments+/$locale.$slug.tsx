@@ -1,8 +1,17 @@
 import { invariantResponse } from '@epic-web/invariant'
-import { data, Link, useLoaderData, type HeadersFunction } from 'react-router'
+import {
+	data,
+	Link,
+	useLoaderData,
+	useOutletContext,
+	type HeadersFunction,
+} from 'react-router'
 import { serverOnly$ } from 'vite-env-only/macros'
 import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
-import { mdxComponents } from '#app/components/mdx/index.tsx'
+import {
+	getFragmentMdxComponents,
+	mdxComponents,
+} from '#app/components/mdx/index.tsx'
 import { useMDXComponent } from '#app/components/mdx/runtime.ts'
 import { i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server.ts'
@@ -22,6 +31,7 @@ import {
 import { type SEOHandle } from '#app/utils/seo.ts'
 import { makeTimings, time } from '#app/utils/timing.server.ts'
 import { type Route } from './+types/$locale.$slug'
+import { getFragmentDocumentPreviews } from './__previews.server'
 import { Time } from './__time'
 
 export const handle: SEOHandle & LinkPreviewHandle = {
@@ -51,7 +61,7 @@ export const handle: SEOHandle & LinkPreviewHandle = {
 	}),
 }
 
-export async function loader({ params, request }: Route.LoaderArgs) {
+export async function loader({ params, request, context }: Route.LoaderArgs) {
 	invariantResponse(isPublicationV2Enabled(), 'Not found', { status: 404 })
 	if (!params.locale || !params.slug) {
 		throw new Response('Not found', { status: 404 })
@@ -77,6 +87,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 		{
 			post: cached.post,
 			code: cached.code,
+			previews: await getFragmentDocumentPreviews(
+				cached.previewUrls,
+				request,
+				context,
+			),
 			ogURL: url,
 			previewImageUrl: cached.previewImageUrl,
 			locale: language.locale,
@@ -171,8 +186,13 @@ export const meta: Route.MetaFunction = ({ data, matches }) => {
 }
 
 export default function LocalizedFragment() {
-	const { post, code, alternates, locale, direction } =
+	const { post, code, alternates, locale, direction, previews } =
 		useLoaderData<typeof loader>()
+	const standalone = useOutletContext() === 'fragments'
+	const components =
+		import.meta.env.SSR && standalone
+			? getFragmentMdxComponents(previews)
+			: mdxComponents
 	const Component = useMDXComponent(code)
 	const otherLanguages = alternates.filter(
 		(alternate) => alternate.locale !== locale,
@@ -197,7 +217,9 @@ export default function LocalizedFragment() {
 				lang={locale}
 				dir={direction === 'rtl' ? 'rtl' : 'ltr'}
 			>
-				{post.publishAt ? <Time time={post.publishAt} locale={locale} /> : null}
+				{post.publishAt ? (
+					<Time time={post.publishAt} locale={locale} standalone={standalone} />
+				) : null}
 			</p>
 			{otherLanguages.length ? (
 				<nav
@@ -217,7 +239,7 @@ export default function LocalizedFragment() {
 				</nav>
 			) : null}
 			<div lang={locale} dir={direction === 'rtl' ? 'rtl' : 'ltr'}>
-				<Component components={mdxComponents} />
+				<Component components={components} />
 			</div>
 		</div>
 	)

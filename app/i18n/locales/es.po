@@ -13,17 +13,17 @@ msgid "{name}: {description}"
 msgstr "{name}: {description}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:442
+#: app/root.tsx:449
 msgid "Site language: {language}"
 msgstr "Idioma del sitio: {language}"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:463
+#: app/root.tsx:470
 msgid "Use browser language"
 msgstr "Usar el idioma del navegador"
 
 #. js-lingui-explicit-id
-#: app/root.tsx:716
+#: app/root.tsx:723
 msgid "© {name} {year}"
 msgstr "© {name} {year}"
 
@@ -475,7 +475,7 @@ msgid "Loading Mathews' Algorithm…"
 msgstr "Cargando el algoritmo de Mathews…"
 
 #. js-lingui-explicit-id
-#: app/routes/fragments+/_index.tsx:220
+#: app/routes/fragments+/_index.tsx:241
 #: app/routes/index.tsx:187
 #: app/routes/writing.tsx:193
 msgid "No fragments have been published in this language yet."
@@ -1260,26 +1260,26 @@ msgid "Choose a supported language."
 msgstr "Elige un idioma disponible."
 
 #. js-lingui-explicit-id
-#: app/routes/fragments+/$locale.$slug.tsx:118
-#: app/routes/fragments+/$slug.tsx:139
+#: app/routes/fragments+/$locale.$slug.tsx:133
+#: app/routes/fragments+/$slug.tsx:159
 msgid "Fragment Not Found | Joshua D. Graber"
 msgstr "Fragmento no encontrado | Joshua D. Graber"
 
 #. js-lingui-explicit-id
-#: app/routes/fragments+/$locale.$slug.tsx:119
-#: app/routes/fragments+/$slug.tsx:140
+#: app/routes/fragments+/$locale.$slug.tsx:134
+#: app/routes/fragments+/$slug.tsx:160
 msgid "No fragment found"
 msgstr "No se encontró el fragmento"
 
 #. js-lingui-explicit-id
-#: app/routes/fragments+/$locale.$slug.tsx:204
-#: app/routes/fragments+/$slug.tsx:218
+#: app/routes/fragments+/$locale.$slug.tsx:226
+#: app/routes/fragments+/$slug.tsx:245
 msgid "Available translations"
 msgstr "Traducciones disponibles"
 
 #. js-lingui-explicit-id
-#: app/routes/fragments+/$locale.$slug.tsx:207
-#: app/routes/fragments+/$slug.tsx:221
+#: app/routes/fragments+/$locale.$slug.tsx:229
+#: app/routes/fragments+/$slug.tsx:248
 msgid "Also available:"
 msgstr "También disponible:"
 
@@ -1289,25 +1289,25 @@ msgid "Page {pageNumber}, current page"
 msgstr "Página {pageNumber}, página actual"
 
 #. js-lingui-explicit-id
-#: app/routes/fragments+/_index.tsx:32
+#: app/routes/fragments+/_index.tsx:37
 msgid "Fragments and short posts by Joshua D. Graber"
 msgstr "Fragmentos y textos breves de Joshua D. Graber"
 
 #. js-lingui-explicit-id
-#: app/routes/fragments+/_index.tsx:53
-#: app/routes/fragments+/_index.tsx:145
-#: app/routes/fragments+/_index.tsx:159
+#: app/routes/fragments+/_index.tsx:58
+#: app/routes/fragments+/_index.tsx:155
+#: app/routes/fragments+/_index.tsx:169
 msgid "Fragments | Joshua D. Graber"
 msgstr "Fragmentos | Joshua D. Graber"
 
 #. js-lingui-explicit-id
-#: app/routes/fragments+/_index.tsx:219
+#: app/routes/fragments+/_index.tsx:240
 msgid "No fragments on this page."
 msgstr "No hay fragmentos en esta página."
 
 #. js-lingui-explicit-id
 #: app/content/site-copy.ts:58
-#: app/routes/fragments+/_index.tsx:227
+#: app/routes/fragments+/_index.tsx:248
 msgid "First page"
 msgstr "Primera página"
 

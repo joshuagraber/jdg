@@ -278,7 +278,8 @@ app.all(
 		void withUiMode(uiMode, next).catch(next)
 	},
 	createRequestHandler({
-		getLoadContext: (_: any, res: any) => ({
+		getLoadContext: (req, res) => ({
+			isDataRequest: req.path.endsWith('.data'),
 			cspNonce: res.locals.cspNonce,
 			serverBuild: getBuild(),
 		}),

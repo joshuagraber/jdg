@@ -11,7 +11,10 @@ import { prisma } from './db.server.ts'
 import { matchFragmentPreview } from './fragments.ts'
 import { getLinkPreviewForRequest } from './link-preview.server.ts'
 import { mdxCacheKeyFor } from './preview-utils.server.ts'
-import { getManagedMediaReference } from './publication-media.server.ts'
+import {
+	getManagedMediaReference,
+	readStaticAttribute,
+} from './publication-media.server.ts'
 import { buildAssetUrlFromKey } from './url.ts'
 
 interface DirectiveNode extends Node {
@@ -37,19 +40,21 @@ export async function compileMDX(source: string, opts?: { title?: string }) {
 		swr: 1000 * 60 * 60 * 24 * 30, // 30 days
 		async getFreshValue() {
 			const parsed = matter(source)
+			const previewUrls = new Set<string>()
 			const compiled = await compile(parsed.content, {
 				outputFormat: 'function-body',
 				remarkPlugins: [
 					remarkGfm,
 					remarkDirective,
 					remarkYoutube,
-					remarkInlinePreviewData,
+					[remarkInlinePreviewData, previewUrls],
 					remarkClientOnlyImages,
 				],
 			})
 			return {
 				code: String(compiled),
 				frontmatter: parsed.data,
+				previewUrls: [...previewUrls],
 			}
 		},
 	})
@@ -96,10 +101,27 @@ const remarkYoutube: Plugin = () => {
 
 const INLINE_PREVIEW_CONCURRENCY = 4
 
-const remarkInlinePreviewData: Plugin = () => {
+const remarkInlinePreviewData: Plugin<[Set<string>]> = (previewUrls) => {
 	return async (tree) => {
 		const tasks: Array<() => Promise<void>> = []
 		visit(tree, (node: Node<Data>) => {
+			if (
+				node.type === 'mdxJsxFlowElement' ||
+				node.type === 'mdxJsxTextElement'
+			) {
+				const element = node as MdxJsxFlowElement
+				if (element.name === 'LinkPreview') {
+					for (const attribute of element.attributes) {
+						if (
+							attribute.type !== 'mdxJsxAttribute' ||
+							attribute.name !== 'url'
+						)
+							continue
+						const url = readStaticAttribute(attribute)
+						if (url) previewUrls.add(url)
+					}
+				}
+			}
 			if (!(isDirectiveNode(node) && node.name === 'preview')) return
 
 			const url = node.attributes?.url || node.attributes?.['#']
@@ -107,6 +129,7 @@ const remarkInlinePreviewData: Plugin = () => {
 
 			tasks.push(async () => {
 				const useDynamicPreview = () => {
+					previewUrls.add(url)
 					const attributes: MdxJsxFlowElement['attributes'] = [
 						{ type: 'mdxJsxAttribute', name: 'url', value: url },
 						...['title', 'description', 'image', 'domain'].flatMap((name) => {

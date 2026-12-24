@@ -23,3 +23,8 @@ export type LinkPreviewHandle = {
 }
 
 export type InternalLinkPreviewMap = Record<string, InternalLinkPreviewData>
+
+export type MdxPreviewMap = Record<
+	string,
+	{ title?: string; description?: string; image?: string; domain?: string }
+>

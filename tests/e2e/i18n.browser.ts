@@ -657,6 +657,7 @@ test('a fragment keeps its own language and content in the Spanish UI', async ({
 		const publishedAt = new Date('2026-01-01T12:00:00Z')
 		const title = 'نص المؤلف'
 		const content = 'كلمات المؤلف تبقى كما هي.'
+		const englishPath = '/fragments/i18n-english-fragment'
 		const slug = 'i18n-arabic-fragment'
 		await db.language.create({
 			data: { locale: 'ar', label: 'العربية', direction: 'rtl' },
@@ -676,7 +677,11 @@ test('a fragment keeps its own language and content in the Spanish UI', async ({
 				sourceVersion: 1,
 				title,
 				slug,
-				content,
+				content:
+					content +
+					'\n\n::preview{url="' +
+					englishPath +
+					'" description="Author note"}',
 				createdById: user.id,
 			},
 		})
@@ -740,8 +745,11 @@ test('a fragment keeps its own language and content in the Spanish UI', async ({
 			'href',
 			`${baseURL}${url}`,
 		)
-		const englishPath = '/fragments/i18n-english-fragment'
 		if (process.env.WHEEL_ISLAND === 'errors') {
+			await expect(page.locator('script[src]')).toHaveCount(0)
+			const preview = page.locator('.jdg-link-preview')
+			await expect(preview).toContainText('An English fragment')
+			await expect(preview).toContainText('Author note')
 			const link = await db.homeLink.create({
 				data: { section: 'writing', url: englishPath, position: -1 },
 			})
@@ -779,6 +787,26 @@ test('a fragment keeps its own language and content in the Spanish UI', async ({
 							)
 							await expect(reader.locator('script[src]')).toHaveCount(0)
 						}
+						await reader.goto('/fragments')
+						const article = reader.locator(`article a[href="${englishPath}"]`)
+						await expect(article.locator('time')).toHaveText(
+							javaScriptEnabled ? '2 January 2026' : '1 January 2026',
+						)
+						if (javaScriptEnabled)
+							await reader.locator('#wheel-theme').selectOption('dark')
+						await article.click()
+						await expect(reader).toHaveURL(englishPath)
+						await expect(reader.locator('.jdg_typography time')).toHaveText(
+							javaScriptEnabled ? '2 January 2026' : '1 January 2026',
+						)
+						await reader.locator(`.jdg_typography nav a[href="${url}"]`).click()
+						await expect(reader).toHaveURL(url)
+						await expect(reader.locator('.jdg-link-preview')).toContainText(
+							'An English fragment',
+						)
+						await expect(reader.locator('h1')).toHaveAttribute('dir', 'rtl')
+						if (javaScriptEnabled)
+							await expect(reader.locator('html')).toHaveClass(/\bdark\b/)
 						expect(requests).toEqual([])
 					} finally {
 						await reader.close()
@@ -787,6 +815,12 @@ test('a fragment keeps its own language and content in the Spanish UI', async ({
 			} finally {
 				await db.homeLink.delete({ where: { id: link.id } })
 			}
+		}
+		for (const path of ['/fragments', englishPath, url]) {
+			await openHydratedPage(
+				page,
+				path + (process.env.WHEEL_ISLAND === 'errors' ? '?wheel=router' : ''),
+			)
 		}
 		const englishResponse = await page.goto(englishPath)
 		expect(englishResponse?.headers()['content-language']).toBe('en')
@@ -1694,7 +1728,7 @@ for (const javaScriptEnabled of [true, false]) {
 	})
 }
 
-test('Contact, Writing and the homepage keep the app for forced, pending-notification, signed-in and client navigations', async ({
+test('public routes keep the app for forced, pending-notification, signed-in and client navigations', async ({
 	page,
 }, testInfo) => {
 	test.skip(
@@ -1702,7 +1736,7 @@ test('Contact, Writing and the homepage keep the app for forced, pending-notific
 		'Requires the errors-only production build',
 	)
 	const origin = String(testInfo.config.metadata.productionURL)
-	for (const path of ['/', '/writing', '/contact']) {
+	for (const path of ['/', '/writing', '/contact', '/fragments']) {
 		await openHydratedPage(page, origin + path + '?wheel=router')
 		await setFlash(page, origin, 'Notification on ' + path)
 		await openHydratedPage(page, origin + path)
@@ -1730,6 +1764,9 @@ test('Contact, Writing and the homepage keep the app for forced, pending-notific
 	await page.locator('header nav a[href="/writing"]').click()
 	await expect(page.getByRole('heading', { name: 'Writing' })).toBeVisible()
 	await expect(page.getByRole('button', { name: 'Change theme' })).toBeVisible()
+	await page.locator('header nav a[href="/fragments"]').click()
+	await expect(page.locator('main h1')).toHaveText('Fragments')
+	await expect(page.getByRole('button', { name: 'Change theme' })).toBeVisible()
 	expect(documents).toEqual([])
 
 	const db = fixtureDb('production')
@@ -1738,7 +1775,7 @@ test('Contact, Writing and the homepage keep the app for forced, pending-notific
 		await page
 			.context()
 			.addCookies([await signedSession(user.sessions[0]!.id, origin)])
-		for (const path of ['/', '/writing', '/contact']) {
+		for (const path of ['/', '/writing', '/contact', '/fragments']) {
 			await openHydratedPage(page, origin + path)
 			await expect(page.locator('nav a[href="/admin"]')).toBeVisible()
 		}

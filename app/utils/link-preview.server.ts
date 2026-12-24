@@ -64,6 +64,10 @@ const getCachedLinkPreview = (url: string): CachedLinkPreview | null => {
 	}
 }
 
+export function readCachedLinkPreview(url: string) {
+	return getCachedLinkPreview(url)?.data ?? null
+}
+
 const createCachifiedOptions = (
 	url: string,
 ): Parameters<typeof cachified<OpenGraphData>>[0] => ({

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto'
 import { cache } from '#app/utils/cache.server.ts'
 
-const MDX_CACHE_PREFIX = 'mdx:bundle:v5:'
+const MDX_CACHE_PREFIX = 'mdx:bundle:v6:'
 const INTERNAL_PREVIEW_CACHE_PREFIX = 'internal-link-preview:'
 
 export function mdxCacheKeyFor(source: string, title?: string) {

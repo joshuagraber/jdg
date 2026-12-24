@@ -16,10 +16,10 @@ const FRAGMENT_SLUG_CACHE_SWR_MS = 1000 * 60 * 60 * 24 * 30
 const FRAGMENTS_INDEX_CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 365
 const FRAGMENTS_INDEX_CACHE_SWR_MS = 1000 * 60 * 60 * 24 * 30
 const DEFAULT_INDEX_WARM_PAGE_COUNT = 3
-const FRAGMENT_SLUG_CACHE_PREFIX = 'fragments:slug:v5'
-const FRAGMENTS_INDEX_CACHE_PREFIX = 'fragments:index:v4'
-const PUBLIC_FRAGMENT_SLUG_CACHE_PREFIX = 'fragments:slug:v5'
-const PUBLIC_FRAGMENTS_INDEX_CACHE_PREFIX = 'fragments:index:v5'
+const FRAGMENT_SLUG_CACHE_PREFIX = 'fragments:slug:v6'
+const FRAGMENTS_INDEX_CACHE_PREFIX = 'fragments:index:v6'
+const PUBLIC_FRAGMENT_SLUG_CACHE_PREFIX = 'fragments:slug:v6'
+const PUBLIC_FRAGMENTS_INDEX_CACHE_PREFIX = 'fragments:index:v6'
 
 async function getPublishedVersion(now: Date) {
 	const [publishedVersion, scheduledVersion] = await Promise.all([
@@ -148,7 +148,9 @@ export async function getCachedPublicFragmentBySlug({
 		ttl: FRAGMENT_SLUG_CACHE_TTL_MS,
 		swr: FRAGMENT_SLUG_CACHE_SWR_MS,
 		async getFreshValue() {
-			const { code } = await compileMDX(post.content, { title: post.title })
+			const { code, previewUrls } = await compileMDX(post.content, {
+				title: post.title,
+			})
 			const previewImageUrl = post.previewImageId
 				? getPostImageSource(post.previewImageId, {
 						s3Key: post.previewImage?.s3Key ?? null,
@@ -161,6 +163,7 @@ export async function getCachedPublicFragmentBySlug({
 					publishAt: post.publishAt.toISOString(),
 				},
 				code,
+				previewUrls,
 				previewImageUrl,
 			}
 		},
@@ -210,7 +213,9 @@ export async function getCachedFragmentBySlug({
 				throw new Response('Not found', { status: 404 })
 			}
 
-			const { code } = await compileMDX(post.content, { title: post.title })
+			const { code, previewUrls } = await compileMDX(post.content, {
+				title: post.title,
+			})
 			const previewImageUrl = post.previewImageId
 				? getPostImageSource(post.previewImageId, {
 						s3Key: post.previewImage?.s3Key ?? null,
@@ -223,6 +228,7 @@ export async function getCachedFragmentBySlug({
 					publishAt: post.publishAt?.toISOString() ?? null,
 				},
 				code,
+				previewUrls,
 				previewImageUrl,
 			}
 		},
@@ -284,9 +290,12 @@ export async function getCachedFragmentsIndex({
 				const posts = fragments.slice(skip, skip + top)
 				const postsWithMDX = await Promise.all(
 					posts.map(async (post) => {
-						const { code, frontmatter } = await compileMDX(post.content, {
-							title: post.title,
-						})
+						const { code, frontmatter, previewUrls } = await compileMDX(
+							post.content,
+							{
+								title: post.title,
+							},
+						)
 						return {
 							id: post.id,
 							title: post.title,
@@ -295,6 +304,7 @@ export async function getCachedFragmentsIndex({
 							publishAt: post.publishAt.toISOString(),
 							code,
 							frontmatter,
+							previewUrls,
 						}
 					}),
 				)
@@ -341,9 +351,12 @@ export async function getCachedFragmentsIndex({
 
 			const postsWithMDX = await Promise.all(
 				posts.map(async (post) => {
-					const { code, frontmatter } = await compileMDX(post.content, {
-						title: post.title,
-					})
+					const { code, frontmatter, previewUrls } = await compileMDX(
+						post.content,
+						{
+							title: post.title,
+						},
+					)
 					return {
 						id: post.id,
 						title: post.title,
@@ -352,6 +365,7 @@ export async function getCachedFragmentsIndex({
 						publishAt: post.publishAt?.toISOString() ?? null,
 						code,
 						frontmatter,
+						previewUrls,
 					}
 				}),
 			)

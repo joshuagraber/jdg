@@ -223,5 +223,46 @@ The `codex/remix-3-exploration` branch contains
 the full-site comparison. In that checkout, set `PUBLIC_BUILD_DIR` to the
 absolute path of this checkout's production build directory and run
 `npm --prefix experiments/remix3 run bench:public`. Repeat with `SLOW=1`.
-The trip clicks through to Fragments, where the normal client takes over.
-It finishes by submitting Contact to a local mail stub.
+The original run at `396f2dd` loaded the normal client on Fragments. The
+current run keeps that section lightweight and finishes by submitting
+Contact to a local mail stub.
+
+### Lightweight Fragments and the linked visit
+
+- **F1.** Anonymous production documents for the feed, English posts and
+  translated posts in `WHEEL_ISLAND=errors` should render readable MDX,
+  media, dates, language links and pagination without the router bundle.
+  Check browser navigation, scripts disabled, theme, localization, and
+  sanitized error reporting. Keep the full client for ordinary builds,
+  forced router mode, existing client transitions, users and toasts.
+- **F2.** Keep publication checks, redirects, metadata and author overrides.
+  Resolve local preview cards against current releases, even with warm MDX.
+  Missing previews should leave usable links. Check drafts, withdrawals,
+  cached external cards and a localized article with isolated fixtures.
+- **F3.** Repeat the eight-step public visit on both network profiles.
+  Compare five-run medians, external JavaScript and total response bodies
+  against the same-build full client and Remix 3. Verify matching content,
+  no preview fetches or external JS through Fragments in the lightweight
+  visit, a working editor and a successful mock Contact confirmation.
+
+Build with `WHEEL_ISLAND=errors` and start from `/fragments` or a post URL.
+The server uses the same loaders and MDX components for the feed, English
+posts and translations. The standalone shell supplies the theme switch,
+local dates and error reporting. The browser follows ordinary links between
+documents. Add `?wheel=router` to start a full-client visit.
+
+The MDX compiler records URLs from dynamic preview directives and literal
+`<LinkPreview url="…"/>` attributes. The fragment caches hold these URLs
+alongside the compiled code. On a document request, the loader resolves
+each distinct local target against the current publication. Existing
+static cards and author overrides still render. External dynamic cards use
+metadata already in the preview cache. A miss shows the URL, and the page
+doesn't update in place when a background fetch finishes. A computed JSX
+URL that the compiler can't identify also falls back to its authored
+fields or destination.
+
+The comparison on `codex/remix-3-exploration` accepts `SKIP_WRITING=1`
+to skip the separate Writing benchmarks. It still visits Writing on the
+way to Fragments. After timing, the harness withdraws a linked post in
+its disposable database and checks the card on the feed and on the
+unchanged article. It also sends simulated errors to a local collector.

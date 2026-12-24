@@ -5,10 +5,14 @@ import {
 	redirect,
 	useLoaderData,
 	useLocation,
+	useOutletContext,
 	type HeadersFunction,
 } from 'react-router'
 import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
-import { mdxComponents } from '#app/components/mdx/index.tsx'
+import {
+	getFragmentMdxComponents,
+	mdxComponents,
+} from '#app/components/mdx/index.tsx'
 import { useMDXComponent } from '#app/components/mdx/runtime.ts'
 import { siteCopy } from '#app/content/site-copy.ts'
 import { getUiLocale, i18n } from '#app/i18n/index.ts'
@@ -25,6 +29,7 @@ import { normalizeLocale } from '#app/utils/publication.server.ts'
 import { makeTimings, time } from '#app/utils/timing.server.ts'
 import { type Route } from './+types/_index'
 import { PaginationBar } from './__pagination-bar'
+import { getFragmentDocumentPreviews } from './__previews.server'
 import { Time } from './__time'
 
 export const POSTS_PER_PAGE = FRAGMENTS_POSTS_PER_PAGE
@@ -57,7 +62,7 @@ export const handle: LinkPreviewHandle = {
 	},
 }
 
-export async function loader({ request }: Route.LoaderArgs) {
+export async function loader({ request, context }: Route.LoaderArgs) {
 	const timings = makeTimings('fragments index loader')
 	const url = new URL(request.url ?? 'https://www.joshuadgraber.com')
 	const rawLocale = url.searchParams.get('lang')
@@ -110,7 +115,12 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 	return data(
 		{
-			posts: cached.posts,
+			posts: cached.posts.map(({ previewUrls, ...post }) => post),
+			previews: await getFragmentDocumentPreviews(
+				cached.posts.flatMap((post) => post.previewUrls),
+				request,
+				context,
+			),
 			total: cached.total,
 			top,
 			skip,
@@ -179,15 +189,26 @@ export const meta: Route.MetaFunction = ({ data, matches }) => {
 	]
 }
 
-function PostContent({ code }: { code: string }) {
+function PostContent({
+	code,
+	components,
+}: {
+	code: string
+	components: typeof mdxComponents
+}) {
 	const Component = useMDXComponent(code)
-	return <Component components={mdxComponents} />
+	return <Component components={components} />
 }
 
 export default function Fragments() {
-	const { posts, total, top, skip, locale, direction } =
+	const { posts, total, top, skip, locale, direction, previews } =
 		useLoaderData<typeof loader>()
 	const location = useLocation()
+	const standalone = useOutletContext() === 'fragments'
+	const components =
+		import.meta.env.SSR && standalone
+			? getFragmentMdxComponents(previews)
+			: mdxComponents
 	const firstPageSearch = new URLSearchParams(location.search)
 	firstPageSearch.delete('skip')
 	const isFirstRender = useRef(true)
@@ -251,12 +272,16 @@ export default function Fragments() {
 							) : null}
 							{post.publishAt ? (
 								<p className="mt-3 text-sm text-muted-foreground">
-									<Time time={post.publishAt} locale={locale} />
+									<Time
+										time={post.publishAt}
+										locale={locale}
+										standalone={standalone}
+									/>
 								</p>
 							) : null}
 						</Link>
 						<div className="jdg_typography mt-7 max-w-none font-serif text-base leading-relaxed md:text-lg">
-							<PostContent code={post.code} />
+							<PostContent code={post.code} components={components} />
 						</div>
 					</article>
 				))}

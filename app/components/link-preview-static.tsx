@@ -79,3 +79,16 @@ export function LinkPreviewStatic({
 		</a>
 	)
 }
+
+export function LinkPreviewFallback({
+	url,
+	className,
+}: Pick<LinkPreviewStaticProps, 'url' | 'className'>) {
+	return (
+		<LinkPreviewStatic
+			url={url}
+			description={url}
+			className={cn('h-80 break-words sm:h-44', className)}
+		/>
+	)
+}

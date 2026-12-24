@@ -1,7 +1,10 @@
 import { Suspense } from 'react'
 import { Await } from 'react-router'
 import { type getHomeLinkPreviews } from '#app/utils/home-links.server.ts'
-import { LinkPreviewStatic } from './link-preview-static.tsx'
+import {
+	LinkPreviewFallback,
+	LinkPreviewStatic,
+} from './link-preview-static.tsx'
 import { LinkPreview } from './link-preview.tsx'
 
 type Publication = Awaited<ReturnType<typeof getHomeLinkPreviews>>[number]
@@ -15,13 +18,7 @@ export function PublicationLink({
 	if (!domain && !standalone)
 		return <LinkPreview url={url} className="w-full" />
 
-	const fallback = (
-		<LinkPreviewStatic
-			url={url}
-			description={url}
-			className="h-80 w-full break-words sm:h-44"
-		/>
-	)
+	const fallback = <LinkPreviewFallback url={url} className="w-full" />
 	function card(data: Awaited<typeof preview>) {
 		return data ? (
 			<LinkPreviewStatic

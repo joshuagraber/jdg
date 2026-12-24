@@ -1,16 +1,36 @@
 import { init, captureException } from '@sentry/browser'
 import { type WheelErrorSource } from './wheel-monitor.ts'
 
+function isFragmentsPage(pathname: string) {
+	try {
+		const segment = pathname.split('/', 2)[1] ?? ''
+		return decodeURIComponent(segment).toLowerCase() === 'fragments'
+	} catch {
+		return false
+	}
+}
+
+const documentPath = isFragmentsPage(location.pathname)
+	? '/fragments'
+	: [
+			'/',
+			'/contact',
+			'/writing',
+			'/experiments',
+			'/experiments/wheel-poem',
+		].find((path) => path === location.pathname)
 const page =
-	location.pathname === '/'
+	documentPath === '/'
 		? 'Homepage'
-		: location.pathname === '/contact'
+		: documentPath === '/contact'
 			? 'Contact'
-			: location.pathname === '/writing'
+			: documentPath === '/writing'
 				? 'Writing'
-				: location.pathname === '/experiments'
+				: documentPath === '/experiments'
 					? 'Experiments'
-					: 'Wheel Poem'
+					: documentPath === '/fragments'
+						? 'Fragments'
+						: 'Wheel Poem'
 const labels: Record<WheelErrorSource, string> = {
 	save: 'Wheel Poem save failed',
 	hydrate: 'Wheel Poem hydration failed',
@@ -48,14 +68,16 @@ init({
 				const url = new URL(frame.filename)
 				if (url.origin !== location.origin) return []
 				// Restrict diagnostics to the public document and its built scripts.
-				if (
-					url.pathname !== location.pathname &&
-					!/^\/assets\/[\w.-]+\.js$/.test(url.pathname)
-				)
-					return []
+				const pathname =
+					url.pathname === location.pathname
+						? documentPath
+						: /^\/assets\/[\w.-]+\.js$/.test(url.pathname)
+							? url.pathname
+							: undefined
+				if (!pathname) return []
 				return [
 					{
-						filename: url.origin + url.pathname,
+						filename: url.origin + pathname,
 						lineno: frame.lineno,
 						colno: frame.colno,
 						in_app: true,
