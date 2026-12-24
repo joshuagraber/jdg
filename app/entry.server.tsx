@@ -116,11 +116,12 @@ export function handleError(
 	if (
 		request.signal.aborted ||
 		(isRouteErrorResponse(error) &&
-			error.status === 405 &&
-			request.method === 'POST' &&
-			new URL(request.url).pathname === '/' &&
 			'internal' in error &&
-			error.internal === true)
+			error.internal === true &&
+			(error.status === 404 ||
+				(error.status === 405 &&
+					request.method === 'POST' &&
+					new URL(request.url).pathname === '/')))
 	) {
 		return
 	}

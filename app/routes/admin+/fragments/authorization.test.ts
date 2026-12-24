@@ -1,3 +1,4 @@
+import { createStaticHandler } from 'react-router'
 import { expect, test, vi } from 'vitest'
 import { getSessionExpirationDate, sessionKey } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
@@ -15,7 +16,10 @@ import {
 import { action as deletePost } from '../fragments+/delete'
 import { action as editPost, loader as loadEdit } from '../fragments+/edit.$id'
 import { action as createImage } from '../fragments+/images.create'
-import { action as deleteImage } from '../fragments+/images.delete'
+import {
+	action as deleteImage,
+	loader as loadDeleteImage,
+} from '../fragments+/images.delete'
 import { action as editImage } from '../fragments+/images.edit'
 import {
 	action as editLanguages,
@@ -25,7 +29,10 @@ import { loader as listMedia } from '../fragments+/media'
 import { loader as pickMedia } from '../fragments+/media-picker'
 import { action as previewMdx } from '../fragments+/preview'
 import { action as createVideo } from '../fragments+/videos.create'
-import { action as deleteVideo } from '../fragments+/videos.delete'
+import {
+	action as deleteVideo,
+	loader as loadDeleteVideo,
+} from '../fragments+/videos.delete'
 import { action as editVideo } from '../fragments+/videos.edit'
 
 async function createSessionCookie(role: 'admin' | 'user') {
@@ -98,6 +105,69 @@ test.each(['false', 'true'])(
 			if (previous === undefined) delete process.env.FRAGMENTS_PUBLICATION_V2
 			else process.env.FRAGMENTS_PUBLICATION_V2 = previous
 		}
+	},
+)
+
+test.each([
+	{
+		path: '/admin/fragments/images/delete',
+		loader: loadDeleteImage,
+		action: deleteImage,
+		resource: 'image',
+	},
+	{
+		path: '/admin/fragments/videos/delete',
+		loader: loadDeleteVideo,
+		action: deleteVideo,
+		resource: 'video',
+	},
+])(
+	'the $resource delete route rejects reads and still accepts authorized POSTs',
+	async ({ path, loader, action, resource }) => {
+		const handler = createStaticHandler([
+			{ id: 'delete', path, loader, action },
+		])
+		const data = { contentType: `${resource}/test`, s3Key: 'test' }
+		const item = await (resource === 'image'
+			? prisma.postImage.create({ data })
+			: prisma.postVideo.create({ data }))
+		const getItem = () =>
+			resource === 'image'
+				? prisma.postImage.findUniqueOrThrow({ where: { id: item.id } })
+				: prisma.postVideo.findUniqueOrThrow({ where: { id: item.id } })
+		for (const method of ['GET', 'HEAD']) {
+			const request = new Request(`https://example.com${path}`, { method })
+			const response = await handler.queryRoute(request, { routeId: 'delete' })
+			if (!(response instanceof Response))
+				throw new Error('Expected a response')
+			expect(response.status).toBe(405)
+			expect(response.headers.get('Allow')).toBe('POST')
+		}
+		expect(await getItem()).toMatchObject({ deletedAt: null })
+		const response = await handler
+			.queryRoute(
+				new Request(`https://example.com${path}`, {
+					method: 'POST',
+					headers: { cookie: await createSessionCookie('admin') },
+					body: new URLSearchParams({
+						[resource === 'image' ? 'imageId' : 'id']: item.id,
+					}),
+				}),
+				{ routeId: 'delete' },
+			)
+			.catch((error: unknown) => {
+				if (error instanceof Response) return error
+				throw error
+			})
+		if (resource === 'image') {
+			expect(response).toMatchObject({ id: item.id })
+		} else {
+			if (!(response instanceof Response))
+				throw new Error('Expected a response')
+			expect(response.status).toBe(200)
+			expect(await response.json()).toEqual({ status: 'success' })
+		}
+		expect(await getItem()).toMatchObject({ deletedAt: expect.any(Date) })
 	},
 )
 

@@ -384,7 +384,7 @@ msgstr "Los subtítulos deben guardarse como texto {encoding}."
 
 #. js-lingui-explicit-id
 #: app/components/error-boundary.tsx:22
-#: app/routes/$.tsx:14
+#: app/routes/$.tsx:13
 #: app/routes/admin+/fragments+/delete.tsx:24
 #: app/routes/admin+/fragments+/delete.tsx:64
 #: app/routes/admin+/fragments+/edit.$id.tsx:145
@@ -393,12 +393,12 @@ msgid "Not found"
 msgstr "No se encontró"
 
 #. js-lingui-explicit-id
-#: app/routes/$.tsx:31
+#: app/routes/$.tsx:32
 msgid "We can't find this page:"
 msgstr "No encontramos esta página:"
 
 #. js-lingui-explicit-id
-#: app/routes/$.tsx:37
+#: app/routes/$.tsx:38
 msgid "Back to home"
 msgstr "Volver al inicio"
 
@@ -997,7 +997,7 @@ msgid "A user already exists with this username"
 msgstr "Ya existe un usuario con este nombre de usuario"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:120
+#: app/routes/_auth+/login.tsx:131
 #: app/routes/_auth+/onboarding_.$provider.tsx:234
 #: app/routes/_auth+/onboarding.tsx:178
 #: app/routes/settings+/profile.index.tsx:254
@@ -1052,7 +1052,7 @@ msgid "Delete account"
 msgstr "Eliminar cuenta"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:131
+#: app/routes/_auth+/login.tsx:142
 #: app/routes/_auth+/onboarding.tsx:198
 #: app/routes/settings+/profile.password_.create.tsx:25
 #: app/routes/settings+/profile.password.tsx:31
@@ -2432,7 +2432,7 @@ msgstr "Crear publicación"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/delete.tsx:17
-#: app/routes/admin+/fragments+/images.delete.tsx:14
+#: app/routes/admin+/fragments+/images.delete.tsx:18
 #: app/routes/admin+/fragments+/images.edit.tsx:17
 msgid "Invalid request"
 msgstr "Solicitud no válida"
@@ -2866,13 +2866,13 @@ msgid "Error uploading video"
 msgstr "Error al subir el video"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/videos.delete.tsx:13
+#: app/routes/admin+/fragments+/videos.delete.tsx:17
 #: app/routes/admin+/fragments+/videos.edit.tsx:13
 msgid "Video ID is required"
 msgstr "Se requiere el ID del video"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/videos.delete.tsx:24
+#: app/routes/admin+/fragments+/videos.delete.tsx:28
 msgid "Error deleting video"
 msgstr "Error al eliminar el video"
 
@@ -2976,53 +2976,53 @@ msgid "Could not find session to verify. Please try again."
 msgstr "No se encontró la sesión para verificar. Inténtalo de nuevo."
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:60
+#: app/routes/_auth+/login.tsx:71
 msgid "Invalid username or password"
 msgstr "Nombre de usuario o contraseña incorrectos"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:108
+#: app/routes/_auth+/login.tsx:119
 msgid "Welcome back!"
 msgstr "¡Te damos la bienvenida de nuevo!"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:110
+#: app/routes/_auth+/login.tsx:121
 #: app/routes/_auth+/onboarding_.$provider.tsx:209
 #: app/routes/_auth+/onboarding.tsx:165
 msgid "Please enter your details."
 msgstr "Ingresa tus datos."
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:145
+#: app/routes/_auth+/login.tsx:156
 #: app/routes/_auth+/onboarding_.$provider.tsx:268
 #: app/routes/_auth+/onboarding.tsx:235
 msgid "Remember me"
 msgstr "Recordarme"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:157
+#: app/routes/_auth+/login.tsx:168
 msgid "Forgot password?"
 msgstr "¿Olvidaste tu contraseña?"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:174
+#: app/routes/_auth+/login.tsx:185
 msgid "Log in"
 msgstr "Iniciar sesión"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:191
+#: app/routes/_auth+/login.tsx:202
 msgid "New here?"
 msgstr "¿Eres nuevo aquí?"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:200
+#: app/routes/_auth+/login.tsx:211
 #: app/routes/_auth+/onboarding_.$provider.tsx:287
 #: app/routes/_auth+/onboarding.tsx:251
 msgid "Create an account"
 msgstr "Crear una cuenta"
 
 #. js-lingui-explicit-id
-#: app/routes/_auth+/login.tsx:211
+#: app/routes/_auth+/login.tsx:222
 msgid "Login to JDG"
 msgstr "Iniciar sesión en JDG"
 
