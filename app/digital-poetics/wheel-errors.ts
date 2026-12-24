@@ -84,6 +84,22 @@ init({
 			}
 		})
 
+		// Rebuild only the source-map references for frames we kept. Raw
+		// debug metadata can contain other URLs, including query strings.
+		const images = event.debug_meta?.images?.flatMap((image) =>
+			image.type === 'sourcemap' &&
+			/^[0-9a-f-]{36}$/i.test(image.debug_id) &&
+			safeFrames.some((frame) => frame.filename === image.code_file)
+				? [
+						{
+							type: image.type,
+							code_file: image.code_file,
+							debug_id: image.debug_id,
+						},
+					]
+				: [],
+		)
+
 		// Only allow the fixed diagnostic and sanitized frames into the outgoing event.
 		return {
 			type: event.type,
@@ -94,6 +110,7 @@ init({
 			release: event.release,
 			dist: event.dist,
 			environment: event.environment,
+			debug_meta: images?.length ? { images } : undefined,
 			tags: { wheel_source: source },
 			exception: {
 				values: [

@@ -1,6 +1,7 @@
 import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { getFormat } from '@lingui/cli/api'
+import { getDebugIdSnippet, stringToUUID } from '@sentry/bundler-plugins/core'
 import { build } from 'esbuild'
 import { type Plugin } from 'vite'
 
@@ -16,7 +17,13 @@ export async function wheelIsland(): Promise<Plugin> {
 		.map(([id]) => id)
 	if (!ids.length) throw new Error('No digital poetics translations found')
 
+	// This asset bypasses Vite's renderChunk. Reserve a line for Sentry so
+	// esbuild maps the final script, including failures during startup.
+	const upload = Boolean(process.env.SENTRY_AUTH_TOKEN)
+	const placeholder = 'STANDALONE_EDITOR_DEBUG_ID'
 	const { outputFiles } = await build({
+		sourcemap: upload ? 'external' : false,
+		banner: upload ? { js: getDebugIdSnippet(placeholder).code() } : undefined,
 		entryPoints: ['app/digital-poetics/wheel-island.tsx'],
 		bundle: true,
 		minify: true,
@@ -55,9 +62,13 @@ export async function wheelIsland(): Promise<Plugin> {
 			},
 		],
 	})
-	const [script] = outputFiles
-	if (!script || outputFiles.length !== 1)
-		throw new Error('Expected one Wheel Poem script')
+	const script = outputFiles.find((file) => file.path.endsWith('.js'))
+	const map = outputFiles.find((file) => file.path.endsWith('.js.map'))
+	if (!script || (upload && !map))
+		throw new Error('Missing standalone editor build output')
+	const source = map
+		? script.text.replaceAll(placeholder, stringToUUID(script.text))
+		: script.contents
 	// Keep the original Wheel-only build available for comparisons.
 	const monitored = process.env.WHEEL_ISLAND !== '1'
 	async function bundle(entry: string, format: 'iife' | 'esm') {
@@ -105,7 +116,13 @@ export async function wheelIsland(): Promise<Plugin> {
 					fileName: 'assets/' + basename(errors.path),
 					source: errors.contents,
 				})
-			this.emitFile({ type: 'asset', fileName, source: script.contents })
+			this.emitFile({ type: 'asset', fileName, source })
+			if (map)
+				this.emitFile({
+					type: 'asset',
+					fileName: fileName + '.map',
+					source: map.contents,
+				})
 		},
 	}
 }

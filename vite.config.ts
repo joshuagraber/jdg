@@ -1,6 +1,7 @@
+import { unlink } from 'node:fs/promises'
 import mdx from '@mdx-js/rollup'
 import { reactRouter } from '@react-router/dev/vite'
-import { sentryVitePlugin } from '@sentry/vite-plugin'
+import { sentryVitePlugin } from '@sentry/bundler-plugins/vite'
 import { glob } from 'glob'
 import remarkFrontmatter from 'remark-frontmatter'
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter'
@@ -39,6 +40,9 @@ export default defineConfig({
 		client: {
 			define: MODE === 'production' ? { __SENTRY_DEBUG__: false } : {},
 			build: {
+				...(MODE === 'production' && !process.env.SENTRY_AUTH_TOKEN
+					? { sourcemap: false }
+					: {}),
 				rolldownOptions: {
 					output: { codeSplitting: { groups: clientGroups } },
 				},
@@ -79,6 +83,14 @@ export default defineConfig({
 		MODE === 'production' && process.env.WHEEL_ISLAND !== '0'
 			? (await import('./other/wheel-island.ts')).wheelIsland()
 			: null,
+		MODE === 'production' && {
+			name: 'remove-public-source-maps',
+			async closeBundle() {
+				if (this.environment.name !== 'client') return
+				const maps = await glob('build/client/**/*.map')
+				await Promise.all(maps.map((file) => unlink(file)))
+			},
+		},
 		mdx({
 			remarkPlugins: [remarkFrontmatter, remarkMdxFrontmatter],
 		}),
@@ -103,9 +115,9 @@ export default defineConfig({
 						dist: process.env.COMMIT_SHA,
 						setCommits: false,
 					},
-					sourcemaps: {
-						filesToDeleteAfterUpload: await glob(['./build/client/**/*.map']),
-					},
+					// The standalone script is an asset. Sentry's chunk-only staging
+					// would discard its map before the upload with delete: true.
+					sourcemaps: { delete: false },
 				})
 			: null,
 	],
