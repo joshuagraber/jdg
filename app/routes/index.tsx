@@ -11,6 +11,7 @@ import { PublicationLink } from '#app/components/publication-link.tsx'
 import { HOME_EXPERIMENT_PREVIEWS } from '#app/content/experiments'
 import { siteCopy } from '#app/content/site-copy'
 import { getUiLocale, i18n } from '#app/i18n/index.ts'
+import { withCardImage } from '#app/utils/card-image.server.ts'
 import { prisma } from '#app/utils/db.server'
 import { lightweightPublicPages } from '#app/utils/env.server.ts'
 import { getFragmentPreviewData } from '#app/utils/fragments.ts'
@@ -83,7 +84,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
 	}))
 	return data(
 		{
-			fragments,
+			fragments: fragments.slice(0, 2).map((post) => ({
+				slug: post.slug,
+				title: post.title,
+				publishAt: post.publishAt,
+				preview: withCardImage(getFragmentPreviewData(post, fragmentLocale)),
+			})),
 			fragmentLocale,
 			publications: await getHomeLinkPreviews(
 				publicationUrls.slice(0, 4),
@@ -155,11 +161,8 @@ export default function Index() {
 					{siteCopy.home.fragmentsHeading}
 				</h2>
 				<ul className="mt-8 grid gap-4">
-					{data.fragments.slice(0, 2).map((fragment) => {
-						const preview = getFragmentPreviewData(
-							fragment,
-							data.fragmentLocale,
-						)
+					{data.fragments.map((fragment) => {
+						const preview = fragment.preview
 						const publishMeta = fragment.publishAt ? (
 							<Time
 								time={fragment.publishAt}

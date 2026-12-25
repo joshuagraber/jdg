@@ -12,6 +12,7 @@ import { PublicationLink } from '#app/components/publication-link.tsx'
 import { siteCopy } from '#app/content/site-copy'
 import { getUiLocale, i18n } from '#app/i18n/index.ts'
 import { Trans } from '#app/i18n/trans.tsx'
+import { withCardImage } from '#app/utils/card-image.server.ts'
 import { prisma } from '#app/utils/db.server'
 import { lightweightPublicPages } from '#app/utils/env.server.ts'
 import { getFragmentPreviewData } from '#app/utils/fragments.ts'
@@ -84,7 +85,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
 	})
 	return data(
 		{
-			fragments: recentFragments,
+			fragments: recentFragments.map((post) => ({
+				slug: post.slug,
+				title: post.title,
+				publishAt: post.publishAt,
+				preview: withCardImage(getFragmentPreviewData(post, locale)),
+			})),
 			locale,
 			publications: await getHomeLinkPreviews(
 				publicationUrls,
@@ -169,7 +175,7 @@ export default function WritingRoute() {
 				{data.fragments.length ? (
 					<ul className="mt-6 grid gap-4 md:grid-cols-2">
 						{data.fragments.map((fragment) => {
-							const preview = getFragmentPreviewData(fragment, data.locale)
+							const preview = fragment.preview
 							const publishMeta = fragment.publishAt ? (
 								<Time
 									time={fragment.publishAt}

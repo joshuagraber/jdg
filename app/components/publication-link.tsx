@@ -26,7 +26,8 @@ export function PublicationLink({
 				domain={domain}
 				title={data.title}
 				description={data.description}
-				image={data.image}
+				image={data.image ?? undefined}
+				squareSrcSet={data.squareSrcSet}
 				loading="eager"
 				className="w-full"
 			/>

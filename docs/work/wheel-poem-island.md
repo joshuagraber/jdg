@@ -285,6 +285,36 @@ The original run at `396f2dd` loaded the normal client on Fragments. The
 current run keeps that section lightweight and finishes by submitting
 Contact to a local mail stub.
 
+#### Writing card images
+
+Home and Writing share signed `/resources/card-image` URLs. The browser
+chooses a 176 or 352 pixel square for the desktop card. Below 640 CSS pixels
+it uses a proportional image up to 672 pixels wide. The original article
+images and Open Graph metadata stay unchanged. Publication cards omit
+`favicon.ico` artwork, including the broken MrBullBull icon.
+
+The server only signs HTTPS sources on the configured asset origin or
+the publisher list in `app/utils/card-image.server.ts`. Other sources use
+their original URLs. The startup preview warmup fills the publication
+image cache in the background. Recent fragment images are generated on
+demand. Each process holds up to 32 sets of variants for a day and processes
+two sources at a time. Failed or oversized conversions and excess requests
+redirect to the original. A cold cache still costs an upstream download
+and server CPU. Check swap usage and first-visit timings on Fly after rollout.
+
+To repeat the comparison, open a fresh Chromium context for each row, visit
+`/writing`, scroll through the last fragment, and total the network transfer
+for images. Check each card against the publisher or article link and verify
+that all ten photos decode with JavaScript off. These samples compare staging
+at `2e0fe70` with a local production build using the same public image URLs.
+They measure browser transfer including headers, excluding server downloads.
+
+| Viewport and pixel density | Staging | With thumbnails |
+| --- | ---: | ---: |
+| 1440 × 900, 1× | 2,261,355 B | 71,407 B |
+| 1440 × 900, 2× | 2,261,353 B | 200,790 B |
+| 390 × 844, 2× | 2,261,355 B | 337,747 B |
+
 ### Lightweight Fragments and the linked visit
 
 - **F1.** Anonymous production documents for the feed, English posts and

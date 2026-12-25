@@ -106,7 +106,11 @@ app.get(['/img/*', '/favicons/*'], (_req, res) => {
 	return res.status(404).send('Not found')
 })
 
-morgan.token('url', (req) => decodeUrlForLog(req.url))
+morgan.token('url', (req) =>
+	req.url?.startsWith('/resources/card-image?')
+		? '/resources/card-image'
+		: decodeUrlForLog(req.url),
+)
 app.use(
 	morgan('tiny', {
 		skip: (req, res) =>
@@ -262,6 +266,7 @@ app.all(
 		const uiMode = getRequestUiMode(MODE, req.get('Cookie'), browserLocale)
 		// Published media responses are independent of the UI language.
 		if (
+			req.path !== '/resources/card-image' &&
 			!/^\/resources\/(?:post-images|post-videos|post-video-captions|user-images)\//.test(
 				req.path,
 			)

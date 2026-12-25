@@ -1,4 +1,5 @@
 import { data } from 'react-router'
+import { warmCardImage } from '#app/utils/card-image.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import {
 	warmFragmentsIndexPages,
@@ -79,7 +80,12 @@ export async function loader({ request }: { request: Request }) {
 						`${origin}/resources/link-preview?url=${encodeURIComponent(link)}`,
 						{ headers: { Accept: 'application/json' } },
 					)
-					if (res.ok) previews++
+					if (res.ok) {
+						previews++
+						const preview = await res.json()
+						if (preview && typeof preview === 'object' && 'image' in preview)
+							await warmCardImage(preview.image)
+					}
 				} catch {
 					// ignore
 				}

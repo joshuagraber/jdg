@@ -1,4 +1,5 @@
 import { resolveFragmentLinkPreview } from '#app/routes/fragments+/$slug.preview.server.ts'
+import { withCardImage } from '#app/utils/card-image.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { matchLocalFragmentPreview } from '#app/utils/fragments.ts'
 import { getStreamingLinkPreview } from '#app/utils/link-preview.server.ts'
@@ -37,17 +38,27 @@ export async function getHomeLinkPreviews(
 				return {
 					url,
 					domain: fragment.url.hostname,
-					preview: data && {
-						title: data.title ?? undefined,
-						description: data.description ?? undefined,
-						image: data.image ?? undefined,
-					},
+					preview:
+						data &&
+						withCardImage({
+							title: data.title ?? undefined,
+							description: data.description ?? undefined,
+							image: data.image ?? undefined,
+						}),
 				}
 			}
 			if (fragment || !/^https?:\/\//i.test(url)) return { url }
 			const domain = URL.parse(url)?.hostname
 			if (!domain) return { url }
-			return { url, domain, preview: getStreamingLinkPreview(url) }
+			const preview = getStreamingLinkPreview(url)
+			return {
+				url,
+				domain,
+				preview:
+					preview instanceof Promise
+						? preview.then((data) => data && withCardImage(data))
+						: withCardImage(preview),
+			}
 		}),
 	)
 }

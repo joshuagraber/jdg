@@ -5,6 +5,7 @@ export type InternalLinkPreviewData = {
 	title?: string | null
 	description?: string | null
 	image?: string | null
+	squareSrcSet?: string
 	imageLight?: string | null
 	imageDark?: string | null
 	imageAlt?: string | null

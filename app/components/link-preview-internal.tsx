@@ -79,6 +79,9 @@ export function InternalLinkPreview({
 				<div className="flex flex-col sm:flex-row">
 					{resolvedImage && (
 						<picture className="block h-44 flex-shrink-0 sm:w-44">
+							{data.squareSrcSet && (
+								<source media="(min-width: 640px)" srcSet={data.squareSrcSet} />
+							)}
 							{animation && (
 								<source
 									type="image/avif"
