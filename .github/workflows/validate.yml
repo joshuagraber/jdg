@@ -72,6 +72,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check compiled preview worker
+        run: node scripts/check-preview-worker.mjs
+
       - name: Check Sentry-enabled production build
         run: node scripts/check-sentry-build.mjs
 
