@@ -99,7 +99,7 @@ COPY --from=build /myapp/app/i18n/locales/en.ts /myapp/app/i18n/locales/en.ts
 COPY --from=build /myapp/app/i18n/locales/es.ts /myapp/app/i18n/locales/es.ts
 
 # prepare for litefs
-COPY --from=flyio/litefs:0.5.11 /usr/local/bin/litefs /usr/local/bin/litefs
+COPY --from=flyio/litefs:0.5.14 /usr/local/bin/litefs /usr/local/bin/litefs
 ADD other/litefs.yml /etc/litefs.yml
 RUN mkdir -p /data ${LITEFS_DIR}
 
