@@ -25,14 +25,21 @@ function signature(src: string) {
 		.digest('base64url')
 }
 
+function isFavicon(url: URL) {
+	return /\/favicon\.ico$/i.test(url.pathname)
+}
+
+function canOptimize(url: URL) {
+	return allowed(url) && url.href.length <= 2048
+}
+
 export function withCardImage<T extends { image?: string | null }>(
 	preview: T,
 ): Omit<T, 'image'> & { image?: string | null; squareSrcSet?: string } {
 	const url = preview.image && URL.parse(preview.image)
 	// Some publishers only supply their favicon as preview artwork.
-	if (url && /\/favicon\.ico$/i.test(url.pathname))
-		return { ...preview, image: undefined }
-	if (!url || !allowed(url) || url.href.length > 2048) return preview
+	if (url && isFavicon(url)) return { ...preview, image: undefined }
+	if (!url || !canOptimize(url)) return preview
 	const src = url.href
 	const image =
 		'/resources/card-image?' + new URLSearchParams({ src, sig: signature(src) })
@@ -122,8 +129,9 @@ const cache = new LRUCache<string, Thumbnails>({
 
 export async function warmCardImage(image: unknown) {
 	const url = typeof image === 'string' && URL.parse(image)
-	if (url && allowed(url) && url.href.length <= 2048)
-		await cache.fetch(url.href)
+	if (!url || isFavicon(url) || !canOptimize(url)) return false
+	const images = await cache.fetch(url.href).catch(() => undefined)
+	return Boolean(images?.small || images?.square || images?.wide)
 }
 
 export async function cardImageResponse(request: Request) {

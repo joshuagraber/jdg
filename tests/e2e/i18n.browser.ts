@@ -53,6 +53,15 @@ function fixtureDb(mode: 'development' | 'production') {
 	})
 }
 
+async function choosePublicTheme(
+	page: Page,
+	mode: 'light' | 'dark' | 'system',
+) {
+	await page.locator('#wheel-theme [aria-haspopup]').click()
+	await page.locator(`#theme-options button[value="${mode}"]`).click()
+	await expect(page.locator('#theme-options')).toBeHidden()
+}
+
 async function openHydratedPage(page: Page, path: string) {
 	const theme = page.locator('nav button[aria-haspopup="menu"]')
 	let staleDependency = false
@@ -240,7 +249,7 @@ test('publication cards are in the document without browser preview requests', a
 	if (lightweight) {
 		await page.goto(origin + '/writing')
 		await expect(
-			page.getByRole('combobox', { name: 'Change theme' }),
+			page.getByRole('button', { name: 'Change theme' }),
 		).toBeEnabled()
 		await expect(page.locator('script[src]')).toHaveCount(0)
 	} else {
@@ -461,6 +470,82 @@ test('a second flash during a slow notification download preserves both messages
 	await expect(messages.filter({ hasText: 'Second notification' })).toHaveCount(
 		1,
 	)
+})
+
+test('header pickers dismiss outside, on Escape and when switching controls', async ({
+	page,
+}, testInfo) => {
+	const origin = String(testInfo.config.metadata.productionURL)
+	await page.setViewportSize({ width: 390, height: 844 })
+	for (const suffix of ['', '?wheel=router']) {
+		await page.goto(origin + '/writing' + suffix, { waitUntil: 'networkidle' })
+		const language = page.locator('nav summary')
+		const options = page.locator('nav details form')
+		const theme = page.getByRole('button', { name: 'Change theme' })
+		const menu = page.getByRole('menu')
+		await expect(page.locator('nav select')).toHaveCount(0)
+		await expect(theme.locator('svg use')).toHaveAttribute('href', /#laptop$/)
+		await language.click()
+		await expect(options).toBeVisible()
+		await page.locator('main h1').first().click()
+		await expect(options).toBeHidden()
+		await language.press('ArrowDown')
+		await expect(
+			page.getByRole('button', { name: 'Use browser language' }),
+		).toBeFocused()
+		await page.keyboard.press('End')
+		await expect(page.getByRole('button', { name: 'Español' })).toBeFocused()
+		await page.keyboard.press('Escape')
+		await expect(options).toBeHidden()
+		await expect(language).toBeFocused()
+		await language.click()
+		await theme.click()
+		await expect(options).toBeHidden()
+		await expect(menu).toBeVisible()
+		const box = await menu.boundingBox()
+		expect(box!.x).toBeGreaterThanOrEqual(0)
+		expect(box!.x + box!.width).toBeLessThanOrEqual(390)
+		await language.click()
+		await expect(menu).toBeHidden()
+		await expect(options).toBeVisible()
+		await language.press('Shift+Tab')
+		await expect(options).toBeHidden()
+		await theme.click()
+		await page.locator('main h1').first().click()
+		await expect(menu).toBeHidden()
+	}
+})
+
+test('lightweight theme menu works with the keyboard and keeps the selected icon', async ({
+	page,
+}, testInfo) => {
+	test.skip(!lightweight)
+	await page.goto(String(testInfo.config.metadata.productionURL) + '/writing')
+	const trigger = page.getByRole('button', { name: 'Change theme' })
+	const menu = page.getByRole('menu')
+	await trigger.press('ArrowDown')
+	await expect(
+		page.getByRole('menuitemradio', { name: 'System' }),
+	).toBeFocused()
+	await page.keyboard.press('ArrowUp')
+	await expect(page.getByRole('menuitemradio', { name: 'Dark' })).toBeFocused()
+	await page.keyboard.press('Enter')
+	await expect(trigger).toBeFocused()
+	await expect(trigger.locator('use')).toHaveAttribute('href', /#moon$/)
+	await expect(menu).toBeHidden()
+	await trigger.press('Space')
+	await expect(
+		page.getByRole('menuitemradio', { name: 'Dark', checked: true }),
+	).toBeFocused()
+	await page.keyboard.press('Escape')
+	await expect(trigger).toBeFocused()
+	await expect(menu).toBeHidden()
+	await trigger.press('Enter')
+	await page.keyboard.press('Tab')
+	await expect(menu).toBeHidden()
+	await page.reload()
+	await expect(trigger.locator('use')).toHaveAttribute('href', /#moon$/)
+	await expect(page.locator('html')).toHaveClass(/\bdark\b/)
 })
 
 test('theme choices persist on the writing page and system mode follows the browser', async ({
@@ -798,8 +883,7 @@ test('a fragment keeps its own language and content in the Spanish UI', async ({
 						await expect(article.locator('time')).toHaveText(
 							javaScriptEnabled ? '2 January 2026' : '1 January 2026',
 						)
-						if (javaScriptEnabled)
-							await reader.locator('#wheel-theme').selectOption('dark')
+						if (javaScriptEnabled) await choosePublicTheme(reader, 'dark')
 						await article.click()
 						await expect(reader).toHaveURL(englishPath)
 						await expect(reader.locator('.jdg_typography time')).toHaveText(
@@ -1359,13 +1443,14 @@ test('Wheel Poem boots one client and keeps theme, language and navigation usabl
 		expect(scripts).toEqual([
 			expect.stringMatching(/^\/assets\/wheel-island-.*\.js$/),
 		])
-		const theme = page.getByRole('combobox', { name: 'Change theme' })
-		await theme.selectOption('dark')
+		await choosePublicTheme(page, 'dark')
 		await expect(page.locator('html')).toHaveClass(/\bdark\b/)
 		await expect(input).toHaveValue('early draft')
 		await page.reload()
-		await expect(theme).toHaveValue('dark')
-		await theme.selectOption('system')
+		await expect(
+			page.locator('#theme-options [aria-checked=true]'),
+		).toHaveAttribute('value', 'dark')
+		await choosePublicTheme(page, 'system')
 		await expect(page.locator('html')).toHaveClass(/\blight\b/)
 		await page.emulateMedia({ colorScheme: 'dark' })
 		await expect(page.locator('html')).toHaveClass(/\bdark\b/)
@@ -1386,15 +1471,14 @@ test('Wheel Poem boots one client and keeps theme, language and navigation usabl
 	await page.locator('nav a[href="/experiments"]').click()
 	await expect(page).toHaveURL(origin + '/experiments')
 	if (lightweight) {
-		const theme = page.getByRole('combobox', { name: 'Change theme' })
-		await theme.selectOption('dark')
+		await choosePublicTheme(page, 'dark')
 		const preview = page.locator('main a[href="/experiments/wheel-poem"] img')
 		await expect(preview).toHaveJSProperty(
 			'currentSrc',
 			origin + '/img/wheel-poem-preview_dark.avif',
 		)
 		await expect(preview).toHaveJSProperty('naturalWidth', 480)
-		await theme.selectOption('light')
+		await choosePublicTheme(page, 'light')
 		await expect(preview).toHaveJSProperty(
 			'currentSrc',
 			origin + '/img/wheel-poem-preview_light.avif',
@@ -1406,7 +1490,9 @@ test('Wheel Poem boots one client and keeps theme, language and navigation usabl
 		)
 		await page.locator('main a[href="/experiments/wheel-poem"]').click()
 		await expect(page.getByRole('button', { name: 'Clear' })).toBeEnabled()
-		await expect(theme).toHaveValue('light')
+		await expect(
+			page.locator('#theme-options [aria-checked=true]'),
+		).toHaveAttribute('value', 'light')
 		await page.goto(origin + '/experiments?wheel=router')
 	}
 	const themeMenu = page.locator('nav button[aria-haspopup="menu"]')
@@ -1574,11 +1660,12 @@ for (const javaScriptEnabled of [true, false]) {
 			expect(scripts).toEqual([])
 
 			if (javaScriptEnabled) {
-				const theme = page.getByRole('combobox', { name: 'Change theme' })
-				await theme.selectOption('dark')
+				await choosePublicTheme(page, 'dark')
 				await expect(page.locator('html')).toHaveClass(/\bdark\b/)
 				await page.reload()
-				await expect(theme).toHaveValue('dark')
+				await expect(
+					page.locator('#theme-options [aria-checked=true]'),
+				).toHaveAttribute('value', 'dark')
 			}
 			await page.locator('nav details > summary').click()
 			await page.getByRole('button', { name: 'Español' }).click()
@@ -1962,8 +2049,7 @@ test('lightweight homepage and Writing keep local links usable and navigate with
 			if (heading === 'writing-heading')
 				await page.locator('main a[href="/writing"]').click()
 		}
-		const theme = page.getByRole('combobox', { name: 'Change theme' })
-		await theme.selectOption('dark')
+		await choosePublicTheme(page, 'dark')
 		await expect(page.locator('html')).toHaveClass(/\bdark\b/)
 		await page.locator('nav details > summary').click()
 		await page.getByRole('button', { name: 'Español' }).click()
@@ -2026,7 +2112,7 @@ test('Editing and Software keep their links, language and mobile header without 
 	await expect(
 		page.locator('a[href="https://reedsy.com/joshua-graber"]'),
 	).toBeVisible()
-	await page.locator('#wheel-theme').selectOption('dark')
+	await choosePublicTheme(page, 'dark')
 	await page.locator('nav details > summary').click()
 	await page.getByRole('button', { name: 'Español' }).click()
 	await expect(page.locator('main h1')).toHaveText('Edición')

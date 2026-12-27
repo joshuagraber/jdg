@@ -94,7 +94,10 @@ referenced in the digital poetics directory. If a component moves outside that
 directory, expand the catalog selection and check both languages.
 
 On an independent visit the header follows the same scroll behavior as the
-full client. A native select controls the theme and links load new documents.
+full client. The theme menu uses the shared icon and button styles. The
+inline header script updates the theme cookie and previews without reloading the document.
+Both pickers close on outside interaction or Escape and support arrow keys.
+The language form remains available when scripting is disabled.
 A later visit to a full-client page can download React again. With the original
 `WHEEL_ISLAND=1` option, a configured Sentry DSN selects the regular client.
 
@@ -295,10 +298,14 @@ images and Open Graph metadata stay unchanged. Publication cards omit
 
 The server only signs HTTPS sources on the configured asset origin or
 the publisher list in `app/utils/card-image.server.ts`. Other sources use
-their original URLs. The startup preview warmup fills the publication
-image cache in the background. Recent fragment images are generated on
-demand. Each process holds up to 32 sets of variants for a day and processes
-two sources at a time. Failed or oversized conversions and excess requests
+their original URLs. After readiness, the background warmup prepares the
+four most recent English fragment cards alongside MDX compilation and then
+warms publication previews. Home and Writing use the same published posts and cache keys.
+The prewarm log records the number of fragment cards with cached variants
+and the wall time for that step. This time overlaps compilation. Other
+languages and newly published images are generated on demand. Each process
+holds up to 32 sets of variants for a day and processes two sources at a time.
+Failed or oversized conversions and excess requests
 redirect to the original. A cold cache still costs an upstream download
 and server CPU. Check swap usage and first-visit timings on Fly after rollout.
 

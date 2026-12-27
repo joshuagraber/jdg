@@ -13,17 +13,13 @@ import { siteCopy } from '#app/content/site-copy'
 import { getUiLocale, i18n } from '#app/i18n/index.ts'
 import { Trans } from '#app/i18n/trans.tsx'
 import { withCardImage } from '#app/utils/card-image.server.ts'
-import { prisma } from '#app/utils/db.server'
 import { lightweightPublicPages } from '#app/utils/env.server.ts'
 import { getFragmentPreviewData } from '#app/utils/fragments.ts'
 import {
 	getHomeLinkPreviews,
 	getHomeLinkUrls,
 } from '#app/utils/home-links.server.ts'
-import {
-	getPublicFragments,
-	isPublicationV2Enabled,
-} from '#app/utils/publication-reader.server.ts'
+import { getRecentFragments } from '#app/utils/recent-fragments.server.ts'
 import { makeTimings, time } from '#app/utils/timing.server.ts'
 import { Time } from './fragments+/__time'
 
@@ -34,50 +30,10 @@ export const meta: MetaFunction = () => [
 export async function loader({ request }: LoaderFunctionArgs) {
 	const timings = makeTimings('writing loader')
 	const locale = getUiLocale()
-	const recentFragments = await time(
-		() => {
-			if (isPublicationV2Enabled()) {
-				return getPublicFragments({ locale }).then((posts) =>
-					posts.slice(0, 4).map((post) => ({
-						title: post.title,
-						slug: post.slug,
-						description: post.description,
-						publishAt: post.publishAt as Date | null,
-						previewTitle: post.previewTitle,
-						previewDescription: post.previewDescription,
-						previewImageId: post.previewImageId,
-						previewImage: post.previewImage,
-					})),
-				)
-			}
-			if (locale !== 'en') return Promise.resolve([])
-			return prisma.post.findMany({
-				where: {
-					publishAt: {
-						not: null,
-						lte: new Date(),
-					},
-				},
-				select: {
-					title: true,
-					slug: true,
-					description: true,
-					publishAt: true,
-					previewTitle: true,
-					previewDescription: true,
-					previewImageId: true,
-					previewImage: {
-						select: { s3Key: true },
-					},
-				},
-				orderBy: {
-					publishAt: 'desc',
-				},
-				take: 4,
-			})
-		},
-		{ timings, type: 'db:recent-fragments' },
-	)
+	const recentFragments = await time(() => getRecentFragments(locale), {
+		timings,
+		type: 'db:recent-fragments',
+	})
 
 	const publicationUrls = await time(() => getHomeLinkUrls('writing'), {
 		timings,

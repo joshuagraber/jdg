@@ -22,12 +22,15 @@ import { GeneralErrorBoundary } from './components/error-boundary.tsx'
 import { Progress } from './components/progress-bar.tsx'
 import { type Notifications } from './components/toaster.tsx'
 import { Button, buttonVariants } from './components/ui/button.tsx'
+import { Icon } from './components/ui/icon.tsx'
 import { siteCopy } from './content/site-copy.ts'
 import { getUiLocale, i18n, isPseudoUi } from './i18n/index.ts'
 import { getSavedUiLocale } from './i18n/request.server.ts'
 import {
 	ThemeSwitch,
+	themeIcons,
 	themePreferences,
+	type ThemePreference,
 	useOptionalTheme,
 } from './routes/resources+/theme-switch.tsx'
 import tailwindStyleSheetUrl from './styles/tailwind.css?url'
@@ -35,6 +38,7 @@ import { getUserId, logout } from './utils/auth.server.ts'
 import { ClientHintCheck, getHints } from './utils/client-hints.tsx'
 import { prisma } from './utils/db.server.ts'
 import { getEnv } from './utils/env.server.ts'
+import { watchLanguagePicker } from './utils/header-pickers.ts'
 import { watchHeaderVisibility } from './utils/header-visibility.ts'
 import { honeypot } from './utils/honeypot.server.ts'
 import { cn, combineHeaders, getDomainUrl } from './utils/misc.tsx'
@@ -408,6 +412,7 @@ function SiteLanguageSwitch({
 	const { pathname, search, hash } = useLocation()
 	const locale = getUiLocale()
 	const language = locale === 'es' ? 'Español' : 'English'
+	useEffect(watchLanguagePicker, [pathname, search, hash])
 	let returnSearch = search
 	if (matchPath('/fragments', pathname)) {
 		const params = new URLSearchParams(search)
@@ -417,7 +422,7 @@ function SiteLanguageSwitch({
 		returnSearch = query ? `?${query}` : ''
 	}
 	return (
-		<details className="group relative">
+		<details id="site-language" className="group relative">
 			<summary
 				aria-label={i18n._('Site language: {language}', { language })}
 				className={cn(
@@ -463,6 +468,51 @@ function SiteLanguageSwitch({
 				})}
 			</form>
 		</details>
+	)
+}
+
+// The public header has no React client to mount the Radix menu.
+function PublicThemeSwitch({ mode }: { mode: ThemePreference }) {
+	return (
+		<div id="wheel-theme" className="relative">
+			<Button
+				type="button"
+				variant="ghost"
+				size="icon"
+				className="h-8 w-8 text-base font-normal text-foreground"
+				aria-label={siteCopy.theme.change}
+				aria-haspopup="menu"
+				aria-controls="theme-options"
+				aria-expanded="false"
+				disabled
+			>
+				<Icon name={themeIcons[mode]} aria-hidden />
+			</Button>
+			<div
+				id="theme-options"
+				tabIndex={-1}
+				role="menu"
+				aria-label={siteCopy.theme.change}
+				hidden
+				className="absolute right-0 z-50 mt-1 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md outline-none"
+			>
+				{themePreferences.map((preference) => (
+					<Button
+						type="button"
+						variant="ghost"
+						role="menuitemradio"
+						aria-checked={mode === preference}
+						key={preference}
+						tabIndex={-1}
+						value={preference}
+						className="flex h-auto w-full justify-start gap-2 rounded-sm px-2 py-1.5 font-normal focus:bg-accent focus:text-accent-foreground aria-checked:text-primary"
+					>
+						<Icon name={themeIcons[preference]} aria-hidden />
+						{siteCopy.theme[preference]}
+					</Button>
+				))}
+			</div>
+		</div>
 	)
 }
 
@@ -663,19 +713,9 @@ function App() {
 							<div className="col-start-2 row-start-1 flex items-center gap-1 lg:col-start-3">
 								<SiteLanguageSwitch savedLocale={data.savedUiLocale} />
 								{standalone ? (
-									<select
-										id="wheel-theme"
-										disabled
-										aria-label={siteCopy.theme.change}
-										className="h-8 rounded-md bg-background text-sm"
-										defaultValue={data.requestInfo.userPrefs.theme ?? 'system'}
-									>
-										{themePreferences.map((mode) => (
-											<option key={mode} value={mode}>
-												{siteCopy.theme[mode]}
-											</option>
-										))}
-									</select>
+									<PublicThemeSwitch
+										mode={data.requestInfo.userPrefs.theme ?? 'system'}
+									/>
 								) : (
 									<ThemeSwitch
 										align="end"
