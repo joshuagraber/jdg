@@ -29,6 +29,8 @@ class ProcessedImageTooLargeError extends Error {
 	}
 }
 
+export { rejectResourceRead as loader } from './__post-only.server'
+
 export async function action({ request }: Route.ActionArgs) {
 	const userId = await requireUserWithRole(request, 'admin')
 	const id = uploadId(request, userId, 'image')
