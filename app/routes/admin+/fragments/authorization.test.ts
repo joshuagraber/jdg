@@ -13,27 +13,45 @@ import {
 	action as createPost,
 	loader as loadCreate,
 } from '../fragments+/create'
-import { action as deletePost } from '../fragments+/delete'
+import {
+	action as deletePost,
+	loader as loadDeletePost,
+} from '../fragments+/delete'
 import { action as editPost, loader as loadEdit } from '../fragments+/edit.$id'
-import { action as createImage } from '../fragments+/images.create'
+import {
+	action as createImage,
+	loader as loadCreateImage,
+} from '../fragments+/images.create'
 import {
 	action as deleteImage,
 	loader as loadDeleteImage,
 } from '../fragments+/images.delete'
-import { action as editImage } from '../fragments+/images.edit'
+import {
+	action as editImage,
+	loader as loadEditImage,
+} from '../fragments+/images.edit'
 import {
 	action as editLanguages,
 	loader as listLanguages,
 } from '../fragments+/languages'
 import { loader as listMedia } from '../fragments+/media'
 import { loader as pickMedia } from '../fragments+/media-picker'
-import { action as previewMdx } from '../fragments+/preview'
-import { action as createVideo } from '../fragments+/videos.create'
+import {
+	action as previewMdx,
+	loader as loadPreview,
+} from '../fragments+/preview'
+import {
+	action as createVideo,
+	loader as loadCreateVideo,
+} from '../fragments+/videos.create'
 import {
 	action as deleteVideo,
 	loader as loadDeleteVideo,
 } from '../fragments+/videos.delete'
-import { action as editVideo } from '../fragments+/videos.edit'
+import {
+	action as editVideo,
+	loader as loadEditVideo,
+} from '../fragments+/videos.edit'
 
 async function createSessionCookie(role: 'admin' | 'user') {
 	const user = await prisma.user.create({
@@ -168,6 +186,30 @@ test.each([
 			expect(await response.json()).toEqual({ status: 'success' })
 		}
 		expect(await getItem()).toMatchObject({ deletedAt: expect.any(Date) })
+	},
+)
+
+test.each([
+	['delete', loadDeletePost],
+	['preview', loadPreview],
+	['images/create', loadCreateImage],
+	['images/edit', loadEditImage],
+	['videos/create', loadCreateVideo],
+	['videos/edit', loadEditVideo],
+] as const)(
+	'rejects GET and HEAD for the %s action',
+	async (resource, loader) => {
+		const path = `/admin/fragments/${resource}`
+		const handler = createStaticHandler([{ id: resource, path, loader }])
+		for (const method of ['GET', 'HEAD']) {
+			const request = new Request(`https://example.com${path}`, { method })
+			const response = await handler.queryRoute(request, { routeId: resource })
+			if (!(response instanceof Response))
+				throw new Error('Expected a response')
+			expect(response.status).toBe(405)
+			expect(response.headers.get('Allow')).toBe('POST')
+			expect(await response.text()).toBe('')
+		}
 	},
 )
 

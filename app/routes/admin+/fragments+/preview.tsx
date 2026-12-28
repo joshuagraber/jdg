@@ -4,6 +4,8 @@ import { compileMDX } from '#app/utils/mdx.server.ts'
 import { requireUserWithRole } from '#app/utils/permissions.server.ts'
 import { type Route } from './+types/preview'
 
+export { rejectResourceRead as loader } from './__post-only.server'
+
 export async function action({ request }: Route.ActionArgs) {
 	await requireUserWithRole(request, 'admin')
 	const formData = await request.formData()
