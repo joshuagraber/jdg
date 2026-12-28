@@ -89,9 +89,13 @@ test('renders React email as HTML and plain text before sending', async () => {
 	vi.stubEnv('RESEND_API_KEY', 'test-key')
 	const fetch = vi.fn(async (_url: string, init: RequestInit) => {
 		const email = JSON.parse(String(init.body))
-		expect(email.html).toContain('Gracias &amp; saludos')
-		expect(email.text).toContain('Gracias & saludos')
-		expect(email.text).toContain('https://example.com/contact')
+		expect(email).toMatchObject({
+			html: expect.stringContaining('Gracias &amp; saludos'),
+			text: expect.stringContaining('Gracias & saludos'),
+		})
+		expect(email).toMatchObject({
+			text: expect.stringContaining('https://example.com/contact'),
+		})
 		return Response.json({ id: 'mock-id' })
 	})
 	vi.stubGlobal('fetch', fetch)
