@@ -385,8 +385,8 @@ msgstr "Captions must be saved as {encoding} text."
 #. js-lingui-explicit-id
 #: app/components/error-boundary.tsx:22
 #: app/routes/$.tsx:13
-#: app/routes/admin+/fragments+/delete.tsx:24
-#: app/routes/admin+/fragments+/delete.tsx:64
+#: app/routes/admin+/fragments+/delete.tsx:26
+#: app/routes/admin+/fragments+/delete.tsx:66
 #: app/routes/admin+/fragments+/edit.$id.tsx:145
 #: app/routes/admin+/fragments+/languages.tsx:15
 msgid "Not found"
@@ -2431,9 +2431,9 @@ msgid "Create Post"
 msgstr "Create Post"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/delete.tsx:17
+#: app/routes/admin+/fragments+/delete.tsx:19
 #: app/routes/admin+/fragments+/images.delete.tsx:18
-#: app/routes/admin+/fragments+/images.edit.tsx:17
+#: app/routes/admin+/fragments+/images.edit.tsx:19
 msgid "Invalid request"
 msgstr "Invalid request"
 
@@ -2704,33 +2704,33 @@ msgid "Save Changes"
 msgstr "Save Changes"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/images.create.tsx:92
+#: app/routes/admin+/fragments+/images.create.tsx:94
 msgid "Image upload is too large to process"
 msgstr "Image upload is too large to process"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/images.create.tsx:98
+#: app/routes/admin+/fragments+/images.create.tsx:100
 msgid "Image is still too large after processing"
 msgstr "Image is still too large after processing"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/images.create.tsx:102
+#: app/routes/admin+/fragments+/images.create.tsx:104
 msgid "Error processing image"
 msgstr "Error processing image"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/images.create.tsx:111
+#: app/routes/admin+/fragments+/images.create.tsx:113
 msgid "No file to upload"
 msgstr "No file to upload"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/images.create.tsx:162
-#: app/routes/admin+/fragments+/videos.create.tsx:227
+#: app/routes/admin+/fragments+/images.create.tsx:164
+#: app/routes/admin+/fragments+/videos.create.tsx:229
 msgid "Upload status is unknown. Retry to check it."
 msgstr "Upload status is unknown. Retry to check it."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/images.create.tsx:175
+#: app/routes/admin+/fragments+/images.create.tsx:177
 msgid "Error uploading image"
 msgstr "Error uploading image"
 
@@ -2821,12 +2821,12 @@ msgid "Videos"
 msgstr "Videos"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/preview.tsx:14
+#: app/routes/admin+/fragments+/preview.tsx:16
 msgid "Missing markdown"
 msgstr "Missing markdown"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/preview.tsx:29
+#: app/routes/admin+/fragments+/preview.tsx:31
 msgid "Unable to render preview"
 msgstr "Unable to render preview"
 
@@ -2841,33 +2841,33 @@ msgid "Unsupported video format. Use MP4, WebM, or QuickTime video."
 msgstr "Unsupported video format. Use MP4, WebM, or QuickTime video."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/videos.create.tsx:144
+#: app/routes/admin+/fragments+/videos.create.tsx:146
 msgid "Video is too large to upload (500MB maximum)"
 msgstr "Video is too large to upload (500MB maximum)"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/videos.create.tsx:149
+#: app/routes/admin+/fragments+/videos.create.tsx:151
 msgid "Unable to read video upload"
 msgstr "Unable to read video upload"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/videos.create.tsx:159
+#: app/routes/admin+/fragments+/videos.create.tsx:161
 msgid "File is required"
 msgstr "File is required"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/videos.create.tsx:172
+#: app/routes/admin+/fragments+/videos.create.tsx:174
 msgid "Choose one WebVTT captions file."
 msgstr "Choose one WebVTT captions file."
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/videos.create.tsx:236
+#: app/routes/admin+/fragments+/videos.create.tsx:238
 msgid "Error uploading video"
 msgstr "Error uploading video"
 
 #. js-lingui-explicit-id
 #: app/routes/admin+/fragments+/videos.delete.tsx:17
-#: app/routes/admin+/fragments+/videos.edit.tsx:13
+#: app/routes/admin+/fragments+/videos.edit.tsx:15
 msgid "Video ID is required"
 msgstr "Video ID is required"
 
@@ -2877,7 +2877,7 @@ msgid "Error deleting video"
 msgstr "Error deleting video"
 
 #. js-lingui-explicit-id
-#: app/routes/admin+/fragments+/videos.edit.tsx:35
+#: app/routes/admin+/fragments+/videos.edit.tsx:37
 msgid "Error updating video metadata"
 msgstr "Error updating video metadata"
 

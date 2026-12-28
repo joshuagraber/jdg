@@ -9,6 +9,8 @@ import {
 	assertPublicationV2CutoverReady,
 } from '#app/utils/publication-cutover.server.ts'
 
+export { rejectResourceRead as loader } from './__post-only.server'
+
 export async function action({ request }: ActionFunctionArgs) {
 	await requireUserWithRole(request, 'admin')
 	const formData = await request.formData()
