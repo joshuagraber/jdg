@@ -337,6 +337,11 @@
 	@apply flex;
 }
 
+/* A loading card can have a fixed height while its neighbor grows. */
+.jdg-preview-grid .jdg-link-preview {
+	@apply min-h-full;
+}
+
 .jdg-preview-grid .jdg-preview-title {
 	@apply md:text-lg md:leading-tight;
 }
