@@ -50,38 +50,58 @@ export function LinkPreviewStatic({
 					</span>
 				</div>
 			) : (
-				<div className="flex flex-col sm:flex-row">
-					{image && (
-						<picture className="block h-44 flex-shrink-0 sm:w-44">
-							{squareSrcSet && (
-								<source media="(min-width: 640px)" srcSet={squareSrcSet} />
-							)}
-							<img
-								src={image}
-								alt={title || ''}
-								className="h-full w-full object-cover opacity-60 transition-opacity duration-300 group-hover:opacity-100 group-focus:opacity-100"
-								loading={loading}
-							/>
-						</picture>
-					)}
-					<div className="p-4">
-						{domain && (
-							<div className="text-sm text-muted-foreground">{domain}</div>
-						)}
-						{title && (
-							<p className="mt-2 text-xl font-semibold text-foreground">
-								{title}
-							</p>
-						)}
-						{description && (
-							<p className="mt-2 line-clamp-2 text-body-sm text-muted-foreground">
-								{description}
-							</p>
-						)}
-					</div>
-				</div>
+				<LinkPreviewContent
+					title={title}
+					description={description}
+					image={image}
+					squareSrcSet={squareSrcSet}
+					loading={loading}
+					domain={domain}
+				/>
 			)}
 		</a>
+	)
+}
+
+export function LinkPreviewContent({
+	title,
+	description,
+	image,
+	squareSrcSet,
+	loading,
+	domain,
+}: Omit<LinkPreviewStaticProps, 'url' | 'className'>) {
+	return (
+		<div className="flex h-full flex-col sm:flex-row">
+			{image && (
+				<picture className="relative block h-44 shrink-0 sm:h-auto sm:min-h-44 sm:w-[36%] sm:max-w-44">
+					{squareSrcSet && (
+						<source media="(min-width: 640px)" srcSet={squareSrcSet} />
+					)}
+					<img
+						src={image}
+						alt={title || ''}
+						className="absolute inset-0 h-full w-full object-cover opacity-60 transition-opacity duration-300 group-hover:opacity-100 group-focus:opacity-100"
+						loading={loading}
+					/>
+				</picture>
+			)}
+			<div className="my-auto min-w-0 p-4 [overflow-wrap:anywhere]">
+				{domain && (
+					<div className="text-sm text-muted-foreground">{domain}</div>
+				)}
+				{title && (
+					<p className="jdg-preview-title mt-2 text-xl font-semibold text-foreground">
+						{title}
+					</p>
+				)}
+				{description && (
+					<p className="mt-2 line-clamp-2 text-body-sm text-muted-foreground">
+						{description}
+					</p>
+				)}
+			</div>
+		</div>
 	)
 }
 

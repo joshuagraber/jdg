@@ -329,6 +329,23 @@
 	@apply my-8 border-0 border-t;
 }
 
+.jdg-preview-grid {
+	@apply grid gap-4 md:grid-cols-2;
+}
+
+.jdg-preview-grid > li {
+	@apply flex;
+}
+
+/* A loading card can have a fixed height while its neighbor grows. */
+.jdg-preview-grid .jdg-link-preview {
+	@apply min-h-full;
+}
+
+.jdg-preview-grid .jdg-preview-title {
+	@apply md:text-lg md:leading-tight;
+}
+
 .jdg_typography .jdg-link-preview {
 	@apply my-3 md:my-4 lg:my-6;
 }
