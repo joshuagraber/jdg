@@ -6,6 +6,8 @@ export interface LinkPreviewStaticProps {
 	title?: string
 	description?: string
 	image?: string
+	squareSrcSet?: string
+	loading?: 'eager' | 'lazy'
 	domain?: string
 	className?: string
 }
@@ -15,6 +17,8 @@ export function LinkPreviewStatic({
 	title,
 	description,
 	image,
+	squareSrcSet,
+	loading = 'lazy',
 	domain,
 	className,
 }: LinkPreviewStaticProps) {
@@ -48,14 +52,17 @@ export function LinkPreviewStatic({
 			) : (
 				<div className="flex flex-col sm:flex-row">
 					{image && (
-						<div className="h-44 flex-shrink-0 sm:h-44 sm:w-44">
+						<picture className="block h-44 flex-shrink-0 sm:w-44">
+							{squareSrcSet && (
+								<source media="(min-width: 640px)" srcSet={squareSrcSet} />
+							)}
 							<img
 								src={image}
 								alt={title || ''}
 								className="h-full w-full object-cover opacity-60 transition-opacity duration-300 group-hover:opacity-100 group-focus:opacity-100"
-								loading="lazy"
+								loading={loading}
 							/>
-						</div>
+						</picture>
 					)}
 					<div className="p-4">
 						{domain && (
@@ -75,5 +82,18 @@ export function LinkPreviewStatic({
 				</div>
 			)}
 		</a>
+	)
+}
+
+export function LinkPreviewFallback({
+	url,
+	className,
+}: Pick<LinkPreviewStaticProps, 'url' | 'className'>) {
+	return (
+		<LinkPreviewStatic
+			url={url}
+			description={url}
+			className={cn('h-80 break-words sm:h-44', className)}
+		/>
 	)
 }

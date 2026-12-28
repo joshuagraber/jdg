@@ -5,6 +5,7 @@ export type InternalLinkPreviewData = {
 	title?: string | null
 	description?: string | null
 	image?: string | null
+	squareSrcSet?: string
 	imageLight?: string | null
 	imageDark?: string | null
 	imageAlt?: string | null
@@ -23,3 +24,8 @@ export type LinkPreviewHandle = {
 }
 
 export type InternalLinkPreviewMap = Record<string, InternalLinkPreviewData>
+
+export type MdxPreviewMap = Record<
+	string,
+	{ title?: string; description?: string; image?: string; domain?: string }
+>

@@ -1,8 +1,17 @@
 import { invariantResponse } from '@epic-web/invariant'
-import { data, Link, useLoaderData, type HeadersFunction } from 'react-router'
+import {
+	data,
+	Link,
+	useLoaderData,
+	useOutletContext,
+	type HeadersFunction,
+} from 'react-router'
 import { serverOnly$ } from 'vite-env-only/macros'
 import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
-import { mdxComponents } from '#app/components/mdx/index.tsx'
+import {
+	getFragmentMdxComponents,
+	mdxComponents,
+} from '#app/components/mdx/index.tsx'
 import { useMDXComponent } from '#app/components/mdx/runtime.ts'
 import { i18n } from '#app/i18n/index.ts'
 import { prisma } from '#app/utils/db.server'
@@ -24,6 +33,7 @@ import {
 import { type SEOHandle } from '#app/utils/seo.ts'
 import { makeTimings, time } from '#app/utils/timing.server.ts'
 import { type Route } from './+types/$slug'
+import { getFragmentDocumentPreviews } from './__previews.server'
 import { Time } from './__time'
 
 export const handle: SEOHandle & LinkPreviewHandle = {
@@ -47,7 +57,7 @@ export const handle: SEOHandle & LinkPreviewHandle = {
 	}),
 }
 
-export async function loader({ params, request }: Route.LoaderArgs) {
+export async function loader({ params, request, context }: Route.LoaderArgs) {
 	const timings = makeTimings('fragment slug loader')
 	const url = new URL(request.url)
 	if (isPublicationV2Enabled()) {
@@ -63,6 +73,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 			{
 				post: cached.post,
 				code: cached.code,
+				previews: await getFragmentDocumentPreviews(
+					cached.previewUrls,
+					request,
+					context,
+				),
 				ogURL: url,
 				previewImageUrl: cached.previewImageUrl,
 				alternates,
@@ -107,6 +122,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 		{
 			post: cached.post,
 			code: cached.code,
+			previews: await getFragmentDocumentPreviews(
+				cached.previewUrls,
+				request,
+				context,
+			),
 			ogURL: url,
 			previewImageUrl: cached.previewImageUrl,
 			alternates: [] as Array<{ locale: string; slug: string }>,
@@ -198,7 +218,12 @@ export const meta: Route.MetaFunction = ({ data, matches }) => {
 }
 
 export default function Fragment() {
-	const { post, code, alternates } = useLoaderData<typeof loader>()
+	const { post, code, alternates, previews } = useLoaderData<typeof loader>()
+	const standalone = useOutletContext() === 'fragments'
+	const components =
+		import.meta.env.SSR && standalone
+			? getFragmentMdxComponents(previews)
+			: mdxComponents
 	const Component = useMDXComponent(code)
 	const otherLanguages = alternates?.filter(
 		(alternate) => alternate.locale !== 'en',
@@ -211,7 +236,9 @@ export default function Fragment() {
 			</h1>
 			<p lang="en">{post.description}</p>
 			<p className="text-sm text-neutral-500" lang="en">
-				{post.publishAt ? <Time time={post.publishAt} locale="en" /> : null}
+				{post.publishAt ? (
+					<Time time={post.publishAt} locale="en" standalone={standalone} />
+				) : null}
 			</p>
 			{otherLanguages?.length ? (
 				<nav
@@ -231,7 +258,7 @@ export default function Fragment() {
 				</nav>
 			) : null}
 			<div lang="en">
-				<Component components={mdxComponents} />
+				<Component components={components} />
 			</div>
 		</div>
 	)

@@ -65,24 +65,32 @@ export async function action({ request }: ActionFunctionArgs) {
 	}
 
 	const { id, text, rotations, wheelSize, updatedAt } = submission.data
-	const serializedRotations = JSON.stringify(rotations)
+	// Rapid turns can arrive before the initial save. Compare and write in
+	// one transaction, and don't let a future client clock lock out later edits.
+	const now = new Date()
+	const latest = new Date(now.getTime() + 5 * 60_000) // allow modest clock skew
+	const values = {
+		text,
+		rotations: JSON.stringify(rotations),
+		wheelSize,
+		sessionUpdatedAt: updatedAt > latest ? now : updatedAt,
+	}
 
 	try {
-		await prisma.userCreatedWheelPoem.upsert({
-			where: { sessionId: id },
-			create: {
-				sessionId: id,
-				text,
-				rotations: serializedRotations,
-				wheelSize,
-				sessionUpdatedAt: updatedAt,
-			},
-			update: {
-				text,
-				rotations: serializedRotations,
-				wheelSize,
-				sessionUpdatedAt: updatedAt,
-			},
+		await prisma.$transaction(async (tx) => {
+			const where = { sessionId: id }
+			const existing = await tx.userCreatedWheelPoem.findUnique({
+				where,
+				select: { sessionUpdatedAt: true },
+			})
+			if (!existing) {
+				await tx.userCreatedWheelPoem.create({ data: { ...where, ...values } })
+			} else if (
+				existing.sessionUpdatedAt < values.sessionUpdatedAt ||
+				existing.sessionUpdatedAt > latest
+			) {
+				await tx.userCreatedWheelPoem.update({ where, data: values })
+			}
 		})
 	} catch (error) {
 		console.error('Failed to persist wheel poem session', error)

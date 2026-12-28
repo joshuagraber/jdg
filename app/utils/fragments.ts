@@ -54,3 +54,14 @@ export function matchFragmentPreview(value: string, origin?: string) {
 	const params = matchRoutes(fragmentPreviewRoutes, url.pathname)?.[0]?.params
 	return params ? { url, params } : null
 }
+
+export function matchLocalFragmentPreview(value: string, origin: string) {
+	const fragment = matchFragmentPreview(value, origin)
+	if (!fragment) return null
+	const url = fragment.url
+	return url.origin === origin ||
+		url.hostname === 'www.joshuadgraber.com' ||
+		url.hostname === 'joshuadgraber.com'
+		? fragment
+		: null
+}

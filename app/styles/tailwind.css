@@ -32,6 +32,35 @@
 	font-display: swap;
 }
 
+/* Keep the full faces above for Devanagari and other characters.
+   Regenerate these subsets with scripts/subset-yantramanav.sh. */
+@font-face {
+	font-family: 'Yantramanav';
+	src: url('/fonts/yantramanav/regular-latin.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+	unicode-range: U+0000-03FF, U+2010-25CB;
+}
+
+@font-face {
+	font-family: 'Yantramanav';
+	src: url('/fonts/yantramanav/medium-latin.woff2') format('woff2');
+	font-weight: 500 600;
+	font-style: normal;
+	font-display: swap;
+	unicode-range: U+0000-03FF, U+2010-25CB;
+}
+
+@font-face {
+	font-family: 'Yantramanav';
+	src: url('/fonts/yantramanav/bold-latin.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+	unicode-range: U+0000-03FF, U+2010-25CB;
+}
+
 @font-face {
 	font-family: 'Antic Didone';
 	src:

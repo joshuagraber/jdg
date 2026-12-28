@@ -2,98 +2,65 @@ import {
 	data,
 	Link,
 	useLoaderData,
+	useOutletContext,
 	type HeadersFunction,
 	type LoaderFunctionArgs,
 } from 'react-router'
-import { LinkPreview } from '#app/components/link-preview'
 import { InternalLinkPreview } from '#app/components/link-preview-internal'
+import { PublicationLink } from '#app/components/publication-link.tsx'
+import { HOME_EXPERIMENT_PREVIEWS } from '#app/content/experiments'
 import { siteCopy } from '#app/content/site-copy'
-import {
-	HOME_EXPERIMENT_PREVIEWS,
-	type ExperimentPreviewConfig,
-} from '#app/content/experiments'
 import { getUiLocale, i18n } from '#app/i18n/index.ts'
-import { getHints } from '#app/utils/client-hints.tsx'
-import { prisma } from '#app/utils/db.server'
+import { withCardImage } from '#app/utils/card-image.server.ts'
+import { lightweightPublicPages } from '#app/utils/env.server.ts'
 import { getFragmentPreviewData } from '#app/utils/fragments.ts'
-import { getHomeLinkUrls } from '#app/utils/home-links.server.ts'
-import { makeTimings, time } from '#app/utils/timing.server.ts'
 import {
-	getPublicFragments,
-	isPublicationV2Enabled,
-} from '#app/utils/publication-reader.server.ts'
+	getHomeLinkPreviews,
+	getHomeLinkUrls,
+} from '#app/utils/home-links.server.ts'
+import { getRecentFragments } from '#app/utils/recent-fragments.server.ts'
+import { makeTimings, time } from '#app/utils/timing.server.ts'
 import { Time } from './fragments+/__time'
-
-function resolveExperimentImage(
-	theme: string | null | undefined,
-	preview: ExperimentPreviewConfig,
-) {
-	if (!preview.images) return null
-	return theme === 'dark' ? preview.images.dark : preview.images.light
-}
 
 export async function loader({ request }: LoaderFunctionArgs) {
 	const timings = makeTimings('index loader')
 	const fragmentLocale = getUiLocale()
-	const fragments = await time(
-		() => {
-			if (isPublicationV2Enabled()) {
-				return getPublicFragments({ locale: fragmentLocale }).then((posts) =>
-					posts.slice(0, 4).map((post) => ({
-						title: post.title,
-						slug: post.slug,
-						description: post.description,
-						publishAt: post.publishAt as Date | null,
-						previewTitle: post.previewTitle,
-						previewDescription: post.previewDescription,
-						previewImageId: post.previewImageId,
-						previewImage: post.previewImage,
-					})),
-				)
-			}
-			if (fragmentLocale !== 'en') return []
-			return prisma.post.findMany({
-				where: { publishAt: { not: null, lte: new Date() } },
-				select: {
-					title: true,
-					slug: true,
-					description: true,
-					publishAt: true,
-					previewTitle: true,
-					previewDescription: true,
-					previewImageId: true,
-					previewImage: { select: { s3Key: true } },
-				},
-				orderBy: { publishAt: 'desc' },
-				take: 4,
-			})
-		},
-		{ timings, type: 'db:recent-fragments' },
-	)
+	const fragments = await time(() => getRecentFragments(fragmentLocale), {
+		timings,
+		type: 'db:recent-fragments',
+	})
 	const publicationUrls = await time(() => getHomeLinkUrls('writing'), {
 		timings,
 		type: 'db:home-link-urls',
 	})
-	const siteHostname = new URL(request.url).hostname
-	const hints = getHints(request)
+	const siteUrl = new URL(request.url)
 	const experimentPreviews = HOME_EXPERIMENT_PREVIEWS.map((preview) => ({
 		to: preview.to,
+		animation: preview.animation,
 		data: {
 			url: preview.url,
 			title: preview.title,
 			description: preview.description,
-			image: resolveExperimentImage(hints.theme, preview),
 			imageLight: preview.images?.light ?? null,
 			imageDark: preview.images?.dark ?? null,
 			imageAlt: preview.imageAlt,
-			domain: siteHostname,
+			domain: siteUrl.hostname,
 		},
 	}))
 	return data(
 		{
-			fragments,
+			fragments: fragments.slice(0, 2).map((post) => ({
+				slug: post.slug,
+				title: post.title,
+				publishAt: post.publishAt,
+				preview: withCardImage(getFragmentPreviewData(post, fragmentLocale)),
+			})),
 			fragmentLocale,
-			publicationUrls: publicationUrls.slice(0, 4),
+			publications: await getHomeLinkPreviews(
+				publicationUrls.slice(0, 4),
+				siteUrl.origin,
+				lightweightPublicPages(),
+			),
 			experimentPreviews,
 		},
 		{ headers: { 'Server-Timing': timings.toString() } },
@@ -106,6 +73,7 @@ export const headers: HeadersFunction = ({ loaderHeaders }) => ({
 
 export default function Index() {
 	const data = useLoaderData<typeof loader>()
+	const standalone = useOutletContext() === 'home'
 	return (
 		<main className="container max-w-3xl pb-24 pt-8 md:pt-16">
 			<header className="mb-16 border-b border-border pb-12">
@@ -133,9 +101,9 @@ export default function Index() {
 						{siteCopy.home.publicationHeading}
 					</p>
 					<ul className="grid gap-4">
-						{data.publicationUrls.map((url) => (
-							<li key={url}>
-								<LinkPreview url={url} className="w-full" />
+						{data.publications.map((publication) => (
+							<li key={publication.url}>
+								<PublicationLink {...publication} standalone={standalone} />
 							</li>
 						))}
 					</ul>
@@ -158,13 +126,14 @@ export default function Index() {
 					{siteCopy.home.fragmentsHeading}
 				</h2>
 				<ul className="mt-8 grid gap-4">
-					{data.fragments.slice(0, 2).map((fragment) => {
-						const preview = getFragmentPreviewData(
-							fragment,
-							data.fragmentLocale,
-						)
+					{data.fragments.map((fragment) => {
+						const preview = fragment.preview
 						const publishMeta = fragment.publishAt ? (
-							<Time time={fragment.publishAt} locale={data.fragmentLocale} />
+							<Time
+								time={fragment.publishAt}
+								locale={data.fragmentLocale}
+								standalone={standalone}
+							/>
 						) : null
 
 						return (
@@ -211,6 +180,7 @@ export default function Index() {
 							<InternalLinkPreview
 								to={preview.to}
 								data={preview.data}
+								animation={preview.animation}
 								className="w-full"
 							/>
 						</li>

@@ -12,10 +12,9 @@ function WheelPoem({
 	textDistribution,
 	rotations,
 	updateRotation,
-	isProcessing,
 	currentPoemText,
 	className,
-}: WheelPoemProps) {
+}: Omit<WheelPoemProps, 'processText' | 'isProcessing'>) {
 	const containerRef = useRef<HTMLDivElement>(null)
 	const [wheelSize, setWheelSize] = useState(300)
 	const [modalState, setModalState] = useState<{
@@ -103,22 +102,6 @@ function WheelPoem({
 					</p>
 					<p className="dipo-wheel-poem__empty-subtitle">
 						{i18n._('Enter some text to create your wheel poem')}
-					</p>
-				</div>
-			</div>
-		)
-	}
-
-	if (isProcessing) {
-		return (
-			<div className={`dipo-wheel-poem__loading-state ${className || ''}`}>
-				<div className="dipo-wheel-poem__loading-content">
-					<div className="dipo-wheel-poem__loading-icon">⚙️</div>
-					<p className="dipo-wheel-poem__loading-title">
-						{i18n._('Processing your text...')}
-					</p>
-					<p className="dipo-wheel-poem__loading-subtitle">
-						{i18n._('Creating the wheel distribution')}
 					</p>
 				</div>
 			</div>

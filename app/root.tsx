@@ -1,5 +1,5 @@
 import { withSentry } from '@sentry/remix'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
 	data,
 	Links,
@@ -11,6 +11,7 @@ import {
 	ScrollRestoration,
 	useLoaderData,
 	useLocation,
+	useMatches,
 	type ShouldRevalidateFunctionArgs,
 } from 'react-router'
 import { HoneypotProvider } from 'remix-utils/honeypot/react'
@@ -19,29 +20,32 @@ import appleTouchIconAssetUrl from './assets/favicons/apple-touch-icon.png'
 import faviconAssetUrl from './assets/favicons/favicon.svg'
 import { GeneralErrorBoundary } from './components/error-boundary.tsx'
 import { Progress } from './components/progress-bar.tsx'
-import { useToast } from './components/toaster.tsx'
+import { type Notifications } from './components/toaster.tsx'
 import { Button, buttonVariants } from './components/ui/button.tsx'
-import { href as iconsHref } from './components/ui/icon.tsx'
-import { Toaster } from './components/ui/sonner.tsx'
+import { Icon } from './components/ui/icon.tsx'
 import { siteCopy } from './content/site-copy.ts'
 import { getUiLocale, i18n, isPseudoUi } from './i18n/index.ts'
 import { getSavedUiLocale } from './i18n/request.server.ts'
 import {
 	ThemeSwitch,
+	themeIcons,
+	themePreferences,
+	type ThemePreference,
 	useOptionalTheme,
-	useTheme,
 } from './routes/resources+/theme-switch.tsx'
 import tailwindStyleSheetUrl from './styles/tailwind.css?url'
 import { getUserId, logout } from './utils/auth.server.ts'
 import { ClientHintCheck, getHints } from './utils/client-hints.tsx'
 import { prisma } from './utils/db.server.ts'
 import { getEnv } from './utils/env.server.ts'
+import { watchLanguagePicker } from './utils/header-pickers.ts'
+import { watchHeaderVisibility } from './utils/header-visibility.ts'
 import { honeypot } from './utils/honeypot.server.ts'
 import { cn, combineHeaders, getDomainUrl } from './utils/misc.tsx'
 import { useNonce } from './utils/nonce-provider.ts'
 import { type Theme, getTheme } from './utils/theme.server.ts'
 import { makeTimings, time } from './utils/timing.server.ts'
-import { getToast } from './utils/toast.server.ts'
+import { contactReceiptId, getToast, type Toast } from './utils/toast.server.ts'
 import { useOptionalUser } from './utils/user.ts'
 
 export const links: Route.LinksFunction = () => {
@@ -54,8 +58,6 @@ export const links: Route.LinksFunction = () => {
 			type: 'font/woff2',
 			crossOrigin: 'anonymous',
 		} as const,
-		// Preload svg sprite as a resource to avoid render blocking
-		{ rel: 'preload', href: iconsHref, as: 'image' },
 		{
 			rel: 'icon',
 			href: '/favicon.ico',
@@ -114,6 +116,11 @@ export async function loader({ request }: Route.LoaderArgs) {
 		type: 'getToast',
 		desc: 'get toast in root',
 	})
+	const contactReceipt =
+		ogURL.pathname === '/contact' &&
+		ogURL.searchParams.get('sent') === '1' &&
+		toast?.type === 'success' &&
+		toast.id === contactReceiptId
 	const honeyProps = await time(() => honeypot.getInputProps(), {
 		timings,
 		type: 'honeypot',
@@ -155,7 +162,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 			ENV: env,
 			savedUiLocale: getSavedUiLocale(request.headers.get('Cookie')),
 			currentYear: new Date().getFullYear(),
-			toast,
+			toast: contactReceipt ? null : toast,
+			contactReceipt,
 			honeyProps,
 		},
 		{
@@ -261,44 +269,50 @@ export function shouldRevalidate({
 
 function useHeaderVisibility() {
 	const [isVisible, setIsVisible] = useState(true)
-	const lastScrollYRef = useRef(0)
-	const frameRef = useRef<number | null>(null)
-
-	useEffect(() => {
-		lastScrollYRef.current = window.scrollY
-
-		function updateVisibility() {
-			frameRef.current = null
-
-			const scrollY = Math.max(0, window.scrollY)
-			const hideThreshold = window.innerHeight * 0.1
-			const isScrollingUp = scrollY < lastScrollYRef.current
-
-			if (scrollY <= hideThreshold || isScrollingUp) {
-				setIsVisible(true)
-			} else if (scrollY > lastScrollYRef.current) {
-				setIsVisible(false)
-			}
-
-			lastScrollYRef.current = scrollY
-		}
-
-		function handleScroll() {
-			if (frameRef.current) return
-			frameRef.current = window.requestAnimationFrame(updateVisibility)
-		}
-
-		window.addEventListener('scroll', handleScroll, { passive: true })
-
-		return () => {
-			window.removeEventListener('scroll', handleScroll)
-			if (frameRef.current) {
-				window.cancelAnimationFrame(frameRef.current)
-			}
-		}
-	}, [])
+	useEffect(() => watchHeaderVisibility(setIsVisible), [])
 
 	return isVisible
+}
+
+// Direct anonymous documents only. Client navigations already own a React root.
+function useStandalonePage() {
+	const data = useLoaderData<typeof loader>()
+	const matches = useMatches()
+	const location = useLocation()
+	if (
+		!import.meta.env.SSR ||
+		!import.meta.env.WHEEL_ISLAND_URL ||
+		process.env.LIGHTWEIGHT_PUBLIC_PAGES === '0' ||
+		!data ||
+		data.user ||
+		data.toast ||
+		(data.ENV.SENTRY_DSN && !import.meta.env.WHEEL_MONITOR) ||
+		new URLSearchParams(location.search).get('wheel') === 'router'
+	)
+		return null
+	const route = matches.at(-1)?.id
+	if (route === 'routes/experiments.wheel-poem') return 'editor'
+	if (!import.meta.env.WHEEL_MONITOR) return null
+	switch (route) {
+		case 'routes/index':
+			return 'home'
+		case 'routes/writing':
+			return 'writing'
+		case 'routes/experiments._index':
+			return 'index'
+		case 'routes/experiments.mathews-algorithm':
+			return 'editor'
+		case 'routes/editing':
+		case 'routes/software':
+			return 'static'
+		case 'routes/contact':
+			return 'contact'
+		case 'routes/fragments+/_index':
+		case 'routes/fragments+/$slug':
+		case 'routes/fragments+/$locale.$slug':
+			return 'fragments'
+	}
+	return null
 }
 
 function Document({
@@ -312,6 +326,14 @@ function Document({
 	theme?: Theme
 	env?: Record<string, string>
 }) {
+	const standalone = useStandalonePage()
+	const monitor =
+		import.meta.env.SSR &&
+		standalone &&
+		env.SENTRY_DSN &&
+		import.meta.env.WHEEL_MONITOR
+	const configure =
+		'window.ENV = ' + JSON.stringify(env).replaceAll('<', '\\u003c') + ';'
 	const pseudo = isPseudoUi()
 	const locale = getUiLocale()
 	const allowIndexing = !pseudo && ENV.ALLOW_INDEXING !== 'false'
@@ -324,25 +346,46 @@ function Document({
 			className={`${theme} h-full overflow-x-hidden`}
 		>
 			<head>
-				<ClientHintCheck nonce={nonce} />
 				<meta charSet="utf-8" />
+				{monitor && (
+					<script
+						nonce={nonce}
+						data-errors={import.meta.env.WHEEL_ERRORS_URL}
+						dangerouslySetInnerHTML={{ __html: configure + monitor }}
+					/>
+				)}
+				<ClientHintCheck nonce={nonce} />
 				<meta name="viewport" content="width=device-width,initial-scale=1" />
 				{allowIndexing ? null : (
 					<meta name="robots" content="noindex, nofollow" />
 				)}
 				<Meta />
-				<Links />
+				<Links nonce={nonce} />
+				{standalone === 'editor' && (
+					<script
+						nonce={nonce}
+						type="module"
+						src={import.meta.env.WHEEL_ISLAND_URL}
+					/>
+				)}
 			</head>
 			<body className="bg-background text-foreground">
 				{children}
-				<script
-					nonce={nonce}
-					dangerouslySetInnerHTML={{
-						__html: `window.ENV = ${JSON.stringify(env)}`,
-					}}
-				/>
-				<ScrollRestoration nonce={nonce} />
-				<Scripts nonce={nonce} />
+				{import.meta.env.SSR && standalone ? (
+					<script
+						nonce={nonce}
+						dangerouslySetInnerHTML={{ __html: import.meta.env.WHEEL_SHELL }}
+					/>
+				) : (
+					<>
+						<script
+							nonce={nonce}
+							dangerouslySetInnerHTML={{ __html: configure }}
+						/>
+						<ScrollRestoration nonce={nonce} />
+						<Scripts nonce={nonce} />
+					</>
+				)}
 			</body>
 		</html>
 	)
@@ -369,6 +412,7 @@ function SiteLanguageSwitch({
 	const { pathname, search, hash } = useLocation()
 	const locale = getUiLocale()
 	const language = locale === 'es' ? 'Español' : 'English'
+	useEffect(watchLanguagePicker, [pathname, search, hash])
 	let returnSearch = search
 	if (matchPath('/fragments', pathname)) {
 		const params = new URLSearchParams(search)
@@ -378,7 +422,7 @@ function SiteLanguageSwitch({
 		returnSearch = query ? `?${query}` : ''
 	}
 	return (
-		<details className="relative">
+		<details id="site-language" className="group relative">
 			<summary
 				aria-label={i18n._('Site language: {language}', { language })}
 				className={cn(
@@ -392,7 +436,7 @@ function SiteLanguageSwitch({
 			<form
 				method="post"
 				action="/resources/ui-language"
-				className="absolute right-0 z-10 mt-1 flex min-w-max flex-col rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+				className="absolute right-0 z-10 mt-1 hidden min-w-max flex-col rounded-md border bg-popover p-1 text-popover-foreground shadow-md group-open:flex"
 			>
 				<input
 					type="hidden"
@@ -427,13 +471,102 @@ function SiteLanguageSwitch({
 	)
 }
 
+// The public header has no React client to mount the Radix menu.
+function PublicThemeSwitch({ mode }: { mode: ThemePreference }) {
+	return (
+		<div id="wheel-theme" className="relative">
+			<Button
+				type="button"
+				variant="ghost"
+				size="icon"
+				className="h-8 w-8 text-base font-normal text-foreground"
+				aria-label={siteCopy.theme.change}
+				aria-haspopup="menu"
+				aria-controls="theme-options"
+				aria-expanded="false"
+				disabled
+			>
+				<Icon name={themeIcons[mode]} aria-hidden />
+			</Button>
+			<div
+				id="theme-options"
+				tabIndex={-1}
+				role="menu"
+				aria-label={siteCopy.theme.change}
+				hidden
+				className="absolute right-0 z-50 mt-1 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md outline-none"
+			>
+				{themePreferences.map((preference) => (
+					<Button
+						type="button"
+						variant="ghost"
+						role="menuitemradio"
+						aria-checked={mode === preference}
+						key={preference}
+						tabIndex={-1}
+						value={preference}
+						className="flex h-auto w-full justify-start gap-2 rounded-sm px-2 py-1.5 font-normal focus:bg-accent focus:text-accent-foreground aria-checked:text-primary"
+					>
+						<Icon name={themeIcons[preference]} aria-hidden />
+						{siteCopy.theme[preference]}
+					</Button>
+				))}
+			</div>
+		</div>
+	)
+}
+
+function NotificationOutlet({ toast }: { toast: Toast | null }) {
+	// Routes that emit client-side toasts supply the listener immediately.
+	// Keep it mounted across navigations once a notification has been shown.
+	const routeListener = useMatches()
+		.map(
+			({ handle }) =>
+				(handle as { Notifications?: typeof Notifications } | undefined)
+					?.Notifications,
+		)
+		.find(Boolean)
+	const [loaded, setLoaded] = useState(() => routeListener)
+	const [failed, setFailed] = useState(false)
+	const [pending, setPending] = useState<Toast[]>([])
+	const onShown = useCallback((shown: Toast[]) => {
+		setPending((queue) => queue.filter((toast) => !shown.includes(toast)))
+	}, [])
+	const Listener = loaded ?? routeListener
+
+	useEffect(() => {
+		if (!toast) return
+		setPending((queue) =>
+			queue.some(({ id }) => id === toast.id) ? queue : [...queue, toast],
+		)
+	}, [toast])
+
+	const needsListener = pending.length > 0 && !Listener && !failed
+	useEffect(() => {
+		if (routeListener && !loaded) setLoaded(() => routeListener)
+		if (!needsListener) return
+		void import('./components/toaster.tsx').then(
+			({ Notifications }) => setLoaded(() => Notifications),
+			() => setFailed(true),
+		)
+	}, [needsListener, routeListener, loaded])
+
+	if (Listener) return <Listener pending={pending} onShown={onShown} />
+	if (failed)
+		return pending.map((flash) => (
+			<p key={flash.id} role="alert">
+				{flash.title} {flash.description}
+			</p>
+		))
+	return null
+}
+
 function App() {
 	const data = useLoaderData<typeof loader>()
 	const location = useLocation()
 	const user = useOptionalUser()
-	const theme = useTheme()
 	const isHeaderVisible = useHeaderVisibility()
-	useToast(data.toast)
+	const standalone = useStandalonePage()
 
 	const showFullName = location.pathname !== '/'
 	const headerClassName = cn(
@@ -457,8 +590,16 @@ function App() {
 
 	return (
 		<>
+			<NotificationOutlet toast={data.toast} />
+			{import.meta.env.WHEEL_MONITOR && data.toast && (
+				<noscript>
+					<p role="status" className="container py-4">
+						<strong>{data.toast.title}</strong> {data.toast.description}
+					</p>
+				</noscript>
+			)}
 			<div className="flex min-h-screen flex-col justify-between">
-				<header className={headerClassName}>
+				<header data-site-header="" className={headerClassName}>
 					<div className="container py-6">
 						<nav className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-4 lg:grid-cols-[auto_1fr_auto] lg:gap-x-8">
 							<div>
@@ -504,7 +645,7 @@ function App() {
 									{siteCopy.nav.experiments}
 								</NavLink>{' '}
 								/{' '}
-                								<NavLink
+								<NavLink
 									className={({ isActive }) =>
 										cn(
 											'no-underline hover:underline focus:underline md:text-body-md',
@@ -571,18 +712,24 @@ function App() {
 							</div>
 							<div className="col-start-2 row-start-1 flex items-center gap-1 lg:col-start-3">
 								<SiteLanguageSwitch savedLocale={data.savedUiLocale} />
-								<ThemeSwitch
-									align="end"
-									side="bottom"
-									userPreference={data.requestInfo.userPrefs.theme}
-								/>
+								{standalone ? (
+									<PublicThemeSwitch
+										mode={data.requestInfo.userPrefs.theme ?? 'system'}
+									/>
+								) : (
+									<ThemeSwitch
+										align="end"
+										side="bottom"
+										userPreference={data.requestInfo.userPrefs.theme}
+									/>
+								)}
 							</div>
 						</nav>
 					</div>
 				</header>
 
 				<div className="flex-1">
-					<Outlet />
+					<Outlet context={standalone} />
 				</div>
 
 				<footer className="container py-8 text-left text-sm text-muted-foreground">
@@ -592,12 +739,6 @@ function App() {
 					})}
 				</footer>
 			</div>
-			<Toaster
-				closeButton
-				position="top-center"
-				theme={theme}
-				containerAriaLabel={i18n._('Notifications')}
-			/>
 			<Progress />
 		</>
 	)

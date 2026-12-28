@@ -65,6 +65,10 @@ ARG RELEASE_VERSION
 ENV COMMIT_SHA=$COMMIT_SHA
 ENV RELEASE_VERSION=$RELEASE_VERSION
 
+# Limit glibc memory retention after Sharp generates the preview thumbnails.
+ENV MALLOC_ARENA_MAX=2
+ENV MALLOC_TRIM_THRESHOLD_=131072
+
 ENV FLY="true"
 ENV LITEFS_DIR="/litefs/data"
 ENV DATABASE_FILENAME="sqlite.db"

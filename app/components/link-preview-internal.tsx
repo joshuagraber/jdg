@@ -9,6 +9,7 @@ import { cn } from '#app/utils/misc.tsx'
 interface InternalLinkPreviewProps {
 	to: string
 	data: InternalLinkPreviewData
+	animation?: { light: string; dark: string }
 	className?: string
 	prefetch?: 'none' | 'intent'
 	meta?: ReactNode
@@ -17,6 +18,7 @@ interface InternalLinkPreviewProps {
 export function InternalLinkPreview({
 	to,
 	data,
+	animation,
 	className,
 	prefetch = 'intent',
 	meta,
@@ -76,14 +78,32 @@ export function InternalLinkPreview({
 			) : (
 				<div className="flex flex-col sm:flex-row">
 					{resolvedImage && (
-						<div className="h-44 flex-shrink-0 sm:h-44 sm:w-44">
+						<picture className="block h-44 flex-shrink-0 sm:w-44">
+							{data.squareSrcSet && (
+								<source media="(min-width: 640px)" srcSet={data.squareSrcSet} />
+							)}
+							{animation && (
+								<source
+									type="image/avif"
+									media="(prefers-reduced-motion: no-preference)"
+									srcSet={
+										resolvedImage === imageDark
+											? animation.dark
+											: animation.light
+									}
+									data-preview-light={animation.light}
+									data-preview-dark={animation.dark}
+								/>
+							)}
 							<img
 								src={resolvedImage}
+								data-preview-light={imageLight ?? undefined}
+								data-preview-dark={imageDark ?? undefined}
 								alt={imageAlt ?? title ?? ''}
 								className="h-full w-full object-cover opacity-60 transition-opacity duration-300 group-hover:opacity-100 group-focus:opacity-100"
 								loading="lazy"
 							/>
-						</div>
+						</picture>
 					)}
 					<div className="p-4">
 						{domainLabel && (

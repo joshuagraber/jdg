@@ -1,21 +1,26 @@
-import {
-	validateText,
-	type TextInputProps,
-} from '@joshuagraber/digital-poetics'
-import { useState } from 'react'
+import { validateText } from '@joshuagraber/digital-poetics'
+import { useEffect, useRef, useState } from 'react'
 import { i18n } from '#app/i18n/index.ts'
 
 function WheelPoemTextInput({
-	processText,
-	isProcessing,
-	onTextProcessed,
+	onSubmit,
 	className,
-}: TextInputProps) {
-	const [text, setText] = useState('')
+}: {
+	onSubmit: (text: string) => void
+	className?: string
+}) {
+	const input = useRef<HTMLTextAreaElement>(null)
+	const [hasText, setHasText] = useState<boolean | null>(null)
 	const [error, setError] = useState('')
 
-	const handleSubmit = async (e: React.FormEvent) => {
+	// Keep edits made in the server-rendered textarea while JS was downloading.
+	useEffect(() => {
+		setHasText(Boolean(input.current?.value.trim()))
+	}, [])
+
+	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault()
+		const text = input.current?.value ?? ''
 
 		const validation = validateText(text)
 		if (!validation.isValid) {
@@ -38,17 +43,18 @@ function WheelPoemTextInput({
 		}
 
 		setError('')
-		await processText(text)
-		onTextProcessed()
+		onSubmit(text)
 	}
 
 	const handleClear = () => {
-		setText('')
+		if (input.current) input.current.value = ''
+		setHasText(false)
 		setError('')
 	}
 
 	return (
 		<div className={`dipo-text-input ${className || ''}`}>
+			<noscript>{i18n._('Enable JavaScript to create a wheel poem.')}</noscript>
 			<form onSubmit={handleSubmit} className="dipo-text-input__form">
 				<div className="dipo-text-input__field-group">
 					<label htmlFor="text-input" className="dipo-text-input__label">
@@ -56,13 +62,12 @@ function WheelPoemTextInput({
 					</label>
 					<textarea
 						id="text-input"
-						value={text}
-						onChange={(e) => setText(e.target.value)}
+						ref={input}
+						onChange={(e) => setHasText(Boolean(e.target.value.trim()))}
 						placeholder={i18n._(
 							"Enter your poem, story, or any text you'd like to transform...",
 						)}
 						className="dipo-text-input__textarea"
-						disabled={isProcessing}
 						aria-describedby={
 							error ? 'text-input-help text-input-error' : 'text-input-help'
 						}
@@ -70,7 +75,11 @@ function WheelPoemTextInput({
 					/>
 					<p id="text-input-help">{i18n._('Enter 100–10,000 characters.')}</p>
 					{error && (
-						<p id="text-input-error" className="dipo-text-input__error">
+						<p
+							role="alert"
+							id="text-input-error"
+							className="dipo-text-input__error"
+						>
 							{error}
 						</p>
 					)}
@@ -79,17 +88,15 @@ function WheelPoemTextInput({
 				<div className="dipo-text-input__actions flex-wrap">
 					<button
 						type="submit"
-						disabled={isProcessing || !text.trim()}
+						disabled={!hasText}
 						className="dipo-btn dipo-btn--primary dipo-w-full"
 					>
-						{isProcessing
-							? i18n._('Processing...')
-							: i18n._('Create Wheel Poem')}
+						{i18n._('Create Wheel Poem')}
 					</button>
 					<button
 						type="button"
 						onClick={handleClear}
-						disabled={isProcessing}
+						disabled={hasText === null}
 						className="dipo-btn dipo-btn--secondary"
 					>
 						{i18n._('Clear')}

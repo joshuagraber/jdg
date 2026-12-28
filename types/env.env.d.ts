@@ -11,6 +11,7 @@ declare module '*.mdx' {
 
 declare module 'react-router' {
 	interface AppLoadContext {
+		isDataRequest?: boolean
 		cspNonce: string
 		serverBuild: ServerBuild
 	}

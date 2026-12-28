@@ -9,6 +9,7 @@ const schema = z.object({
 	HONEYPOT_SECRET: z.string(),
 	CACHE_DATABASE_PATH: z.string(),
 	SENTRY_DSN: z.string(),
+	LIGHTWEIGHT_PUBLIC_PAGES: z.enum(['0', '1']).optional(),
 	COMMIT_SHA: z.string().optional(),
 	RELEASE_VERSION: z.string().optional(),
 	RESEND_API_KEY: z.string(),
@@ -27,6 +28,13 @@ declare global {
 	namespace NodeJS {
 		interface ProcessEnv extends z.infer<typeof schema> {}
 	}
+}
+
+export function lightweightPublicPages() {
+	return (
+		Boolean(import.meta.env?.WHEEL_MONITOR) &&
+		process.env.LIGHTWEIGHT_PUBLIC_PAGES !== '0'
+	)
 }
 
 export function init() {

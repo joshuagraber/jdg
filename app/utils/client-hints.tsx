@@ -11,6 +11,7 @@ import { clientHint as timeZoneHint } from '@epic-web/client-hints/time-zone'
 import * as React from 'react'
 import { useRevalidator } from 'react-router'
 import { useOptionalRequestInfo, useRequestInfo } from './request-info.ts'
+import { useOptionalUser } from './user.ts'
 
 const hintsUtils = getHintUtils({
 	theme: colorSchemeHint,
@@ -19,6 +20,14 @@ const hintsUtils = getHintUtils({
 })
 
 export const { getHints } = hintsUtils
+
+// Only signed-in editors need the server to render in their local time zone.
+// Save it for a subsequent login without reloading the public page.
+const publicHintCheck = `
+if (navigator.cookieEnabled) {
+	document.cookie = "${timeZoneHint.cookieName}=" + encodeURIComponent(${timeZoneHint.getValueCode}) + "; Max-Age=31536000; SameSite=Lax; Path=/";
+}
+${getHintUtils({ theme: colorSchemeHint }).getClientHintCheckScript()}`
 
 /**
  * @returns an object with the client hints and their values
@@ -33,12 +42,8 @@ export function useOptionalHints() {
 	return requestInfo?.hints
 }
 
-/**
- * @returns inline script element that checks for client hints and sets cookies
- * if they are not set then reloads the page if any cookie was set to an
- * inaccurate value.
- */
 export function ClientHintCheck({ nonce }: { nonce: string }) {
+	const user = useOptionalUser()
 	const { revalidate } = useRevalidator()
 	React.useEffect(
 		() => subscribeToSchemeChange(() => revalidate()),
@@ -49,7 +54,7 @@ export function ClientHintCheck({ nonce }: { nonce: string }) {
 		<script
 			nonce={nonce}
 			dangerouslySetInnerHTML={{
-				__html: hintsUtils.getClientHintCheckScript(),
+				__html: user ? hintsUtils.getClientHintCheckScript() : publicHintCheck,
 			}}
 		/>
 	)

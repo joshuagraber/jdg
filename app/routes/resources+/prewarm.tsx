@@ -1,15 +1,50 @@
 import { data } from 'react-router'
+import { warmCardImage } from '#app/utils/card-image.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import {
 	warmFragmentsIndexPages,
 	warmPublishedFragment,
 } from '#app/utils/fragments.server.ts'
-import { FRAGMENTS_POSTS_PER_PAGE } from '#app/utils/fragments.ts'
+import {
+	FRAGMENTS_POSTS_PER_PAGE,
+	getFragmentPreviewData,
+} from '#app/utils/fragments.ts'
 import { getHomeLinkUrls } from '#app/utils/home-links.server.ts'
 import {
-	getPublicFragmentSlugs,
+	DEFAULT_PUBLICATION_LOCALE,
+	getPublicFragments,
+	type PublicFragment,
 	isPublicationV2Enabled,
 } from '#app/utils/publication-reader.server.ts'
+import {
+	getRecentFragments,
+	recentFragmentCount,
+} from '#app/utils/recent-fragments.server.ts'
+
+async function warmRecentFragmentThumbnails(published?: PublicFragment[]) {
+	const start = Date.now()
+	const locale = DEFAULT_PUBLICATION_LOCALE
+	let fragmentThumbnails = 0
+
+	try {
+		const posts =
+			published?.slice(0, recentFragmentCount) ??
+			(await getRecentFragments(locale))
+		const results = await Promise.allSettled(
+			posts.map(async (post) => {
+				const { image } = getFragmentPreviewData(post, locale)
+				return warmCardImage(image)
+			}),
+		)
+		fragmentThumbnails = results.filter(
+			(result) => result.status === 'fulfilled' && result.value,
+		).length
+	} catch (error) {
+		console.warn('fragment thumbnail prewarm error', error)
+	}
+
+	return { fragmentThumbnails, fragmentThumbnailMs: Date.now() - start }
+}
 
 export async function loader({ request }: { request: Request }) {
 	const auth = request.headers.get('authorization') || ''
@@ -25,9 +60,15 @@ export async function loader({ request }: { request: Request }) {
 	const start = Date.now()
 	let compiled = 0
 	let total = 0
+	let thumbnailStats = { fragmentThumbnails: 0, fragmentThumbnailMs: 0 }
 	if (targets.has('fragments')) {
-		const posts = isPublicationV2Enabled()
-			? (await getPublicFragmentSlugs()).map((slug) => ({ slug }))
+		// Share the publication snapshot so we only load revision bodies once.
+		const published = isPublicationV2Enabled()
+			? await getPublicFragments({ locale: DEFAULT_PUBLICATION_LOCALE })
+			: undefined
+		const thumbnailWarmup = warmRecentFragmentThumbnails(published)
+		const posts = published
+			? published.map(({ slug }) => ({ slug }))
 			: await prisma.post.findMany({
 					where: { publishAt: { not: null } },
 					select: { id: true, slug: true },
@@ -58,6 +99,7 @@ export async function loader({ request }: { request: Request }) {
 			),
 		)
 		await warmFragmentsIndexPages({ top: FRAGMENTS_POSTS_PER_PAGE })
+		thumbnailStats = await thumbnailWarmup
 	}
 
 	// Also warm configured external link previews if requested.
@@ -79,7 +121,12 @@ export async function loader({ request }: { request: Request }) {
 						`${origin}/resources/link-preview?url=${encodeURIComponent(link)}`,
 						{ headers: { Accept: 'application/json' } },
 					)
-					if (res.ok) previews++
+					if (res.ok) {
+						previews++
+						const preview = await res.json()
+						if (preview && typeof preview === 'object' && 'image' in preview)
+							await warmCardImage(preview.image)
+					}
 				} catch {
 					// ignore
 				}
@@ -99,6 +146,7 @@ export async function loader({ request }: { request: Request }) {
 		total,
 		previews,
 		previewsTotal,
+		...thumbnailStats,
 		ms,
 	})
 }

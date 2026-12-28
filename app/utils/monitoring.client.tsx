@@ -1,7 +1,7 @@
 import {
 	init as sentryInit,
 	browserTracingIntegration,
-	replayIntegration,
+	captureException,
 	browserProfilingIntegration,
 } from '@sentry/remix'
 import { useEffect } from 'react'
@@ -38,7 +38,6 @@ export function init() {
 				useLocation,
 				useMatches,
 			}),
-			replayIntegration(),
 			browserProfilingIntegration(),
 		],
 
@@ -46,9 +45,14 @@ export function init() {
 
 		profilesSampleRate: 1,
 
-		// Capture Replay for 10% of all sessions,
-		// plus for 100% of sessions with an error
+		// These rates apply once Replay starts. Earlier errors have no recording.
 		replaysSessionSampleRate: 0.1,
 		replaysOnErrorSampleRate: 1.0,
 	})
+
+	void import('./replay.client.ts')
+		.then(({ startReplay }) => startReplay())
+		.catch((error: unknown) => {
+			captureException(error, { tags: { integration: 'Replay' } })
+		})
 }

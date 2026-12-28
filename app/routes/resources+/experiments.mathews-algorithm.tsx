@@ -1,4 +1,5 @@
 import { invariantResponse } from '@epic-web/invariant'
+import { createId } from '@paralleldrive/cuid2'
 import { data, type ActionFunctionArgs } from 'react-router'
 import { z } from 'zod'
 import { prisma } from '#app/utils/db.server.ts'
@@ -36,7 +37,11 @@ const MathewsAlgorithmSessionSchema = z.object({
 		.pipe(z.array(z.array(z.string()))),
 	shiftPasses: z.string().transform((value, ctx) => {
 		const shiftPasses = Number(value)
-		if (!Number.isInteger(shiftPasses) || shiftPasses < 1) {
+		if (
+			!Number.isInteger(shiftPasses) ||
+			shiftPasses < 1 ||
+			shiftPasses > 2_147_483_647
+		) {
 			ctx.addIssue({
 				code: z.ZodIssueCode.custom,
 				message: 'Invalid shift passes',
@@ -81,25 +86,23 @@ export async function action({ request }: ActionFunctionArgs) {
 	}
 
 	const { id, size, table, shiftPasses, updatedAt } = submission.data
-	const serializedTable = JSON.stringify(table)
+	// Prisma stores SQLite DateTime values as integer milliseconds.
+	const now = Date.now()
 
 	try {
-		await prisma.userCreatedMathewsAlgorithm.upsert({
-			where: { sessionId: id },
-			create: {
-				sessionId: id,
-				size,
-				table: serializedTable,
-				shiftPasses,
-				sessionUpdatedAt: updatedAt,
-			},
-			update: {
-				size,
-				table: serializedTable,
-				shiftPasses,
-				sessionUpdatedAt: updatedAt,
-			},
-		})
+		await prisma.$executeRaw`
+			INSERT INTO "UserCreatedMathewsAlgorithm"
+				("id", "sessionId", "size", "table", "shiftPasses", "sessionUpdatedAt", "createdAt", "updatedAt")
+			VALUES
+				(${createId()}, ${id}, ${size}, ${JSON.stringify(table)}, ${shiftPasses}, ${BigInt(updatedAt.getTime())}, ${BigInt(now)}, ${BigInt(now)})
+			ON CONFLICT ("sessionId") DO UPDATE SET
+				"size" = excluded."size",
+				"table" = excluded."table",
+				"shiftPasses" = excluded."shiftPasses",
+				"sessionUpdatedAt" = excluded."sessionUpdatedAt",
+				"updatedAt" = excluded."updatedAt"
+			WHERE "UserCreatedMathewsAlgorithm"."sessionUpdatedAt" < excluded."sessionUpdatedAt"
+		`
 	} catch (error) {
 		console.error('Failed to persist Mathews algorithm session', error)
 		return data({ ok: false, error: 'Unable to save session' }, { status: 500 })

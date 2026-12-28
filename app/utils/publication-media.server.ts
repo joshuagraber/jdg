@@ -96,7 +96,7 @@ export function getManagedMediaReference(value: string): MediaReference | null {
 	return null
 }
 
-function readStaticAttribute({ value }: MdxJsxAttribute) {
+export function readStaticAttribute({ value }: MdxJsxAttribute) {
 	if (typeof value === 'string') return value
 	const statement = value?.data?.estree?.body[0]
 	if (statement?.type !== 'ExpressionStatement') return null

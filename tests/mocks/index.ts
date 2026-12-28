@@ -1,9 +1,20 @@
 import closeWithGrace from 'close-with-grace'
+import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { handlers as githubHandlers } from './github.ts'
 import { handlers as resendHandlers } from './resend.ts'
 
 export const server = setupServer(...resendHandlers, ...githubHandlers)
+
+// Publication previews are fetched by the loaders, before browser routes can intercept them.
+if (process.env.I18N_TEST_DIR) {
+	server.use(
+		http.get(
+			/^https:\/\/www\.(post-gazette\.com|theadroitjournal\.org|artreview\.com|mrbullbull\.com)\//,
+			() => new HttpResponse('<title>Sample publication</title>'),
+		),
+	)
+}
 
 server.listen({
 	onUnhandledRequest(request, print) {
