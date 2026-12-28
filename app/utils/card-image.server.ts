@@ -25,8 +25,14 @@ function signature(src: string) {
 		.digest('base64url')
 }
 
-function isFavicon(url: URL) {
-	return /\/favicon\.ico$/i.test(url.pathname)
+function omitCardImage(url: URL) {
+	// BULL's site header rejects cross-origin embedding, including on cached cards.
+	return (
+		/\/favicon\.ico$/i.test(url.pathname) ||
+		((url.hostname === 'mrbullbull.com' ||
+			url.hostname === 'www.mrbullbull.com') &&
+			url.pathname === '/wp-content/uploads/2013/10/BULLheader.svg')
+	)
 }
 
 function canOptimize(url: URL) {
@@ -37,8 +43,7 @@ export function withCardImage<T extends { image?: string | null }>(
 	preview: T,
 ): Omit<T, 'image'> & { image?: string | null; squareSrcSet?: string } {
 	const url = preview.image && URL.parse(preview.image)
-	// Some publishers only supply their favicon as preview artwork.
-	if (url && isFavicon(url)) return { ...preview, image: undefined }
+	if (url && omitCardImage(url)) return { ...preview, image: undefined }
 	if (!url || !canOptimize(url)) return preview
 	const src = url.href
 	const image =
@@ -129,7 +134,7 @@ const cache = new LRUCache<string, Thumbnails>({
 
 export async function warmCardImage(image: unknown) {
 	const url = typeof image === 'string' && URL.parse(image)
-	if (!url || isFavicon(url) || !canOptimize(url)) return false
+	if (!url || omitCardImage(url) || !canOptimize(url)) return false
 	const images = await cache.fetch(url.href).catch(() => undefined)
 	return Boolean(images?.small || images?.square || images?.wide)
 }

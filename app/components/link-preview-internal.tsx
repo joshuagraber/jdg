@@ -76,9 +76,9 @@ export function InternalLinkPreview({
 					</span>
 				</div>
 			) : (
-				<div className="flex flex-col sm:flex-row">
+				<div className="flex h-full flex-col sm:flex-row">
 					{resolvedImage && (
-						<picture className="block h-44 flex-shrink-0 sm:w-44">
+						<picture className="relative block h-44 shrink-0 sm:h-auto sm:min-h-44 sm:w-[36%] sm:max-w-44">
 							{data.squareSrcSet && (
 								<source media="(min-width: 640px)" srcSet={data.squareSrcSet} />
 							)}
@@ -100,17 +100,17 @@ export function InternalLinkPreview({
 								data-preview-light={imageLight ?? undefined}
 								data-preview-dark={imageDark ?? undefined}
 								alt={imageAlt ?? title ?? ''}
-								className="h-full w-full object-cover opacity-60 transition-opacity duration-300 group-hover:opacity-100 group-focus:opacity-100"
+								className="absolute inset-0 h-full w-full object-cover opacity-60 transition-opacity duration-300 group-hover:opacity-100 group-focus:opacity-100"
 								loading="lazy"
 							/>
 						</picture>
 					)}
-					<div className="p-4">
+					<div className="my-auto min-w-0 p-4 [overflow-wrap:anywhere]">
 						{domainLabel && (
 							<div className="text-sm text-muted-foreground">{domainLabel}</div>
 						)}
 						{title && (
-							<p className="mt-2 text-xl font-semibold text-foreground">
+							<p className="jdg-preview-title mt-2 text-xl font-semibold text-foreground">
 								{title}
 							</p>
 						)}

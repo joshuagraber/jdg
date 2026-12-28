@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { matchFragmentPreview } from '#app/utils/fragments.ts'
 import { cn } from '#app/utils/misc.tsx'
+import { LinkPreviewContent } from './link-preview-static.tsx'
 import { Icon } from './ui/icon'
 
 export interface LinkPreviewData {
@@ -105,36 +106,7 @@ export function LinkPreview({
 					/>
 				</div>
 			)}
-			{hasPreview && (
-				<div className="flex flex-col sm:flex-row">
-					{previewData.image && (
-						<div className="h-44 flex-shrink-0 sm:h-44 sm:w-44">
-							<img
-								src={previewData.image}
-								alt={previewData.title || ''}
-								className="h-full w-full object-cover opacity-60 transition-opacity duration-300 group-hover:opacity-100 group-focus:opacity-100"
-							/>
-						</div>
-					)}
-					<div className="p-4">
-						{previewData.domain && (
-							<div className="text-sm text-muted-foreground">
-								{previewData.domain}
-							</div>
-						)}
-						{previewData.title && (
-							<p className="mt-2 text-xl font-semibold text-foreground">
-								{previewData.title}
-							</p>
-						)}
-						{previewData.description && (
-							<p className="mt-2 line-clamp-2 text-body-sm text-muted-foreground">
-								{previewData.description}
-							</p>
-						)}
-					</div>
-				</div>
-			)}
+			{hasPreview && <LinkPreviewContent {...previewData} loading="eager" />}
 			{!isLoading && !hasPreview && (
 				<div className="flex min-h-28 items-center gap-3 p-4">
 					<Icon

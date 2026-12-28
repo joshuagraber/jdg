@@ -119,6 +119,30 @@ test('omits the favicon but preserves the publication title', () => {
 	).toEqual({ title: 'Publication', image: undefined })
 })
 
+test('keeps the BULL story and omits only its blocked header artwork', async () => {
+	const preview = {
+		title: 'Metaphors Toward ________________ | MrBullBull',
+		url: 'https://www.mrbullbull.com/newbull/fiction/metaphors-toward-__________________',
+	}
+	const path = '/wp-content/uploads/2013/10/BULLheader.svg'
+	const fetch = vi.spyOn(globalThis, 'fetch')
+	for (const host of ['mrbullbull.com', 'www.mrbullbull.com']) {
+		const image = `https://${host}${path}?v=2`
+		expect(withCardImage({ ...preview, image })).toEqual({
+			...preview,
+			image: undefined,
+		})
+		expect(await warmCardImage(image)).toBe(false)
+	}
+	for (const image of [
+		`https://example.org${path}`,
+		'https://mrbullbull.com/story.jpg',
+	]) {
+		expect(withCardImage({ ...preview, image })).toEqual({ ...preview, image })
+	}
+	expect(fetch).not.toHaveBeenCalled()
+})
+
 test('a cold burst bounds queued work and falls back without losing requests on eviction', async () => {
 	let running = 0
 	let peak = 0

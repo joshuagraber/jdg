@@ -108,7 +108,7 @@ export default function WritingRoute() {
 				<h2 id="publications-heading" className="mb-6 text-2xl">
 					{siteCopy.writing.publications}
 				</h2>
-				<ul className="grid gap-4 md:grid-cols-2">
+				<ul className="jdg-preview-grid">
 					{data.publications.map((publication) => (
 						<li key={publication.url}>
 							<PublicationLink {...publication} standalone={standalone} />
@@ -129,7 +129,7 @@ export default function WritingRoute() {
 					</Link>
 				</div>
 				{data.fragments.length ? (
-					<ul className="mt-6 grid gap-4 md:grid-cols-2">
+					<ul className="jdg-preview-grid mt-6">
 						{data.fragments.map((fragment) => {
 							const preview = fragment.preview
 							const publishMeta = fragment.publishAt ? (
