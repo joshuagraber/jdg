@@ -1,3 +1,4 @@
+import { createElement } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { sendEmail } from './email.server.ts'
 
@@ -82,4 +83,30 @@ test('allows production mocks to use the mocked provider', async () => {
 	})
 
 	expect(result).toMatchObject({ status: 'success', data: { success: true } })
+})
+
+test('renders React email as HTML and plain text before sending', async () => {
+	vi.stubEnv('RESEND_API_KEY', 'test-key')
+	const fetch = vi.fn(async (_url: string, init: RequestInit) => {
+		const email = JSON.parse(String(init.body))
+		expect(email.html).toContain('Gracias &amp; saludos')
+		expect(email.text).toContain('Gracias & saludos')
+		expect(email.text).toContain('https://example.com/contact')
+		return Response.json({ id: 'mock-id' })
+	})
+	vi.stubGlobal('fetch', fetch)
+
+	const result = await sendEmail({
+		to: 'recipient@example.com',
+		subject: 'Test',
+		react: createElement(
+			'p',
+			null,
+			'Gracias & saludos ',
+			createElement('a', { href: 'https://example.com/contact' }, 'Contacto'),
+		),
+	})
+
+	expect(fetch).toHaveBeenCalledOnce()
+	expect(result).toMatchObject({ status: 'success' })
 })
