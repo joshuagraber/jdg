@@ -5,6 +5,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 import MathewsAlgorithmWorkbench from './MathewsAlgorithm.tsx'
+import { saveSession } from './save-session.ts'
 
 const SESSION_STORAGE_KEY = 'mathews-algorithm-session'
 const SESSION_ID_STORAGE_KEY = 'mathews-algorithm-session-id'
@@ -42,35 +43,6 @@ function resolveMathewsSessionId() {
 	}
 }
 
-let keepaliveBytes = 0
-
-async function saveSession(payload: URLSearchParams) {
-	// The encoded body is ASCII, and fetch limits in-flight keepalive bodies to 64 KiB total.
-	const bytes = payload.toString().length
-	const keepalive = keepaliveBytes + bytes <= 64 * 1024
-	if (keepalive) keepaliveBytes += bytes
-
-	let response: Response
-	try {
-		response = await fetch('/resources/experiments/mathews-algorithm', {
-			method: 'POST',
-			body: payload,
-			keepalive,
-		})
-	} finally {
-		if (keepalive) keepaliveBytes -= bytes
-	}
-	const result: unknown = response.ok ? await response.json() : null
-	if (
-		!result ||
-		typeof result !== 'object' ||
-		!('ok' in result) ||
-		result.ok !== true
-	) {
-		throw new Error('Mathews algorithm persistence request failed')
-	}
-}
-
 export default function MathewsApp() {
 	const [{ session: initialSession, timestamp }] = useState(
 		resolveMathewsSession,
@@ -85,10 +57,7 @@ export default function MathewsApp() {
 		if (!pending) return
 		pendingSave.current = undefined
 		window.clearTimeout(pending.timer)
-		void saveSession(pending.payload).catch((error: unknown) => {
-			console.error(error)
-			window.reportWheelError?.(error, 'save')
-		})
+		void saveSession('mathews-algorithm', pending.payload)
 	}, [])
 
 	useEffect(() => {

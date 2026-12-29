@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import WheelPoemTextInput from '#app/digital-poetics/TextInput.tsx'
 import WheelEditor from '#app/digital-poetics/WheelEditor.tsx'
 import { getUiFormatLocale, i18n } from '#app/i18n/index.ts'
+import { saveSession } from './save-session.ts'
 
 const SESSION_STORAGE_KEY = 'wheel-poem-sessions'
 const PENDING_SESSION_STORAGE_KEY = 'wheel-poem-pending-session-id'
@@ -118,11 +119,7 @@ function SavedSessionsList({ sessions, onResume }: SavedSessionsListProps) {
 	)
 }
 
-export default function WheelApp({
-	onSave,
-}: {
-	onSave: (fields: Record<string, string>) => void
-}) {
+export default function WheelApp() {
 	const [savedSessions, setSavedSessions] = useState<StoredSession[]>([])
 	const [activeId, setActiveId] = useState<string | null>(null)
 	const lastEdit = useRef(0)
@@ -171,11 +168,14 @@ export default function WheelApp({
 		} catch (error) {
 			console.error('Unable to save wheel poem locally', error)
 		}
-		onSave({
-			...updated,
-			rotations: JSON.stringify(updated.rotations),
-			wheelSize: String(updated.wheelSize),
-		})
+		void saveSession(
+			'wheel-poem',
+			new URLSearchParams({
+				...updated,
+				rotations: JSON.stringify(updated.rotations),
+				wheelSize: String(updated.wheelSize),
+			}),
+		)
 	}
 
 	return (

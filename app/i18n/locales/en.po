@@ -1525,7 +1525,7 @@ msgid "No wheel poem sessions have been recorded yet."
 msgstr "No wheel poem sessions have been recorded yet."
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/WheelApp.tsx:32
+#: app/digital-poetics/WheelApp.tsx:33
 #: app/routes/admin+/user-created._index.tsx:124
 #: app/routes/admin+/user-created.wheel-poem.$id.tsx:183
 msgid "(empty)"
@@ -3454,7 +3454,7 @@ msgid "Text wheel"
 msgstr "Text wheel"
 
 #. js-lingui-explicit-id
-#: app/digital-poetics/WheelApp.tsx:98
+#: app/digital-poetics/WheelApp.tsx:99
 msgid "Continue where you left off?"
 msgstr "Continue where you left off?"
 

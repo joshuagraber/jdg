@@ -1253,9 +1253,8 @@ test('Wheel Poem preserves early typing and restores the same words after resizi
 		if (request.method() === 'POST' && request.url() === saveUrl)
 			saves.push(request)
 	})
-	// Reloading can cancel the standalone client's POST even after the DB write.
+	// Finish checking each save response before reloading its document.
 	async function waitForSaves(count: number) {
-		if (!wheelIsland) return
 		await expect.poll(() => saves.length).toBe(count)
 		for (const request of saves.splice(0)) {
 			const response = await request.response()
@@ -1388,6 +1387,65 @@ test('Wheel Poem preserves early typing and restores the same words after resizi
 		)
 		.toBeNull()
 	expect(errors).toEqual([])
+})
+
+test('Wheel Poem finishes a stalled rotation save after leaving the page', async ({
+	page,
+}, testInfo) => {
+	const origin = String(testInfo.config.metadata.productionURL)
+	const save = origin + '/resources/experiments/wheel-poem'
+	const db = fixtureDb('production')
+	try {
+		for (const query of ['', '?wheel=router']) {
+			await page.goto(origin + '/experiments/wheel-poem' + query)
+			await page
+				.getByLabel('Your Text')
+				.fill(randomUUID() + ' A wheel of words.'.repeat(40))
+			const created = page.waitForResponse(save)
+			await page.getByRole('button', { name: 'Create Wheel Poem' }).click()
+			const initial = await created
+			expect(await initial.json()).toEqual({ ok: true })
+			const sessionId = new URLSearchParams(initial.request().postData()!).get(
+				'id',
+			)!
+
+			let release!: () => void
+			const stalled = new Promise<void>((resolve) => {
+				release = resolve
+			})
+			await page.route(
+				save,
+				async (route) => {
+					await stalled
+					await route.continue()
+				},
+				{ times: 1 },
+			)
+			const turning = page.waitForRequest(save)
+			try {
+				await page
+					.locator('[data-wheel-index="0"] [data-segment-index="0"]')
+					.press('Enter')
+				await page
+					.getByRole('button', { name: 'Clockwise', exact: true })
+					.click()
+				await turning
+				await page.goto(origin + '/editing')
+			} finally {
+				release()
+			}
+			await expect
+				.poll(async () => {
+					const row = await db.userCreatedWheelPoem.findUniqueOrThrow({
+						where: { sessionId },
+					})
+					return row.rotations
+				})
+				.toBe(JSON.stringify([36, 0, 0, 0, 0, 0, 0, 0, 0, 0]))
+		}
+	} finally {
+		await db.$disconnect()
+	}
 })
 
 test('Spanish Wheel Poem explains the JS requirement and supports touch rotation', async ({

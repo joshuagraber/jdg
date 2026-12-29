@@ -86,9 +86,12 @@ and results are in `experiments/remix3/README.md` on
 ## Boundaries
 
 The normal server renders the whole page. Both clients render the same
-[WheelApp](../../app/digital-poetics/WheelApp.tsx). The
-[standalone entry](../../app/digital-poetics/wheel-island.tsx) uses a direct
-POST instead of a router fetcher. The
+[WheelApp](../../app/digital-poetics/WheelApp.tsx). Each edit updates local
+storage and immediately POSTs the session. Both clients use the
+[same save helper](../../app/digital-poetics/save-session.ts)
+as Mathews. Saves use keepalive so they can finish after navigation. When
+in-flight encoded bodies would exceed 64 KiB, the next save uses a regular
+POST and can be interrupted by navigation. The
 [build plugin](../../other/wheel-island.ts) includes both languages for messages
 referenced in the digital poetics directory. If a component moves outside that
 directory, expand the catalog selection and check both languages.

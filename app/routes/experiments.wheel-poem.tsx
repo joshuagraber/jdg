@@ -1,5 +1,3 @@
-import { useEffect } from 'react'
-import { useFetcher } from 'react-router'
 import '@joshuagraber/digital-poetics/styles'
 import '#app/styles/digital-poetics.css'
 import { WHEEL_POEM_LINK_PREVIEW } from '#app/content/experiments'
@@ -124,23 +122,9 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 }
 
 export default function WheelPoemExperimentRoute() {
-	const fetcher = useFetcher<{ ok: boolean; error?: string }>()
-
-	useEffect(() => {
-		if (fetcher.data?.ok === false)
-			console.error('Wheel poem persistence request failed', fetcher.data.error)
-	}, [fetcher.data])
-
 	return (
 		<div id="wheel-poem-root">
-			<WheelApp
-				onSave={(fields) => {
-					void fetcher.submit(fields, {
-						method: 'POST',
-						action: '/resources/experiments/wheel-poem',
-					})
-				}}
-			/>
+			<WheelApp />
 		</div>
 	)
 }
