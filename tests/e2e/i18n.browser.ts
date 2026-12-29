@@ -1,7 +1,13 @@
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, test, type Page, type Response } from '@playwright/test'
+import {
+	expect,
+	test,
+	type Page,
+	type Request,
+	type Response,
+} from '@playwright/test'
 import { PrismaClient } from '@prisma/client'
 import { parse } from 'dotenv'
 import { createCookieSessionStorage } from 'react-router'
@@ -1241,6 +1247,22 @@ test('Wheel Poem preserves early typing and restores the same words after resizi
 		if (m.type() === 'error') errors.push(m.text())
 	})
 	const url = origin + '/experiments/wheel-poem'
+	const saveUrl = origin + '/resources/experiments/wheel-poem'
+	const saves: Request[] = []
+	page.on('request', (request) => {
+		if (request.method() === 'POST' && request.url() === saveUrl)
+			saves.push(request)
+	})
+	// Reloading can cancel the standalone client's POST even after the DB write.
+	async function waitForSaves(count: number) {
+		if (!wheelIsland) return
+		await expect.poll(() => saves.length).toBe(count)
+		for (const request of saves.splice(0)) {
+			const response = await request.response()
+			expect(response?.ok()).toBe(true)
+			expect(await response?.json()).toEqual({ ok: true })
+		}
+	}
 	const text = Array.from({ length: 500 }, (_, index) => 'word' + index).join(
 		' ',
 	)
@@ -1306,20 +1328,17 @@ test('Wheel Poem preserves early typing and restores the same words after resizi
 		// Replay the initial save out of order, including a browser with a fast clock.
 		const skewedId = session.id + '-clock-skew'
 		async function postSave(time: number, rotated: boolean) {
-			const response = await page.request.post(
-				origin + '/resources/experiments/wheel-poem',
-				{
-					form: {
-						id: skewedId,
-						text,
-						rotations: JSON.stringify(
-							rotated ? session.rotations : Array(10).fill(0),
-						),
-						wheelSize: rotated ? 300 : '',
-						updatedAt: new Date(time).toISOString(),
-					},
+			const response = await page.request.post(saveUrl, {
+				form: {
+					id: skewedId,
+					text,
+					rotations: JSON.stringify(
+						rotated ? session.rotations : Array(10).fill(0),
+					),
+					wheelSize: rotated ? 300 : '',
+					updatedAt: new Date(time).toISOString(),
 				},
-			)
+			})
 			expect(response.ok()).toBe(true)
 		}
 		const fastClock = Date.now() + 60_000
@@ -1333,6 +1352,7 @@ test('Wheel Poem preserves early typing and restores the same words after resizi
 	} finally {
 		await db.$disconnect()
 	}
+	await waitForSaves(2)
 	await page.setViewportSize({ width: 390, height: 844 })
 	await page.reload()
 	await page.locator('aside button').first().click()
@@ -1342,6 +1362,8 @@ test('Wheel Poem preserves early typing and restores the same words after resizi
 	await page.getByRole('button', { name: 'New Text' }).click()
 	await expect(input).toHaveValue('')
 	await expect(create).toBeDisabled()
+
+	await waitForSaves(1)
 
 	// An admin resume link can open a session from a previous app version.
 	await page.evaluate((saved) => {
