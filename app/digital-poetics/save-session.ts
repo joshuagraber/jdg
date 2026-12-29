@@ -22,9 +22,11 @@ export async function saveSession(
 			!('ok' in result) ||
 			result.ok !== true
 		) {
-			const name =
-				experiment === 'wheel-poem' ? 'Wheel poem' : 'Mathews algorithm'
-			throw new Error(`${name} persistence request failed`)
+			throw new Error(
+				experiment === 'wheel-poem'
+					? 'Wheel poem persistence request failed'
+					: 'Mathews algorithm persistence request failed',
+			)
 		}
 	} catch (error) {
 		console.error(error)

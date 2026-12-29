@@ -122,15 +122,15 @@ function checkEditorUpload() {
 		const map = JSON.parse(read(js + '.map'))
 		assert.equal(map.debug_id, id)
 		const sourceMap = new SourceMap(map)
-		for (const [error, source] of [
-			['Wheel poem persistence request failed', 'wheel-island.tsx'],
-			['Mathews algorithm persistence request failed', 'MathewsApp.tsx'],
+		for (const error of [
+			'Wheel poem persistence request failed',
+			'Mathews algorithm persistence request failed',
 		]) {
 			const offset = script.indexOf(error)
 			assert.ok(offset >= 0)
 			const lines = script.slice(0, offset).split('\n')
 			const entry = sourceMap.findEntry(lines.length - 1, lines.at(-1).length)
-			assert.ok(entry.originalSource.endsWith('/' + source))
+			assert.ok(entry.originalSource.endsWith('/save-session.ts'))
 			const original =
 				map.sourcesContent[map.sources.indexOf(entry.originalSource)]
 			assert.ok(original.split('\n')[entry.originalLine].includes(error))
